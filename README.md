@@ -1,178 +1,182 @@
-# femtowave FDTD — a GPU FDTD (finite-difference time-domain) solver for Maxwell's equations
+# femtowave — GPU FDTD solver for Maxwell's equations
 
 <p align="center">
   <img src="docs/assets/femtowave_logo.svg" alt="femtowave — GPU FDTD for electromagnetic simulation" width="560">
 </p>
 
-> Measurements apply to the revisions and workloads in the linked records.
+**femtowave** computes electromagnetic fields, optical spectra and scattering cross-sections with the
+finite-difference time-domain (FDTD) method on NVIDIA GPUs (CUDA). One program covers isolated scatterers, periodic
+structures at normal or oblique incidence and strip waveguides, with dispersive materials, in fp32 and fp64.
 
-<p align="center">Periodic structures · isolated scatterers · waveguides · one or several GPUs</p>
+[Website](https://femtowave.org) · [Install](#install) · [Examples](#examples) · [User manual](docs/manual.md) ·
+[Limitations](docs/limitations.md)
 
-**femtowave** solves Maxwell's equations with CUDA finite-difference time-domain (FDTD) simulation. It computes electromagnetic fields, optical spectra and scattering cross-sections on NVIDIA GPUs.
+## Features (v0)
 
-## Quick start
+| Area | What femtowave v0 does | How you use it |
+|:--|:--|:--|
+| Isolated scatterers | Extinction, scattering and absorption cross-sections; near-to-far-field patterns | `--scene openspace` |
+| Periodic structures, normal incidence | Reflection, transmission and absorption spectra; field maps; objects on a glass substrate | `--scene pbc` |
+| Periodic structures, oblique incidence | Plane flux, selected diffraction orders or specular-only power; lossless dielectrics | `--scene pbc-oblique` |
+| Strip waveguides | Mode launch; power and forward/backward mode amplitudes at monitor planes | `--scene waveguide` |
+| Materials | Constant permittivity, Drude, and single- or multi-pole pole-residue models (Lorentz terms as pole pairs) | [material JSON files](docs/materials.md) |
+| Geometry | Spheres, ellipsoids, boxes, cylinders, extruded polygons, vias, repeated objects, layers, GDS import | [structure JSON files](docs/structure_file.md) |
+| Grids | Uniform; graded in open space; graded z in periodic runs; opt-in dielectric subpixel smoothing | command-line options |
+| Boundaries | CPML absorbing layers, periodic and Bloch boundaries, PEC/PMC symmetry planes | command-line options |
+| Sources | Plane waves along an axis, oblique plane waves on periodic cells, exact discrete plane wave in open space, guided mode | per scene |
+| Run control | Automatic stop when the fields have decayed; fixed step counts when you want them | `--auto-shutoff` (open space), `--auto-stop-enabled` (periodic), `--nmax` |
+| Precision | fp32 for production runs, fp64 for reference runs, from one source tree | `bin/femtowave`, `bin/femtowave_fp64` |
+| Several GPUs | One periodic grid split across the GPUs of one node | `FDTD_PBC_DEVICES=N` |
+| Python | JSON run files (validate, resolve, run, inspect); adjoint optimisation of a scalar design in open space | [`python/femtowave`](docs/sim_input.md) |
+| Host tools | CPU mode solver; Mie, transfer-matrix and RCWA reference tools; plotting | `tools/` |
 
-1. [Install the prerequisites and get the source](docs/install.md).
-2. [Build from the repository root](docs/install.md#3-build).
-3. [Run Example 1 from JSON](examples/01_mie_sphere/README.md#run) for the complete mid-infrared sphere walkthrough (case d), or [run the short visible-band sphere check](docs/install.md#44-additional-visible-band-glass-sphere-check-from-the-shell-case-a) (case a).
-4. For case d, [read the result](examples/01_mie_sphere/README.md#result) for the stop reason and the comparison with Mie theory.
+## Requirements
 
-### Start without an NVIDIA GPU
+| You need | For | Tested with |
+|:--|:--|:--|
+| Linux with bash (on Windows: WSL2 with Ubuntu) | everything | WSL2 Ubuntu; Linux on Tesla V100 nodes |
+| NVIDIA GPU and driver | running the CUDA programs | GeForce RTX 3060 (`sm_86`), Tesla V100 (`sm_70`) |
+| CUDA toolkit 12.x with cuBLAS | building | CUDA 12.6 |
+| C++17 compiler (g++) | building | g++ 9 and newer |
+| Python 3.10 or newer with NumPy | JSON runs and example checks | |
+| Matplotlib (optional) | plots | |
+| SciPy (optional) | Example 4 optimiser, coated-sphere comparison, host analytic checks | |
 
-On Linux or WSL2, [build the CPU thin-film driver](docs/install.md#start-without-an-nvidia-gpu) and run part b from the repository root:
+No NVIDIA GPU? You can still build the CPU driver for oblique periodic films and run the host tools
+([start without a GPU](docs/install.md#start-without-an-nvidia-gpu)).
+
+## Install
+
+```sh
+git clone https://github.com/femtowave/femtowave-fdtd-open.git
+cd femtowave-fdtd-open
+
+# Python environment (once; activate it again in every new terminal)
+python3 -m venv ~/femtowave-venv
+source ~/femtowave-venv/bin/activate
+python3 -m pip install numpy matplotlib scipy
+
+# Build (about 8 minutes on an RTX 3060 machine; ends with "Build complete")
+bash tools/preflight.sh cuda && tools/build_v1.sh
+```
+
+The build assumes CUDA in `/usr/local/cuda-12.6` and an RTX 30-series GPU. For another toolkit path or GPU, set two
+variables before building:
+
+| Your GPU | Set before `tools/build_v1.sh` |
+|:--|:--|
+| RTX 30 series (e.g. RTX 3060) | nothing (default `ARCH=-arch=sm_86`) |
+| Tesla V100 | `export CUDA=/usr/local/cuda ARCH=-arch=sm_70` |
+| Other NVIDIA cards | `export ARCH=-arch=sm_XY` with the card's compute capability (untested) |
+
+The build writes three programs:
+
+| Program | Use it for |
+|:--|:--|
+| `bin/femtowave` | normal work (fp32 fields, all scenes) |
+| `bin/femtowave_fp64` | fp64 reference runs, Example 4 |
+| `bin/femtowave_fp64_open` | fp64 open space for the checking tools |
+
+Clusters with environment modules, plotting on another machine and troubleshooting:
+[installation guide](docs/install.md).
+
+## Check the installation
+
+```sh
+bash tools/preflight.sh gpu          # the driver sees an NVIDIA GPU
+examples/01_mie_sphere/run.sh a      # glass sphere against Mie theory; 9.6 s on an RTX 3060; exit 0 = agreement
+```
+
+Without a GPU, the CPU check of an oblique thin film:
 
 ```sh
 FW="$PWD/ci_bin/femtowave_cpu" OUT="$PWD/ci_bin/film_cpu" examples/registered/02_thin_film_RTA/run.sh b
 ```
 
-Expect three `b_*.dat` spectra in `ci_bin/film_cpu/` and six comparisons with the transfer-matrix reference. Exit 0 means all six agree within 1e-4. CUDA-binary FDTD runs (including both sphere cases, normal-periodic film part a and waveguide propagation) need an NVIDIA GPU. The thin-film CPU build exercises `pbc-oblique`. The host mode solver, JSON Validate/Resolve, analytic references and replotting also run on the CPU.
+It writes three spectra to `ci_bin/film_cpu/` and compares them with the transfer-matrix result; exit 0 means all six
+comparisons agree within 1e-4. Build the CPU driver first as described in
+[start without a GPU](docs/install.md#start-without-an-nvidia-gpu).
 
-## Four tutorials, measured
+## Your first simulations
 
-Labels such as `tools/build_v1.sh` and the version-1 input schema are internal version names, not
-release versions; the release is v0.
-
-Run the commands from the repository root after building femtowave. Order, status and run ids of all examples, including the solar absorber and structure-file examples: [docs/examples_index.md](docs/examples_index.md).
-
-### 1. Mie sphere
-
-Illuminate an isolated dielectric sphere in `openspace` and read its extinction, scattering and absorption efficiencies.
-
-**Visible-band case a results.** The glass-sphere quick setting: automatic shutoff stopped at step 7168 of the 30000-step cap; job MDS2 recorded 9.6 s on an RTX 3060. For this stopping setting, job EX1B recorded maximum extinction and scattering discrepancies of 0.032 % and 0.023 %, respectively, normalized by the largest exact Mie efficiency for each observable. Separate fixed-length setting: with `--auto-shutoff 0` and all 30000 steps, jobs EX1B and 443 recorded extinction 0.023 % (2.3e-4) and scattering 0.021 %. 
-
-**Run.** [Case-d JSON workflow](examples/01_mie_sphere/README.md#run) · [Visible-band glass-sphere check](examples/01_mie_sphere/README.md#without-the-json-wrapper)
-
-### 2. Thin film and periodic cylinders: reflection, transmission, absorption
-
-Read reflection, transmission and absorption for a thin film and a periodic array of doped-silicon cylinders. Both use `pbc` at normal incidence. The film tutorial also uses `pbc-oblique`.
-
-**Measured result.** For the normal-incidence film at 20 nm spacing, maximum R and T errors against TMM were 9.5e-4 and 9.8e-4 (job 420). For the periodic cylinders at 40 nm spacing, the quick setting stopped at step 78,300 of 160,000 after 528 s on an RTX 3060 and differed from an independent RCWA calculation by at most 4.16 % in R or T; a fixed-length run differed by 4.1 % (job MDX3). [Verification record](examples/registered/14_doped_si_cylinders/README.md).
-
-**Run.** `examples/registered/02_thin_film_RTA/run.sh` · [Thin-film tutorial](examples/registered/02_thin_film_RTA/README.md)  
-**Run.** `examples/02_periodic_cylinders/run.sh` · [Periodic cylinders tutorial](examples/02_periodic_cylinders/README.md)
-
-### 3. Silicon strip waveguide
-
-Launch a guided mode through a single silicon strip at 1.55 µm in the `waveguide` scene. The directional-coupler tutorial is planned.
-
-**Measured result.** The strip quick setting ran in 32 s on an RTX 3060 (job H007). In a separate fp64 run on an 8.0 µm-wide strip (the slab limit), the relative propagation-constant error against the exact slab mode was 3.0e-3 (job X2).
-
-**Run.** `examples/03_si_waveguide/run.sh` · [Silicon waveguide tutorial](examples/03_si_waveguide/README.md) · [Directional coupler tutorial](examples/03_si_waveguide/directional_coupler/README.md) (planned)
-
-### 4. Inverse design
-
-Maximise normalised target-patch power using adjoint optimisation in open space. The quick setting varies one uniform relative permittivity of a dielectric box; its objective is the power through the target patch divided by the empty-box power through the same patch.
-
-**Measured result.** The quick setting ended 5.24e-4 from the reference permittivity and 5.68e-8 (relative) from the reference objective of a 61-point sweep, and ran in 393 s on an RTX 3060 (job M04Q). [Reference comparison](examples/04_inverse_design/README.md#reference-comparison).
-
-**Run.** `examples/04_inverse_design/run.sh` · [Inverse design tutorial](examples/04_inverse_design/README.md)
-
-## Additional command-line checks
-
-After the build, these commands run separate smoke checks.
-
-```bash
-# periodic unit cell: smoke test producing reflection / transmission output
-# Read the final [SHUTOFF] line of the log: it says whether the fields decayed before the run stopped.
-bin/femtowave --scene pbc --dx-nm 20 --dy-nm 20 --dz-nm 20 --nfreq 500 --output-dir out/
-# Visible-band sphere, case a: extinction, scattering and absorption
+```sh
+# A dielectric sphere in open space: extinction, scattering and absorption spectra
 bin/femtowave --scene openspace --nmax 30000 --object dielectric --grid-n 140 --nfreq 50 --radius-nm 40.0
-# optional, only with four GPUs on one node: repeat the periodic smoke check
+
+# A periodic unit cell: reflection and transmission spectra in out/
+bin/femtowave --scene pbc --dx-nm 20 --dy-nm 20 --dz-nm 20 --nfreq 500 --output-dir out/
+
+# The same periodic cell split across four GPUs of one node
 FDTD_PBC_DEVICES=4 bin/femtowave --scene pbc --dx-nm 20 --dy-nm 20 --dz-nm 20 --nfreq 500 --output-dir out4/
 ```
 
-## Applications
+Read the final `[SHUTOFF]` line of each log: it says whether the fields decayed before the run stopped. To describe
+your own structure, write a [structure file](docs/structure_file.md); the [user manual](docs/manual.md) gives a
+template per scene with every default. The [JSON workflow](examples/01_mie_sphere/README.md#run) records the solver
+revision and settings with each run.
 
-| Application | Results | Scene |
-|:--|:--|:--|
-| Thin films and optical coatings | Reflection, transmission and absorption spectra | `pbc` |
-| Periodic gratings and metasurfaces | Normal-incidence spectra; oblique plane flux, selected diffraction orders or specular-only output, depending on the monitor and core | `pbc` / `pbc-oblique` |
-| Isolated dielectric particles | Extinction and scattering cross-sections and far-field patterns; experimental field samples | `openspace` |
-| Metallic nanoparticles | Spectra and experimental field samples with pole-residue material files | `openspace` |
-| Silicon photonic waveguides | Power and forward/backward amplitudes of the launched mode at monitor planes | `waveguide` |
+## Examples
 
-**Materials.** v0 takes dispersive materials as pole-residue JSON files, single- or multi-pole, including Drude and Lorentz terms written in that form; native Lorentz and critical-point input forms come with v1 ([Materials](docs/materials.md)); the built-in silver model is a single-pole fit, so use a material file for published optical constants. The next release, v1, adds the dispersion-model fitting engine and general CCPR, Lorentz and critical-point material models.
+Each tutorial explains the setup, runs with one command and compares the result with an independent reference.
 
-One executable handles periodic structures and isolated scatterers, with dispersive materials, oblique incidence and far-field analysis. Single and double precision builds share one source tree. Runs can use one NVIDIA GPU or split one grid across the GPUs of a node. See the [user manual](docs/manual.md) for scene selection, geometry and supported options.
+| Example | Scene | Compared with | Measured |
+|:--|:--|:--|:--|
+| [1. Mie sphere](examples/01_mie_sphere/README.md) | `openspace` | Mie theory | case a: extinction 0.032 %, scattering 0.023 % of the largest Mie efficiency |
+| [2. Periodic cylinders](examples/02_periodic_cylinders/README.md) and [thin film](examples/registered/02_thin_film_RTA/README.md) | `pbc`, `pbc-oblique` | RCWA; transfer matrix | cylinders: R/T within 4.16 % of RCWA; film: R and T within 9.8e-4 of the transfer matrix |
+| [3. Silicon strip waveguide](examples/03_si_waveguide/README.md) | `waveguide` | exact slab mode | propagation constant within 3.0e-3 (8.0 µm strip, fp64) |
+| [4. Inverse design](examples/04_inverse_design/README.md) | `openspace` + adjoint | 61-point reference sweep | permittivity within 5.24e-4 of the reference optimum |
+| [5. Solar absorber](examples/05_solar_absorber/README.md) | `pbc` + structure file | transfer matrix (planar stack) | planar stack within 3.6e-4 in absorptance |
+| [7. Structure files](examples/07_structure_file/README.md) | `openspace` + structure file | Mie theory (spheres) | dimer, rod and coated-sphere inputs |
 
-## Capabilities
-
-| Area | Support |
-|:--|:--|
-| Scenes | Open-space scattering, periodic structures at normal or oblique incidence, and silicon strip waveguide mode launch and propagation |
-| Materials | Constant permittivity, Drude, and single- or multi-pole pole-residue JSON material files (`model`: `drude` or `pole_residue`; Lorentz terms are written as pole-residue pairs) |
-| Geometry | Structure files with spheres, ellipsoids, boxes, cylinders, extruded polygons and vias, plus repeated objects, layers and GDS import |
-| Periodic layouts | Default layout with a cylinder, film or structure file. The substrate layout accepts spheres from a particle list, or objects from a JSON structure file (one constant permittivity, one GPU). |
-| Grids | Uniform grids, graded grids in open space and graded z in `pbc` |
-| Interfaces | Opt-in dielectric subpixel smoothing |
-| Boundaries | CPML absorbing boundaries, periodic and Bloch boundaries, PEC / PMC symmetry planes |
-| Sources | Axis-aligned incidence and polarisation, oblique incidence for periodic structures, and an exact discrete plane wave in open space |
-| Outputs | Reflection, transmission and absorption spectra, extinction, scattering and absorption cross-sections, field maps in the periodic scene, volume absorption and near-to-far-field patterns |
-| Precision | fp32 production and fp64 reference builds from one source tree |
-| Several GPUs | Domain decomposition across GPUs of one node, with supported configurations checked for output bit-identity against one GPU |
-| Run records | `build_info.txt` records build options and hardware |
-| Host tools | CPU mode solver and example checkers |
-
-See [Materials](docs/materials.md) for material-file conventions and the [user manual](docs/manual.md) for supported combinations and restrictions.
+All examples, run times and records: [examples index](docs/examples_index.md).
 
 ## Performance
 
-These fp32 measurements report whole-loop throughput in million cell updates per second (MCUPS) for step-by-step updates. The [performance record](docs/performance_record.md) gives the revision, settings and logs for each run.
+fp32, whole-loop throughput in million cell updates per second (MCUPS). Revisions, settings and logs of the v0 runs:
+[performance record](docs/performance_record.md).
 
-| Hardware | Workload | Throughput |
-|:--|:--|:--|
-| 1 × GeForce RTX 3060 | Periodic Drude cylinder, 350 × 350 × 332 cells at 20 nm, 500 steps, `--nfreq 500`, [OSB1](docs/performance_record.md#osb1) | **4,029.0 MCUPS** |
-| 1 × Tesla V100-PCIe | Open-space dielectric sphere, 480 × 480 × 480 cells, 600 steps, [OTB10](docs/performance_record.md#otb10) | **5,591 MCUPS** |
-| 1 × Tesla V100-PCIe 32 GB | Periodic Drude cylinder, 350 × 350 × 332 cells at 20 nm, 2,000 steps, run `p1_1`, [TBF6](docs/performance_record.md#tbf6) | **8,751.7 MCUPS** |
-| 2 × Tesla V100-PCIe 32 GB | Same grid, run `p2_2`, [TBF6](docs/performance_record.md#tbf6) | **15,886.2 MCUPS** |
-| 4 × Tesla V100-PCIe 32 GB | Same grid, run `p4_1`, [TBF6](docs/performance_record.md#tbf6) | **27,889.6 MCUPS** |
-| 4 × Tesla V100-PCIe 32 GB | Periodic Drude cylinder, 583 × 583 × 412 cells at 12 nm, 1,000 steps, run `p12_4_2`, [TBF8](docs/performance_record.md#tbf8) | **29,335.5 MCUPS** |
+| Workload | Hardware | v0 (this repository) | v1 time blocking (preview) |
+|:--|:--|--:|--:|
+| Periodic Drude cylinder, 350 × 350 × 332 cells, 20 nm | 1 × GeForce RTX 3060 | **4,029.0** | 6,848.7 (×1.70) |
+| Open-space dielectric sphere, 480 × 480 × 480 cells | 1 × Tesla V100-PCIe | **5,591** | 6,922 (×1.24) |
+| Periodic Drude cylinder, 350 × 350 × 332 cells, 20 nm | 1 × Tesla V100-PCIe 32 GB | **8,751.7** | 11,970.5 (×1.37) |
+| same | 2 × Tesla V100-PCIe 32 GB | **15,886.2** | 20,767.2 (×1.31) |
+| same | 4 × Tesla V100-PCIe 32 GB | **27,889.6** | 32,323.4 (×1.16) |
+| Periodic Drude cylinder, 583 × 583 × 412 cells, 12 nm | 4 × Tesla V100-PCIe 32 GB | **29,335.5** | 38,761.8 (×1.32) |
 
-Halo exchange overlaps interior updates across GPUs of one node, and monitors are assembled on one device. The [multi-device record](docs/performance_record.md#mg2a) identifies the configurations checked for byte identity. Small grids can be limited by launch latency and may gain little from additional GPUs. See [reference §10](docs/reference.md).
-
-**Status: v0 (preview). v1 is in progress.** The next release, v1, adds the dispersion-model fitting engine and
-time-blocking acceleration (first for the periodic and open-space scenes; the oblique-periodic and waveguide scenes are
-planned), available after registration: free for academic and non-profit research,
-with a paid licence for commercial use. They are not part of this repository. The v0 build here is free for everyone
-under Apache-2.0; it runs the step-by-step update and accepts material models as pole-residue JSON files
-([Materials](docs/materials.md)).
-
-Field-update kernels fuse the absorbing boundaries, periodic wrap and dispersive-material memory. Cache-aware thread order reuses neighbouring planes. Frequency-domain monitors use chunked GEMM accumulation with compensation, and CUDA Graphs reduce launch overhead. PEC / PMC symmetry planes reduce the cells needed for symmetric open-space problems.
-
-### Fast paths and what they cover
-
-Measured byte-identity against the same run with the fast path off on the tested cases.
-
-| Scene / path | Verified coverage | Limits |
-|---|---|---|
-| Periodic, several GPUs | Tested byte-identity configurations are documented in the [multi-device records](docs/performance_record.md#mg2a). | The substrate layout is refused with several devices. |
-| Open space, CUDA Graph | 15 tested features byte-identical (run 44510565850). | Refused with a per-step callback (`FDTD_STOP_AT`). |
-| Open space, two x domains on one GPU | 12 tested features byte-identical (run 44510565850). | Refused with DPW, `FDTD_SYM_X` and `FDTD_SUBPIXEL`. |
-| `pbc-oblique` | No fast path. | — |
-
+Values in MCUPS. The v1 column was measured in the same jobs as the v0 column and is shown as a preview; time blocking
+is not part of this repository.
 
 ## Documentation
 
-- [Installation](docs/install.md) — requirements, build, checking the installation
-- [User manual](docs/manual.md) — scenes, commands, outputs and troubleshooting
-- [Materials](docs/materials.md) — JSON format and conventions
-- [Periodic oblique incidence](docs/pbc_oblique.md) — the <code>pbc-oblique</code> scene
-- [Validation](docs/validation.md) and [methodology](docs/methodology.md) — comparisons and references
-- [Technical notes](docs/technical_notes.md) — performance conditions and multi-GPU design
-- [Limitations](docs/limitations.md) — known gaps to read before relying on results
+| Page | What it covers |
+|:--|:--|
+| [Installation](docs/install.md) | requirements, build, checks, clusters, troubleshooting |
+| [User manual](docs/manual.md) | scenes, templates with defaults, outputs, common errors |
+| [Structure files](docs/structure_file.md) and [materials](docs/materials.md) | geometry and material JSON formats |
+| [Oblique incidence](docs/pbc_oblique.md) and [waveguides](docs/waveguide.md) | the `pbc-oblique` and `waveguide` scenes |
+| [Option reference](docs/reference.md) | every command-line option and environment variable |
+| [Validation](docs/validation.md) and [methodology](docs/methodology.md) | comparisons, references and how speed is measured |
+| [Technical notes](docs/technical_notes.md) | performance conditions, multi-GPU design, fast paths |
+| [Limitations](docs/limitations.md) | known gaps to read before relying on results |
 
-## Current limits
+## Status
 
-femtowave v0 is the first release; v1 is in progress. The built-in silver model is a single-pole fit, so use a material file for published optical constants; multi-pole material files are supported. The dispersion-model fitting engine and general CCPR, Lorentz and critical-point material models will be released in v1.
+**v0 (preview); v1 is in progress.** v0 is free for everyone under Apache-2.0. The next release, v1, adds the
+dispersion-model fitting engine and time-blocking acceleration (first for the periodic and open-space scenes; the
+oblique-periodic and waveguide scenes are planned), available after registration: free for academic and non-profit
+research, with a paid licence for commercial use. They are not part of this repository.
 
-Multi-GPU runs are limited to one node and exclude some option combinations. See [Performance](#performance) for measured throughput on eligible periodic configurations.
+Current limits: multi-GPU runs use the GPUs of one node and exclude some option combinations; the built-in silver model
+is a single-pole fit, so use a material file for published optical constants. Validate each geometry and material
+over your wavelength range; see [the full limitations](docs/limitations.md).
 
-Validate each geometry and material over the wavelength range of interest. See [the full limitations](docs/limitations.md) before relying on results.
+## Cite, contribute, contact
 
-## Contact
-
-[femtowave250@gmail.com](mailto:femtowave250@gmail.com)
+- Cite femtowave with [CITATION.cff](CITATION.cff).
+- Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
+- Questions, collaborations and large-scale simulations: [femtowave250@gmail.com](mailto:femtowave250@gmail.com).
 
 ---
 
-[Changelog](CHANGELOG.md) · [Apache-2.0 license](LICENSE) · [Contributing](CONTRIBUTING.md) · Copyright (c) 2026 femtowave
+[Changelog](CHANGELOG.md) · [Apache-2.0 license](LICENSE) · Copyright (c) 2026 femtowave

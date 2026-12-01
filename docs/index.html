@@ -239,17 +239,13 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
   <div class="wrap">
     <h2 id="performance-title">Performance</h2>
     <figure class="split performance">
-      <img src="assets/landing-throughput.svg" loading="lazy" alt="Whole-loop MCUPS by job. OSB1, 1 GeForce RTX 3060, 4,029.0. OTB10, 1 Tesla V100-PCIe, 5,591. TBF6, 1, 2 and 4 Tesla V100-PCIe 32 GB GPUs, 8,751.7, 15,886.2 and 27,889.6 respectively. TBF8, 4 Tesla V100-PCIe 32 GB GPUs, 29,335.5.">
+      <img src="assets/landing-throughput.svg" loading="lazy" alt="Whole-loop fp32 throughput in MCUPS, v0 step-by-step and v1 time blocking. Periodic Drude cylinder, 40.7 M cells, 1 GeForce RTX 3060: 4,029.0 and 6,848.7. Open-space dielectric sphere, 110.6 M cells, 1 Tesla V100: 5,591 and 6,922. Periodic Drude cylinder, 40.7 M cells, 1, 2 and 4 Tesla V100: 8,751.7, 15,886.2, 27,889.6 and 11,970.5, 20,767.2, 32,323.4. Periodic Drude cylinder, 140.0 M cells, 4 Tesla V100: 29,335.5 and 38,761.8.">
       <figcaption>
-        <p>Whole-loop throughput for plain step-by-step runs in million cell updates per second (MCUPS).</p>
-        <p>The workloads differ across jobs
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md#osb1">OSB1</a>,
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md#otb10">OTB10</a>,
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md#tbf6">TBF6</a> and
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md#tbf8">TBF8</a>, as detailed in the
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md">performance record</a> and
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/methodology.md">measurement methodology</a>.
-        </p>
+        <p>Whole-loop throughput in million cell updates per second (MCUPS), fp32. Blue: the v0 step-by-step update in
+          this repository. Teal: the v1 time-blocking update, measured in the same jobs (v1 preview; not part of this
+          repository).</p>
+        <p>Grids, settings and logs of the v0 runs: <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md">performance record</a>
+          and <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/methodology.md">measurement methodology</a>.</p>
       </figcaption>
     </figure>
     <p class="release"><strong>Status: v0 (preview). v1 is in progress.</strong> The next release, v1, adds the dispersion-model fitting engine and time-blocking acceleration (first for the periodic and open-space scenes; the oblique-periodic and waveguide scenes are planned), available after registration: free for academic and non-profit research, with a paid licence for commercial use. They are not part of the open build, which is free for everyone under Apache-2.0.</p>

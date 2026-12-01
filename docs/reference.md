@@ -104,7 +104,7 @@ supported axis-dependent inputs from user coordinates to solver coordinates. It 
 to solver +z and, for `pbc` and `openspace`, the electric-field axis to solver x. It relabels the `pbc`
 substrate intensity map in user coordinates.
 
-In [job 431b](../CHANGELOG.md#open-space-the-tfsf-box-and-the-flux-boxes-are-symmetric-about-the-scatterer),
+In job 431b,
 the open-space +z run was compared with a −z run using the previous solver with the same symmetric TF/SF
 and flux boxes. The recorded agreement was within 1e-14 of peak Qext, including the far-field comparison.
 
