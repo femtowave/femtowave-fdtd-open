@@ -7,6 +7,7 @@
 - V100 re-measurement of the published throughput: within 1.4 % of each record ([performance record](docs/performance_record.md)).
 - `CITATION.cff` for citing femtowave; a contact line for users on the landing page.
 - Landing page: anonymous, cookie-free visit counting (Cloudflare Web Analytics), stated in the footer.
+- The landing page moves to https://femtowave.org (the github.io address redirects there).
 
 ## v0 (preview)
 
