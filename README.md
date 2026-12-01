@@ -46,7 +46,7 @@ Illuminate an isolated dielectric sphere in `openspace` and read its extinction,
 
 Read reflection, transmission and absorption for a thin film and a periodic array of doped-silicon cylinders. Both use `pbc` at normal incidence. The film tutorial also uses `pbc-oblique`.
 
-**Measured result.** For the normal-incidence film at 20 nm spacing, maximum R and T errors against TMM were 9.5e-4 and 9.8e-4 (job 420). At 40 nm spacing, the cylinder quick setting checks the Q1 sanity bound. Job MDX3 measured a maximum R/T difference of 4.1% against RCWA. The S3 run-length gate failed (job MDS2, recorded at revision 8921f5d). Plain timing is pending (TODO(gpu)). The [registered checks](examples/registered/14_doped_si_cylinders/README.md) also retain the failures of registrations v1 and v2 and the reference harmonic-convergence failure.
+**Measured result.** For the normal-incidence film at 20 nm spacing, maximum R and T errors against TMM were 9.5e-4 and 9.8e-4 (job 420). At 40 nm spacing, the cylinder quick setting checks the Q1 sanity bound. Job MDX3 measured a maximum R/T difference of 4.1% against RCWA. The S3 run-length gate failed (job MDS2, recorded at revision 8921f5d). With the open v0 build on an RTX 3060, the quick setting stopped at step 78,300 of 160,000 after 528 s (internal release walk RW80M). The [registered checks](examples/registered/14_doped_si_cylinders/README.md) also retain the failures of registrations v1 and v2 and the reference harmonic-convergence failure.
 
 **Run.** `examples/registered/02_thin_film_RTA/run.sh` · [Thin-film tutorial](examples/registered/02_thin_film_RTA/README.md)  
 **Run.** `examples/02_periodic_cylinders/run.sh` · [Periodic cylinders tutorial](examples/02_periodic_cylinders/README.md)

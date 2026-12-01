@@ -51,6 +51,7 @@ figcaption { margin-top: .65rem; }
 .scene { margin: 0; }
 .scene img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .scene figcaption { color: var(--ink); font-weight: 600; }
+.scene figcaption code { white-space: nowrap; }
 .scene figcaption span { color: var(--blue); font-weight: 400; margin-right: .35em; }
 .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2rem; }
 .example { display: flex; flex-direction: column; align-items: flex-start; padding-top: .55rem; border-top: 1px solid var(--rule); }
@@ -135,19 +136,19 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
     <h2 id="scenes-title">What it simulates</h2>
     <div class="scenes">
       <figure class="scene">
-        <img src="assets/scene_periodic.svg" width="400" height="260" alt="Artistic view of a periodic array of gold pillars on a glass slab; a light beam falls on the highlighted unit cell, which repeats with Bloch-periodic boundaries." loading="lazy">
+        <img src="assets/scene_periodic.svg" width="400" height="260" alt="Dielectric pillars form a square lattice in x–y. The incident wave travels along positive z from air toward the glass, with E along x." loading="lazy">
         <figcaption><span>(a)</span> Periodic, normal incidence <code>pbc</code></figcaption>
       </figure>
       <figure class="scene">
-        <img src="assets/scene_oblique.svg" width="400" height="260" alt="Artistic view of a light beam striking a silicon grating at an oblique angle; the reflected specular beam and diffraction orders fan out above the surface." loading="lazy">
+        <img src="assets/scene_oblique.svg" width="400" height="260" alt="Oblique s-polarised incidence in the x–z plane on a lattice of lossless dielectric spheres above a finite dielectric layer. The angle is measured from the normal. Specular beams and selected propagating orders are shown." loading="lazy">
         <figcaption><span>(b)</span> Periodic, oblique incidence <code>pbc-oblique</code></figcaption>
       </figure>
       <figure class="scene">
-        <img src="assets/scene_scatterer.svg" width="400" height="260" alt="Artistic view of a plane wave meeting a gold nanosphere in open space; scattered rings spread inside a dashed total-field/scattered-field box and an absorbing outer layer." loading="lazy">
+        <img src="assets/scene_scatterer.svg" width="400" height="260" alt="Open-space x–z section. The incident field travels along positive z with E along x inside the total-field region. Scattered fronts extend through the dashed TF/SF boundary toward the outer CPML." loading="lazy">
         <figcaption><span>(c)</span> Isolated scatterer <code>openspace</code></figcaption>
       </figure>
       <figure class="scene">
-        <img src="assets/scene_waveguide.svg" width="400" height="260" alt="Artistic view of a silicon strip waveguide (in the scene the strip is embedded in silica); a guided mode glows along the strip and leaves the end facet as a bright spot." loading="lazy">
+        <img src="assets/scene_waveguide.svg" width="400" height="260" alt="A silicon strip is fully embedded in silica. The guided mode is launched on an interior x–y plane, has dominant E along x, and propagates downstream along positive z." loading="lazy">
         <figcaption><span>(d)</span> Strip waveguide <code>waveguide</code></figcaption>
       </figure>
     </div>
@@ -330,12 +331,18 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
         <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/01_mie_sphere/README.md#result">Read the result</a>
       </div>
     </div>
+    <p class="quiet">Using femtowave in your work? We would like to hear about it at
+      <a href="mailto:femtowave250@gmail.com">femtowave250@gmail.com</a>. To cite it, use
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/CITATION.cff">CITATION.cff</a>.</p>
   </div>
 </section>
 </main>
 <footer>
   <div class="wrap">
-    <div>Apache-2.0 · Copyright (c) 2026 femtowave · Contact: <a href="mailto:femtowave250@gmail.com">femtowave250@gmail.com</a></div>
+    <div>
+      <div>Apache-2.0 · Copyright (c) 2026 femtowave · Contact: <a href="mailto:femtowave250@gmail.com">femtowave250@gmail.com</a></div>
+      <div class="quiet">This page counts anonymous visits with Cloudflare Web Analytics, which sets no cookies and does not track individual visitors.</div>
+    </div>
     <nav aria-label="Project">
       <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/LICENSE">Apache-2.0 license</a>
       <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/CONTRIBUTING.md">Contributing</a>
@@ -343,5 +350,6 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
     </nav>
   </div>
 </footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "082568d200774da1bc113487bc1ac86b"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

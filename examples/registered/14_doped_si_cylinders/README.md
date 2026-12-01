@@ -81,7 +81,8 @@ bin/femtowave --scene pbc --radius-um 1.6 --height-um 2.4 --period-um 7.0 --eps-
    --fmin-thz 20 --fmax-thz 40 --nfreq 41 --nmax 160000 --auto-stop-enabled 1 --spec-tol 0 --field-tol 0
 ```
 
-The quick grid is 175 × 175 × 720 cells. Plain timing is pending (TODO(gpu)).
+The quick grid is 175 × 175 × 720 cells. With the open v0 build on an RTX 3060 the quick setting stopped at step 78,300
+of 160,000 after 528 s and passed Q1 at 0.04161 against 0.05 (internal release walk RW80M).
 The recorded S3 failure applies to the MDS2 update cadence. That run stopped
 at step 72624 of 160000 with a field ratio of 9.96e-07 at the 1e-06 level.
 

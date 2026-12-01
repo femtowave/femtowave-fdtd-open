@@ -1,208 +1,313 @@
-#!/usr/bin/env python3
-"""Draw the four "What it simulates" scene illustrations for the landing page.
-
-The panels are schematic art, not data: no number in them comes from a run.
-Run from anywhere; writes docs/assets/scene_{periodic,oblique,scatterer,waveguide}.svg.
-"""
-from math import cos, sin, radians, pi
+"""Draw four light, schematic scene panels with a shared visual vocabulary."""
+from math import asin, cos, hypot, pi, sin, sqrt
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 W, H = 400, 260
-C30, S30 = cos(radians(30)), sin(radians(30))
+C30, S30 = sqrt(3) / 2, 0.5
+INK = "#24384a"
+MUTED = "#516a7e"
+EDGE = "#89a9bf"
+BEAM = "#d1495b"
+OUT = "#2a9d8f"
+VIOLET = "#7b6cd9"
 
 
-def iso(x, y, z, s=1.0, ox=200, oy=150):
-    return ox + (x - y) * C30 * s, oy + (x + y) * S30 * s - z * s
+def iso(x, y, height, s, ox, oy):
+    """Project the pillar lattice. Height is measured toward negative z."""
+    return ox + (x - y) * C30 * s, oy + (x + y) * S30 * s - height * s
 
 
 def pts(seq):
-    return " ".join(f"{x:.1f},{y:.1f}" for x, y in seq)
+    return " ".join(f"{x:.2f},{y:.2f}" for x, y in seq)
 
 
-DEFS = """
-<defs>
-  <radialGradient id="bg" cx="50%" cy="38%" r="75%">
-    <stop offset="0" stop-color="#1b2f5c"/><stop offset=".55" stop-color="#0c1733"/><stop offset="1" stop-color="#050a19"/>
-  </radialGradient>
-  <linearGradient id="slabTop" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#9fc4e8" stop-opacity=".55"/><stop offset="1" stop-color="#4b79b4" stop-opacity=".35"/>
-  </linearGradient>
-  <linearGradient id="slabL" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#3f6aa3" stop-opacity=".55"/><stop offset="1" stop-color="#16294f" stop-opacity=".6"/>
-  </linearGradient>
-  <linearGradient id="slabR" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#2c4f82" stop-opacity=".6"/><stop offset="1" stop-color="#0f1d3b" stop-opacity=".7"/>
-  </linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#7a4a0c"/><stop offset=".35" stop-color="#f6cf6a"/><stop offset=".55" stop-color="#fff2c2"/>
-    <stop offset=".75" stop-color="#d79a2b"/><stop offset="1" stop-color="#5e3707"/>
-  </linearGradient>
-  <radialGradient id="goldTop" cx="40%" cy="40%" r="70%">
-    <stop offset="0" stop-color="#fff4cc"/><stop offset=".6" stop-color="#e8b44a"/><stop offset="1" stop-color="#a86d16"/>
-  </radialGradient>
-  <linearGradient id="si" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#2a3550"/><stop offset=".4" stop-color="#7d8db3"/><stop offset=".6" stop-color="#c3cde6"/><stop offset="1" stop-color="#232c44"/>
-  </linearGradient>
-  <radialGradient id="sphere" cx="36%" cy="32%" r="70%">
-    <stop offset="0" stop-color="#fff7d6"/><stop offset=".25" stop-color="#f7c95a"/><stop offset=".7" stop-color="#b9761a"/><stop offset="1" stop-color="#4d2c05"/>
-  </radialGradient>
-  <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-    <stop offset="0" stop-color="#ffb347" stop-opacity=".0"/><stop offset=".45" stop-color="#ff8c42" stop-opacity=".55"/>
-    <stop offset=".7" stop-color="#ff4f8b" stop-opacity=".25"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#5ef2ff" stop-opacity="0"/><stop offset=".5" stop-color="#5ef2ff" stop-opacity=".75"/><stop offset="1" stop-color="#bafcff" stop-opacity=".95"/>
-  </linearGradient>
-  <linearGradient id="beamH" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#5ef2ff" stop-opacity="0"/><stop offset=".6" stop-color="#5ef2ff" stop-opacity=".7"/><stop offset="1" stop-color="#d6feff" stop-opacity="1"/>
-  </linearGradient>
-  <linearGradient id="mode" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#ff3d6e" stop-opacity="0"/><stop offset=".3" stop-color="#ff3d6e" stop-opacity=".9"/><stop offset="1" stop-color="#ffd166"/>
-  </linearGradient>
-  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-  <filter id="glowS" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
-</defs>"""
+def gradient(name, first, last, horizontal=False):
+    x, y = ("100%", "0%") if horizontal else ("0%", "100%")
+    return (
+        f'<linearGradient id="{name}" x2="{x}" y2="{y}">'
+        f'<stop stop-color="{first}"/><stop offset="1" stop-color="{last}"/>'
+        '</linearGradient>'
+    )
 
 
-def stars(seed):
-    out, a = [], seed
-    for _ in range(18):
-        a = (a * 1103515245 + 12345) % 2**31
-        x = a % W
-        a = (a * 1103515245 + 12345) % 2**31
-        y = a % H
-        a = (a * 1103515245 + 12345) % 2**31
-        r = 0.4 + (a % 10) / 14
-        out.append(f'<circle cx="{x}" cy="{y}" r="{r:.2f}" fill="#cfe3ff" opacity="{0.25 + (a % 7) / 14:.2f}"/>')
-    return "".join(out)
+def marker(name, color):
+    return (
+        f'<marker id="{name}" viewBox="0 0 8 8" refX="7.5" refY="4" '
+        'markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" '
+        'orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z" '
+        f'fill="{color}"/></marker>'
+    )
 
 
-def slab(x0, x1, y0, y1, z0, z1, s, ox, oy):
-    top = [iso(x0, y0, z1, s, ox, oy), iso(x1, y0, z1, s, ox, oy), iso(x1, y1, z1, s, ox, oy), iso(x0, y1, z1, s, ox, oy)]
-    left = [iso(x0, y1, z1, s, ox, oy), iso(x1, y1, z1, s, ox, oy), iso(x1, y1, z0, s, ox, oy), iso(x0, y1, z0, s, ox, oy)]
-    right = [iso(x1, y0, z1, s, ox, oy), iso(x1, y1, z1, s, ox, oy), iso(x1, y1, z0, s, ox, oy), iso(x1, y0, z0, s, ox, oy)]
-    return (f'<polygon points="{pts(left)}" fill="url(#slabL)" stroke="#8fb8e6" stroke-opacity=".35" stroke-width=".6"/>'
-            f'<polygon points="{pts(right)}" fill="url(#slabR)" stroke="#8fb8e6" stroke-opacity=".35" stroke-width=".6"/>'
-            f'<polygon points="{pts(top)}" fill="url(#slabTop)" stroke="#bfe0ff" stroke-opacity=".5" stroke-width=".6"/>')
-
-
-def pillar(x, y, z, r, h, s, ox, oy, body="url(#gold)", top="url(#goldTop)"):
-    cx, cyb = iso(x, y, z, s, ox, oy)
-    _, cyt = iso(x, y, z + h, s, ox, oy)
-    rx, ry = r * s * 1.22, r * s * 0.71
-    return (f'<path d="M{cx - rx:.1f},{cyt:.1f} L{cx - rx:.1f},{cyb:.1f} A{rx:.1f},{ry:.1f} 0 0 0 {cx + rx:.1f},{cyb:.1f} '
-            f'L{cx + rx:.1f},{cyt:.1f} Z" fill="{body}"/>'
-            f'<ellipse cx="{cx:.1f}" cy="{cyt:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{top}"/>')
+DEFS = "<defs>" + "".join((
+    gradient("bg", "#fcfdff", "#eff5fa"),
+    gradient("glassTop", "#ecf6fc", "#d7e9f3"),
+    gradient("glassL", "#cfe3ef", "#b8d2e4"),
+    gradient("glassR", "#bed7e7", "#a4c4dc"),
+    gradient("pillar", "#557699", "#a4bad5", horizontal=True),
+    gradient("pillarTop", "#e1ebf5", "#a9c0d8"),
+    gradient("si", "#8ca2bb", "#59738f"),
+    '<radialGradient id="sphere" cx="34%" cy="28%" r="78%">'
+    '<stop stop-color="#fff2ce"/><stop offset=".5" stop-color="#e6b967"/>'
+    '<stop offset="1" stop-color="#ab782c"/></radialGradient>',
+    '<radialGradient id="mode"><stop stop-color="#2a9d8f" stop-opacity=".4"/>'
+    '<stop offset="1" stop-color="#2a9d8f" stop-opacity=".04"/></radialGradient>',
+    marker("arr", BEAM), marker("arrO", OUT), marker("arrV", VIOLET),
+    marker("axis", MUTED),
+)) + "</defs>"
 
 
 def frame(body, label):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">'
-            f'{DEFS}<rect width="{W}" height="{H}" rx="6" fill="url(#bg)"/>{body}</svg>\n')
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="{label}">{DEFS}'
+        f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="6" '
+        f'fill="url(#bg)" stroke="#d5e1ea"/>{body}</svg>\n'
+    )
+
+
+def line(a, b, color=MUTED, width=1, marker_id="", attrs=""):
+    arrow = f' marker-end="url(#{marker_id})"' if marker_id else ""
+    return (
+        f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" '
+        f'stroke="{color}" stroke-width="{width}" stroke-linecap="round"{arrow} {attrs}/>'
+    )
+
+
+def polygon(vertices, fill, stroke=EDGE, attrs=""):
+    return (
+        f'<polygon points="{pts(vertices)}" fill="{fill}" stroke="{stroke}" '
+        f'stroke-width=".8" {attrs}/>'
+    )
+
+
+def label(x, y, value, color=INK, size=12, anchor="start", italic=False):
+    style = ' font-style="italic"' if italic else ""
+    return (
+        f'<text x="{x:.2f}" y="{y:.2f}" fill="{color}" text-anchor="{anchor}" '
+        f'font-family="sans-serif" font-size="{size}"{style} stroke="#f6fafd" '
+        f'stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">{value}</text>'
+    )
+
+
+def axes(origin, directions):
+    b = []
+    x, y = origin
+    for name, (dx, dy) in directions:
+        if name == "y out":
+            b.append(f'<circle cx="{x}" cy="{y}" r="4" fill="#f6fafd" stroke="{MUTED}"/>')
+            b.append(f'<circle cx="{x}" cy="{y}" r="1.35" fill="{MUTED}"/>')
+            b.append(label(x + dx, y + dy, "y", MUTED, 11, "middle", True))
+            continue
+        tip = x + dx, y + dy
+        b.append(line(origin, tip, MUTED, 1, "axis"))
+        b.append(label(x + 1.30 * dx, y + 1.28 * dy + 3, name, MUTED, 11, "middle", True))
+    return "".join(b)
+
+
+def slab(x0, x1, y0, y1, z0, z1, s, ox, oy):
+    def project(x, y, height):
+        return iso(x, y, height, s, ox, oy)
+
+    a, b, c, d = [project(x, y, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    bb, cc, dd = [project(x, y, z0) for x, y in ((x1, y0), (x1, y1), (x0, y1))]
+    return (
+        polygon((d, c, cc, dd), "url(#glassL)")
+        + polygon((b, c, cc, bb), "url(#glassR)")
+        + polygon((a, b, c, d), "url(#glassTop)")
+    )
+
+
+def cylinder(x, y, z, r, h, s, ox, oy):
+    cx, base = iso(x, y, z, s, ox, oy)
+    top = base - h * s
+    rx, ry = r * s * sqrt(1.5), r * s * sqrt(0.5)
+    return (
+        f'<ellipse cx="{cx + 2:.2f}" cy="{base + 1:.2f}" rx="{rx + 2:.2f}" '
+        f'ry="{ry + 1:.2f}" fill="{INK}" opacity=".11"/>'
+        f'<path d="M{cx - rx:.2f},{top:.2f} V{base:.2f} '
+        f'A{rx:.2f},{ry:.2f} 0 0 0 {cx + rx:.2f},{base:.2f} V{top:.2f} Z" '
+        'fill="url(#pillar)" stroke="#557699" stroke-width=".6"/>'
+        f'<ellipse cx="{cx:.2f}" cy="{top:.2f}" rx="{rx:.2f}" ry="{ry:.2f}" '
+        'fill="url(#pillarTop)" stroke="#557699" stroke-width=".7"/>'
+    )
+
+
+def wave(x0, y0, x1, y1, amp, wl, color, width=1.6):
+    length = hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / length, (y1 - y0) / length
+    steps = max(2, int(length / 2))
+    points = []
+    for i in range(steps + 1):
+        t = i * length / steps
+        a = amp * sin(2 * pi * t / wl)
+        points.append((x0 + ux * t - uy * a, y0 + uy * t + ux * a))
+    return (
+        f'<polyline points="{pts(points)}" fill="none" stroke="{color}" '
+        f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
+    )
 
 
 def periodic():
-    s, ox, oy = 26, 200, 128
-    b = [stars(7), slab(-3.2, 3.2, -3.2, 3.2, -0.7, 0, s, ox, oy)]
-    # unit-cell outline on the top face, centre cell highlighted
-    cell = [iso(1, -3, 0, s, ox, oy), iso(3, -3, 0, s, ox, oy), iso(3, -1, 0, s, ox, oy), iso(1, -1, 0, s, ox, oy)]
-    b.append(f'<polygon points="{pts(cell)}" fill="#5ef2ff" fill-opacity=".14" stroke="#5ef2ff" stroke-width="1.2" stroke-dasharray="4 3"/>')
-    order = sorted([(i, j) for i in (-2, 0, 2) for j in (-2, 0, 2)], key=lambda p: p[0] + p[1])
-    tx, ty = iso(2, -2, 1.5, s, ox, oy)
-    gx, gy = iso(2, -2, 0, s, ox, oy)
-    b.append(f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="48" ry="26" fill="#5ef2ff" opacity=".3" filter="url(#glow)"/>')
-    for i, j in order:
-        b.append(pillar(i, j, 0, 0.55, 1.5, s, ox, oy))
-        if (i, j) == (2, -2):
-            # incident beam from above onto the centre cell
-            b.append(f'<polygon points="{tx - 34:.1f},0 {tx + 34:.1f},0 {tx + 16:.1f},{ty:.1f} {tx - 16:.1f},{ty:.1f}" fill="url(#beam)" opacity=".55" filter="url(#glow)"/>')
-            b.append(f'<rect x="{tx - 4:.1f}" y="0" width="8" height="{ty:.1f}" fill="url(#beam)"/>')
-            b.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="20" ry="10" fill="#d6feff" opacity=".8" filter="url(#glowS)"/>')
-    return frame("".join(b), "Artistic view of a periodic array of gold pillars on a glass slab; a light beam falls on the "
-                 "highlighted unit cell, which repeats with Bloch-periodic boundaries.")
+    s, ox, oy = 26, 194, 132
+
+    def project(x, y, h=0):
+        return iso(x, y, h, s, ox, oy)
+
+    b = [slab(-3.3, 3.3, -3.3, 3.3, -.72, 0, s, ox, oy)]
+    cell = [project(x, y) for x, y in ((1.1, -3.3), (3.3, -3.3), (3.3, -1.1), (1.1, -1.1))]
+    b.append(polygon(cell, "#ece7fa", VIOLET, 'stroke-dasharray="4 3"'))
+    lattice = (-2.2, 0, 2.2)
+    for x, y in sorted(((x, y) for x in lattice for y in lattice), key=lambda p: sum(p)):
+        b.append(cylinder(x, y, 0, .59, 1.16, s, ox, oy))
+
+    for a, c in (((1.1, -3.58), (3.3, -3.58)), ((3.58, -3.3), (3.58, -1.1))):
+        p, q = project(*a), project(*c)
+        b.append(line(p, q, VIOLET, 1.2, "arrV", 'marker-start="url(#arrV)"'))
+        b.append(label((p[0] + q[0]) / 2 + 8, (p[1] + q[1]) / 2 + 12, "Λ", INK))
+
+    b.extend((
+        line((293, 31), (293, 88), BEAM, 2, "arr"),
+        label(282, 50, "k", BEAM, 13, "end", True),
+        line((305, 40), (332, 55.59), BEAM, 1.6, "arr"),
+        label(339, 60, "E", BEAM, 13, italic=True),
+        label(240, 205, "glass"),
+        axes((46, 205), (("x", (18, 10.39)), ("y", (-18, 10.39)), ("z", (0, 24)))),
+    ))
+    return frame("".join(b), "Dielectric pillars form a square lattice in x–y. The incident wave "
+                 "travels along positive z from air toward the glass, with E along x.")
 
 
 def oblique():
-    s, ox, oy = 24, 205, 150
-    b = [stars(11), slab(-3.6, 3.6, -2.4, 2.4, -0.8, 0, s, ox, oy)]
-    for k in range(-3, 4):
-        x = k * 1.0
-        f = [iso(x - 0.3, -2.4, 0.45, s, ox, oy), iso(x + 0.3, -2.4, 0.45, s, ox, oy), iso(x + 0.3, 2.4, 0.45, s, ox, oy), iso(x - 0.3, 2.4, 0.45, s, ox, oy)]
-        side = [iso(x + 0.3, -2.4, 0.45, s, ox, oy), iso(x + 0.3, 2.4, 0.45, s, ox, oy), iso(x + 0.3, 2.4, 0, s, ox, oy), iso(x + 0.3, -2.4, 0, s, ox, oy)]
-        front = [iso(x - 0.3, 2.4, 0.45, s, ox, oy), iso(x + 0.3, 2.4, 0.45, s, ox, oy), iso(x + 0.3, 2.4, 0, s, ox, oy), iso(x - 0.3, 2.4, 0, s, ox, oy)]
-        b.append(f'<polygon points="{pts(side)}" fill="#3b4a6e"/><polygon points="{pts(front)}" fill="url(#si)"/>'
-                 f'<polygon points="{pts(f)}" fill="#aeb9d8"/>')
-    hx, hy = iso(0, 0, 0.45, s, ox, oy)
-    sx, sy = 52, 18
-    b.append(f'<line x1="{sx}" y1="{sy}" x2="{hx:.1f}" y2="{hy:.1f}" stroke="#5ef2ff" stroke-width="16" stroke-opacity=".35" filter="url(#glow)"/>')
-    b.append(f'<line x1="{sx}" y1="{sy}" x2="{hx:.1f}" y2="{hy:.1f}" stroke="#bafcff" stroke-width="3"/>')
-    # wavefronts across the incident beam
-    dx, dy = hx - sx, hy - sy
-    L = (dx * dx + dy * dy) ** 0.5
-    ux, uy = dx / L, dy / L
-    for t in (0.25, 0.4, 0.55, 0.7):
-        px, py = sx + dx * t, sy + dy * t
-        b.append(f'<line x1="{px - uy * 14:.1f}" y1="{py + ux * 14:.1f}" x2="{px + uy * 14:.1f}" y2="{py - ux * 14:.1f}" '
-                 f'stroke="#9ff7ff" stroke-width="1.2" stroke-opacity=".8"/>')
-    # specular and diffracted orders
-    for ang, col, op in ((-38, "#5ef2ff", .9), (-62, "#b49cff", .6), (-14, "#ff7eb6", .55)):
-        ex, ey = hx + 150 * cos(radians(ang)), hy + 150 * sin(radians(ang))
-        b.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{col}" stroke-width="7" stroke-opacity="{op * .4:.2f}" filter="url(#glow)"/>')
-        b.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{col}" stroke-width="1.6" stroke-opacity="{op}"/>')
-    # surface normal
-    b.append(f'<line x1="{hx:.1f}" y1="{hy:.1f}" x2="{hx:.1f}" y2="18" stroke="#cfe3ff" stroke-opacity=".5" stroke-dasharray="3 4"/>')
-    b.append(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="9" fill="#ffffff" opacity=".7" filter="url(#glow)"/>')
-    return frame("".join(b), "Artistic view of a light beam striking a silicon grating at an oblique angle; the reflected "
-                 "specular beam and diffraction orders fan out above the surface.")
+    cx, cy = 192, 132
+    tangential = .24
+    normal = sqrt(1 - tangential ** 2)
+    period_step = .68
+    start = cx - 109 * tangential, cy - 109 * normal
+    b = [
+        '<rect x="42" y="143" width="316" height="30" rx="2" fill="url(#glassTop)" stroke="#89a9bf"/>',
+        label(49, 163, "dielectric layer"),
+    ]
+    for x in range(64, 330, 43):
+        b.append(f'<circle cx="{x}" cy="{cy}" r="11" fill="url(#pillarTop)" stroke="#6688a8" stroke-width=".9"/>')
+
+    b.append(line((cx, 25), (cx, 225), MUTED, .9, attrs='stroke-dasharray="4 4" opacity=".6"'))
+    b.append(line(start, (cx, cy), BEAM, 1.8, "arr"))
+    b.append(label(start[0] - 6, start[1] - 6, "k", BEAM, 13, "end", True))
+    b.append(label(131, 77, "E ⊙", BEAM, 12, "end", True))
+    theta = asin(tangential)
+    arc_x, arc_y = cx - 51 * sin(theta), cy - 51 * cos(theta)
+    b.append(f'<path d="M{arc_x:.2f},{arc_y:.2f} A51,51 0 0 1 {cx},{cy - 51}" fill="none" stroke="{INK}"/>')
+    b.append(label(183, 73, "θ", INK, 13, "middle", True))
+
+    for order in (-1, 0, 1):
+        kx = tangential + order * period_step
+        kz = sqrt(1 - kx * kx)
+        color, arrow = (OUT, "arrO") if order == 0 else (VIOLET, "arrV")
+        b.append(line((cx, cy), (cx + 104 * kx, cy - 104 * kz), color, 1.65, arrow))
+
+        # A finite layer returns each transmitted order to its exterior direction.
+        x_enter = cx + (143 - cy) * kx / kz
+        x_exit = x_enter + (173 - 143) * kx / sqrt(1.6 ** 2 - kx ** 2)
+        b.append(line((cx, cy), (x_enter, 143), color, 1, attrs='opacity=".55"'))
+        b.append(line((x_enter, 143), (x_exit, 173), color, 1, attrs='opacity=".55"'))
+        b.append(line((x_exit, 173), (x_exit + 65 * kx, 173 + 65 * kz), color, 1.55, arrow))
+
+    b.extend((
+        label(233, 32, "specular", INK, 11),
+        label(297, 95, "orders", INK, 11),
+        label(56, 113, "x–z section", MUTED, 11),
+        axes((52, 208), (("x", (23, 0)), ("z", (0, 22)), ("y out", (-14, 4)))),
+    ))
+    return frame("".join(b), "Oblique s-polarised incidence in the x–z plane on a lattice of "
+                 "lossless dielectric spheres above a finite dielectric layer. The angle is measured "
+                 "from the normal. Specular beams and selected propagating orders are shown.")
 
 
 def scatterer():
-    b = [stars(23)]
-    cx, cy, r = 222, 132, 34
-    # absorbing boundary and TF/SF box, drawn as faint frames
-    b.append('<rect x="18" y="16" width="364" height="228" rx="4" fill="none" stroke="#7b5cff" stroke-opacity=".35" stroke-width="5"/>')
-    b.append('<rect x="92" y="52" width="260" height="160" fill="none" stroke="#9ff7ff" stroke-opacity=".55" stroke-dasharray="5 4"/>')
-    # scattered-field rings
-    for k, op in ((1, .5), (2, .35), (3, .22), (4, .12)):
-        b.append(f'<circle cx="{cx}" cy="{cy}" r="{r + 16 * k}" fill="none" stroke="#ff8c42" stroke-opacity="{op}" stroke-width="2.2"/>')
-    b.append(f'<circle cx="{cx}" cy="{cy}" r="{r + 30}" fill="url(#halo)" filter="url(#glow)"/>')
-    # incident plane wave: a glowing sinusoid with wavefronts
-    path = "M" + " L".join(f"{x:.1f},{cy + 18 * sin((x - 40) / 22 * pi):.1f}" for x in range(40, 186, 3))
-    b.append(f'<path d="{path}" fill="none" stroke="#5ef2ff" stroke-width="7" stroke-opacity=".35" filter="url(#glow)"/>')
-    b.append(f'<path d="{path}" fill="none" stroke="#bafcff" stroke-width="2"/>')
-    for x in (62, 106, 150):
-        b.append(f'<line x1="{x}" y1="{cy - 40}" x2="{x}" y2="{cy + 40}" stroke="#9ff7ff" stroke-opacity=".35" stroke-width="1.2"/>')
-    b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#sphere)"/>')
-    b.append(f'<ellipse cx="{cx - 11}" cy="{cy - 13}" rx="10" ry="6" fill="#ffffff" opacity=".55" filter="url(#glowS)"/>')
-    return frame("".join(b), "Artistic view of a plane wave meeting a gold nanosphere in open space; scattered rings spread "
-                 "inside a dashed total-field/scattered-field box and an absorbing outer layer.")
+    cx, cy, r = 239, 126, 25
+    b = [
+        '<rect x="23" y="20" width="354" height="220" rx="4" fill="#dce9f3" stroke="#a9c3d6"/>',
+        '<rect x="41" y="39" width="318" height="182" rx="1" fill="#fcfdff" stroke="#c3d6e4"/>',
+        '<rect x="102" y="61" width="216" height="129" fill="#f5f9fc" stroke="#829bad" '
+        'stroke-width="1.25" stroke-dasharray="5 4"/>',
+    ]
+    for radius, opacity in ((39, .62), (54, .42), (69, .28), (82, .18)):
+        b.append(f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="{OUT}" '
+                 f'stroke-opacity="{opacity}" stroke-width="1.4"/>')
+
+    for x in (110, 135, 160, 185):
+        b.append(line((x, 103), (x, 149), BEAM, 1, attrs='opacity=".23"'))
+    b.extend((
+        wave(103, cy, 203, cy, 9, 28, BEAM),
+        line((112, 166), (174, 166), BEAM, 1.7, "arr"),
+        label(181, 170, "k", BEAM, 13, italic=True),
+        line((126, 97), (126, 72), BEAM, 1.6, "arr"),
+        label(120, 89, "E", BEAM, 13, "end", True),
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#sphere)" stroke="#a87932" stroke-width=".6"/>',
+        label(355, 34, "CPML", INK, 11, "end"),
+        label(308, 77, "TF/SF", INK, 11, "end"),
+        label(338, 210, "scattered field", INK, 11, "end"),
+        axes((62, 199), (("x", (0, -22)), ("z", (22, 0)), ("y out", (-14, 4)))),
+    ))
+    return frame("".join(b), "Open-space x–z section. The incident field travels along positive z "
+                 "with E along x inside the total-field region. Scattered fronts extend through "
+                 "the dashed TF/SF boundary toward the outer CPML.")
 
 
 def waveguide():
-    s, ox, oy = 25, 200, 140
-    b = [stars(31), slab(-4.2, 4.2, -2.2, 2.2, -0.9, 0, s, ox, oy)]
-    y0, y1, h = -0.45, 0.45, 0.55
-    x0, x1 = -4.2, 4.2
-    top = [iso(x0, y0, h, s, ox, oy), iso(x1, y0, h, s, ox, oy), iso(x1, y1, h, s, ox, oy), iso(x0, y1, h, s, ox, oy)]
-    side = [iso(x0, y1, h, s, ox, oy), iso(x1, y1, h, s, ox, oy), iso(x1, y1, 0, s, ox, oy), iso(x0, y1, 0, s, ox, oy)]
-    end = [iso(x1, y0, h, s, ox, oy), iso(x1, y1, h, s, ox, oy), iso(x1, y1, 0, s, ox, oy), iso(x1, y0, 0, s, ox, oy)]
-    a, c = iso(x0 + 0.6, 0, h * 0.5, s, ox, oy), iso(x1, 0, h * 0.5, s, ox, oy)
-    b.append(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{c[0]:.1f}" y2="{c[1]:.1f}" stroke="url(#mode)" stroke-width="26" stroke-opacity=".55" filter="url(#glow)"/>')
-    b.append(f'<polygon points="{pts(side)}" fill="url(#si)"/><polygon points="{pts(end)}" fill="#3b4a6e"/>'
-             f'<polygon points="{pts(top)}" fill="#b8c4e2"/>')
-    b.append(f'<line x1="{a[0]:.1f}" y1="{a[1] - 6:.1f}" x2="{c[0]:.1f}" y2="{c[1] - 6:.1f}" stroke="url(#mode)" stroke-width="3.2"/>')
-    # mode profile glowing at the output facet
-    e = iso(x1, 0, h * 0.5, s, ox, oy)
-    b.append(f'<ellipse cx="{e[0] + 4:.1f}" cy="{e[1]:.1f}" rx="13" ry="18" fill="#ffd166" opacity=".55" filter="url(#glow)"/>')
-    b.append(f'<ellipse cx="{e[0] + 4:.1f}" cy="{e[1]:.1f}" rx="5" ry="7" fill="#fff4cc"/>')
-    return frame("".join(b), "Artistic view of a silicon strip waveguide (in the scene the strip is embedded in silica); a guided mode glows along the strip "
-                 "and leaves the end facet as a bright spot.")
+    def project(x, y, z):
+        return 170 + 27 * z - 15 * x, 131 + 8 * z + 8 * x - 23 * y
+
+    def face(z, half_x, half_y):
+        return [project(x, y, z) for x, y in (
+            (-half_x, half_y), (half_x, half_y), (half_x, -half_y), (-half_x, -half_y)
+        )]
+
+    upstream, downstream, launch = -4.1, 6.2, -1.85
+    clad_in, clad_out = (face(z, 1.9, 1.35) for z in (upstream, downstream))
+    core_in, core_out = (face(z, .78, .39) for z in (upstream, downstream))
+    b = [
+        polygon(clad_in, "#e6f1f8"),
+        polygon((clad_in[2], clad_in[3], clad_out[3], clad_out[2]), "#d8e9f4"),
+        polygon((core_in[1], core_out[1], core_out[2], core_in[2]), "url(#si)"),
+        polygon((core_in[0], core_out[0], core_out[1], core_in[1]), "#9eb2cb", "#6985a0"),
+        polygon(core_out, "#607c99", "#526f8a"),
+        polygon((clad_in[0], clad_in[1], clad_out[1], clad_out[0]), "#edf6fb", EDGE, 'fill-opacity=".35"'),
+        polygon((clad_in[1], clad_in[2], clad_out[2], clad_out[1]), "#dceef8", EDGE, 'fill-opacity=".36"'),
+        polygon(clad_out, "#dceef8", EDGE, 'fill-opacity=".23"'),
+    ]
+
+    plane = face(launch, 1.9, 1.35)
+    b.append(polygon(plane, "#f9dee4", BEAM, 'fill-opacity=".22" stroke-dasharray="4 3"'))
+    mid = project(0, 0, launch)
+    mode_profile = [project(1.18 * cos(a * pi / 24), .70 * sin(a * pi / 24), launch) for a in range(48)]
+    b.append(polygon(mode_profile, "url(#mode)", OUT, 'stroke-opacity=".62"'))
+    b.extend((
+        line(project(-.68, 0, launch), project(.68, 0, launch), BEAM, 1.4, "arr"),
+        label(mid[0] - 24, mid[1] + 14, "E", BEAM, 12, "end", True),
+        line(project(0, 0, launch + .53), project(0, 0, downstream - .35), OUT, 2.3, "arrO"),
+        label(271, 145, "k", OUT, 13, italic=True),
+        label(64, 55, "mode launch"),
+        line((108, 60), plane[0], BEAM, .9),
+        label(230, 95, "silica"),
+        line((257, 99), project(-1.65, 1.35, 2.7), EDGE),
+        label(232, 215, "silicon strip"),
+        line((274, 203), project(.78, -.39, 4.8), EDGE),
+        axes((64, 201), (("x", (-20, 10.67)), ("y", (0, -23)), ("z", (28, 8.30)))),
+    ))
+    return frame("".join(b), "A silicon strip is fully embedded in silica. The guided mode is "
+                 "launched on an interior x–y plane, has dominant E along x, and propagates "
+                 "downstream along positive z.")
 
 
 def main():
-    for name, fn in (("periodic", periodic), ("oblique", oblique), ("scatterer", scatterer), ("waveguide", waveguide)):
-        (HERE / f"scene_{name}.svg").write_text(fn(), encoding="utf-8")
+    for name, draw in (("periodic", periodic), ("oblique", oblique),
+                       ("scatterer", scatterer), ("waveguide", waveguide)):
+        (HERE / f"scene_{name}.svg").write_bytes(draw().encode("utf-8"))
 
 
 if __name__ == "__main__":
     main()
+

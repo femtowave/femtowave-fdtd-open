@@ -124,6 +124,8 @@ Body-fitted finite element and discontinuous Galerkin methods represent the curv
   and 6.36 nm (5 nm limit per halving). See the [graded-z measurements](../../docs/notes/ex05_stage2_graded_z.md).
 - **TODO(gpu)** — G2b at 0.625 nm lateral spacing on the fixed graded-z axis.
 - The recorded runs in `examples/registered/05_solar_absorber/data/` were made with the development build, whose
-  logs show time blocking switched on. Repeating them with the open v0 build is TODO(gpu).
+  logs show time blocking switched on. A repeat with the open v0 build on an RTX 3060 (internal release walk RW80M)
+  peaked at 782.778589 nm with A = 0.970808, the same as the recorded run, and passed its consistency, shutoff and
+  resonance checks.
 - Solar-weighted absorptance over 400–1000 nm requires a cited AM1.5G
   irradiance table. The reported values are sampled spectral peaks.

@@ -239,3 +239,17 @@ The fastest run per setting is listed below.
 
 The README and home page cite `p12_4_2`, the 12 nm, four-GPU row at
 29,335.5 MCUPS. The complete mixed-build gate record retains its original verdicts.
+
+## Release re-measurement RW80V
+
+Internal release walk RW80V, 2026-11-30, one Tesla V100-PCIe 32 GB node, open v0 build (`tools/build_v1.sh`, built in
+177 s). Each case ran twice, interleaved S1 to S5; the table gives the faster whole-loop throughput and its ratio to the
+record above. No tolerance was registered for this repeat; it checks that the published plain numbers still hold.
+
+| case | record | re-measured | ratio |
+|---|---|---|---|
+| S1 OTB10, open-space sphere (600 steps) | 5,591 MCUPS | 5,637.0 MCUPS | 1.008 |
+| S2 TBF6, 1 GPU (2000 steps) | 8,751.7 MCUPS | 8,717.0 MCUPS | 0.996 |
+| S3 TBF6, 2 GPUs (2000 steps) | 15,886.2 MCUPS | 15,761.4 MCUPS | 0.992 |
+| S4 TBF6, 4 GPUs (2000 steps) | 27,889.6 MCUPS | 27,508.5 MCUPS | 0.986 |
+| S5 TBF8, 4 GPUs (1000 steps) | 29,335.5 MCUPS | 28,982.6 MCUPS | 0.988 |
