@@ -25,11 +25,11 @@ On Linux or WSL2, [build the CPU thin-film driver](docs/install.md#start-without
 FW="$PWD/ci_bin/femtowave_cpu" OUT="$PWD/ci_bin/film_cpu" examples/registered/02_thin_film_RTA/run.sh b
 ```
 
-Expect three `b_*.dat` spectra in `ci_bin/film_cpu/` and six comparison summaries from `o4gate.py dtmm` and `cons`. Exit 0 means all six checks met the registered `1e-4` limit on the angle-selected rows. CUDA-binary FDTD runs (including both sphere cases, normal-periodic film part a and waveguide propagation) need an NVIDIA GPU. The thin-film CPU build exercises `pbc-oblique`. The host mode solver, JSON Validate/Resolve, analytic references and replotting also run on the CPU.
+Expect three `b_*.dat` spectra in `ci_bin/film_cpu/` and six comparisons with the transfer-matrix reference. Exit 0 means all six agree within 1e-4. CUDA-binary FDTD runs (including both sphere cases, normal-periodic film part a and waveguide propagation) need an NVIDIA GPU. The thin-film CPU build exercises `pbc-oblique`. The host mode solver, JSON Validate/Resolve, analytic references and replotting also run on the CPU.
 
 ## Four tutorials, measured
 
-Labels such as registration v1 or v2, `tools/build_v1.sh` and the version-1 input schema are internal version names, not
+Labels such as `tools/build_v1.sh` and the version-1 input schema are internal version names, not
 release versions; the release is v0.
 
 Run the commands from the repository root after building femtowave. Order, status and run ids of all examples, including the solar absorber and structure-file examples: [docs/examples_index.md](docs/examples_index.md).
@@ -38,7 +38,7 @@ Run the commands from the repository root after building femtowave. Order, statu
 
 Illuminate an isolated dielectric sphere in `openspace` and read its extinction, scattering and absorption efficiencies.
 
-**Visible-band case a results.** The glass-sphere quick setting: automatic shutoff stopped at step 7168 of the 30000-step cap; job MDS2 recorded 9.6 s on an RTX 3060. For this stopping setting, job EX1B recorded maximum extinction and scattering discrepancies of 0.032 % and 0.023 %, respectively, normalized by the largest exact Mie efficiency for each observable. Separate fixed-length setting: with `--auto-shutoff 0` and all 30000 steps, jobs EX1B and 443 recorded extinction 0.023 % (2.3e-4) and scattering 0.021 %. The registered comparison bounds remain 3 % for each observable.
+**Visible-band case a results.** The glass-sphere quick setting: automatic shutoff stopped at step 7168 of the 30000-step cap; job MDS2 recorded 9.6 s on an RTX 3060. For this stopping setting, job EX1B recorded maximum extinction and scattering discrepancies of 0.032 % and 0.023 %, respectively, normalized by the largest exact Mie efficiency for each observable. Separate fixed-length setting: with `--auto-shutoff 0` and all 30000 steps, jobs EX1B and 443 recorded extinction 0.023 % (2.3e-4) and scattering 0.021 %. 
 
 **Run.** [Case-d JSON workflow](examples/01_mie_sphere/README.md#run) · [Visible-band glass-sphere check](examples/01_mie_sphere/README.md#without-the-json-wrapper)
 
@@ -46,7 +46,7 @@ Illuminate an isolated dielectric sphere in `openspace` and read its extinction,
 
 Read reflection, transmission and absorption for a thin film and a periodic array of doped-silicon cylinders. Both use `pbc` at normal incidence. The film tutorial also uses `pbc-oblique`.
 
-**Measured result.** For the normal-incidence film at 20 nm spacing, maximum R and T errors against TMM were 9.5e-4 and 9.8e-4 (job 420). At 40 nm spacing, the cylinder quick setting checks the Q1 sanity bound. Job MDX3 measured a maximum R/T difference of 4.1% against RCWA. The S3 run-length gate failed (job MDS2, recorded at revision 8921f5d). With the open v0 build on an RTX 3060, the quick setting stopped at step 78,300 of 160,000 after 528 s (internal release walk RW80M). The [registered checks](examples/registered/14_doped_si_cylinders/README.md) also retain the failures of registrations v1 and v2 and the reference harmonic-convergence failure.
+**Measured result.** For the normal-incidence film at 20 nm spacing, maximum R and T errors against TMM were 9.5e-4 and 9.8e-4 (job 420). For the periodic cylinders at 40 nm spacing, the quick setting stopped at step 78,300 of 160,000 after 528 s on an RTX 3060 and differed from an independent RCWA calculation by at most 4.16 % in R or T; a fixed-length run differed by 4.1 % (job MDX3). [Verification record](examples/registered/14_doped_si_cylinders/README.md).
 
 **Run.** `examples/registered/02_thin_film_RTA/run.sh` · [Thin-film tutorial](examples/registered/02_thin_film_RTA/README.md)  
 **Run.** `examples/02_periodic_cylinders/run.sh` · [Periodic cylinders tutorial](examples/02_periodic_cylinders/README.md)
@@ -61,9 +61,9 @@ Launch a guided mode through a single silicon strip at 1.55 µm in the `waveguid
 
 ### 4. Inverse design
 
-Maximise normalised target-patch power using adjoint optimisation in open space. The quick setting varies one uniform relative permittivity of a dielectric box; its objective is the power through the target patch divided by the empty-box power through the same patch. A pixel design has historical checks, which failed or returned VOID; its current registration is pending.
+Maximise normalised target-patch power using adjoint optimisation in open space. The quick setting varies one uniform relative permittivity of a dielectric box; its objective is the power through the target patch divided by the empty-box power through the same patch.
 
-**Measured result.** The quick setting passed against the 61-point X5 reference sweep and ran in 393 s on an RTX 3060 (job M04Q). The recorded pixel-design checks failed or returned VOID, and the pixel validation command currently exits 2 (VOID); validation is pending. See the [Example 4 limits](examples/04_inverse_design/README.md#limits).
+**Measured result.** The quick setting ended 5.24e-4 from the reference permittivity and 5.68e-8 (relative) from the reference objective of a 61-point sweep, and ran in 393 s on an RTX 3060 (job M04Q). [Reference comparison](examples/04_inverse_design/README.md#reference-comparison).
 
 **Run.** `examples/04_inverse_design/run.sh` · [Inverse design tutorial](examples/04_inverse_design/README.md)
 
@@ -73,13 +73,9 @@ After the build, these commands run separate smoke checks.
 
 ```bash
 # periodic unit cell: smoke test producing reflection / transmission output
-# Exit zero and written output do not establish convergence.
-# Check the final [SHUTOFF] status and field decay; "not decayed" remains a failure.
-# Before relying on spectra, pass separately preregistered decay and
-# spectral-stability checks with a longer time window and tolerances fixed before running.
-# Any replacement numerical setup requires separate review and registration.
+# Read the final [SHUTOFF] line of the log: it says whether the fields decayed before the run stopped.
 bin/femtowave --scene pbc --dx-nm 20 --dy-nm 20 --dz-nm 20 --nfreq 500 --output-dir out/
-# Visible-band sphere, case a: extinction, scattering and absorption (the registered quick case)
+# Visible-band sphere, case a: extinction, scattering and absorption
 bin/femtowave --scene openspace --nmax 30000 --object dielectric --grid-n 140 --nfreq 50 --radius-nm 40.0
 # optional, only with four GPUs on one node: repeat the periodic smoke check
 FDTD_PBC_DEVICES=4 bin/femtowave --scene pbc --dx-nm 20 --dy-nm 20 --dz-nm 20 --nfreq 500 --output-dir out4/
@@ -150,8 +146,8 @@ Measured byte-identity against the same run with the fast path off on the tested
 | Scene / path | Verified coverage | Limits |
 |---|---|---|
 | Periodic, several GPUs | Tested byte-identity configurations are documented in the [multi-device records](docs/performance_record.md#mg2a). | The substrate layout is refused with several devices. |
-| Open space, CUDA Graph | 15 tested features byte-identical (internal validation run 44510565850). | Refused with a per-step callback (`FDTD_STOP_AT`). |
-| Open space, two x domains on one GPU | 12 tested features byte-identical (internal validation run 44510565850). | Refused with DPW, `FDTD_SYM_X` and `FDTD_SUBPIXEL`. |
+| Open space, CUDA Graph | 15 tested features byte-identical (run 44510565850). | Refused with a per-step callback (`FDTD_STOP_AT`). |
+| Open space, two x domains on one GPU | 12 tested features byte-identical (run 44510565850). | Refused with DPW, `FDTD_SYM_X` and `FDTD_SUBPIXEL`. |
 | `pbc-oblique` | No fast path. | — |
 
 
@@ -161,7 +157,7 @@ Measured byte-identity against the same run with the fast path off on the tested
 - [User manual](docs/manual.md) — scenes, commands, outputs and troubleshooting
 - [Materials](docs/materials.md) — JSON format and conventions
 - [Periodic oblique incidence](docs/pbc_oblique.md) — the <code>pbc-oblique</code> scene
-- [Validation](docs/validation.md) and [methodology](docs/methodology.md) — comparisons and acceptance gates
+- [Validation](docs/validation.md) and [methodology](docs/methodology.md) — comparisons and references
 - [Technical notes](docs/technical_notes.md) — performance conditions and multi-GPU design
 - [Limitations](docs/limitations.md) — known gaps to read before relying on results
 

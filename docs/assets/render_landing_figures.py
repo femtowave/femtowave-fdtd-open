@@ -390,7 +390,7 @@ def case_d_geometry(ax, regions, epsilon, endpoint, probe):
     ax.text(z_patch, x_high + 9, "+z patch", ha="center", va="bottom",
             color=COLORS[1], fontsize=5.7)
     model_axes(ax, (-z_span, z_span), (-x_span, x_span), "z (nm)", "x (nm)")
-    ax.set(title="Case D geometry", xticks=[-200, 0, 200], yticks=[-200, 0, 200])
+    ax.set(title="Design geometry", xticks=[-200, 0, 200], yticks=[-200, 0, 200])
 
 
 def inverse_thumbnail(out, log_file, run):

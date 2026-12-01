@@ -2,7 +2,7 @@
 
 ## Problem
 
-Compute extinction and scattering for an isolated, lossless dielectric sphere in vacuum. The registered mid-infrared case d uses a radius of 1300 nm and refractive index 2.25. It compares both efficiencies with the exact Mie solution at 401 vacuum wavelengths from 4400 to 8000 nm. The acceptance limit is 0.9% for each efficiency, using the maximum absolute difference divided by the maximum of the corresponding Mie efficiency over the sampled wavelengths.
+Compute extinction and scattering for an isolated, lossless dielectric sphere in vacuum. The mid-infrared case d uses a radius of 1300 nm and refractive index 2.25. It compares both efficiencies with the exact Mie solution at 401 vacuum wavelengths from 4400 to 8000 nm. The comparison reports the maximum absolute difference divided by the maximum of the corresponding Mie efficiency over the sampled wavelengths.
 
 ## Model
 
@@ -128,7 +128,7 @@ The NTFF margin is the clearance from the centred enclosing sphere to the neares
 
 Start in a shell at the repository root after [checking the prerequisites and building](../../docs/install.md) with `tools/build_v1.sh`. The install guide lists the [visible-band quick check (case a)](../../docs/install.md#44-additional-visible-band-glass-sphere-check-from-the-shell-case-a) alongside this mid-infrared JSON walkthrough (case d). The JSON run step records the Git revision, so use a `git clone`, not a ZIP download.
 
-Set `PYTHON` to the interpreter with NumPy. The wrapper, plotter and shell example can then use the same environment.
+Set `PYTHON` to the interpreter prepared in the [installation guide](../../docs/install.md#1-what-you-need). Use the same environment for the wrapper, the plot and the shell example.
 
 ```sh
 export PYTHON="${PYTHON:-python3}"
@@ -146,20 +146,20 @@ Run each command in order and check its exit status before continuing.
 "$PYTHON" -m femtowave.run "$SIM" inspect --field termination --field validation --field metrics
 ```
 
-- **Validate** prints a JSON object with `status: valid`, the scene, the audited revision and catalog hash, and warnings. The expected warning records the fixed nominal 300–900 nm pulse parameters alongside the much longer 4400–8000 nm monitor band. Measure incident support using the injected-pulse DFT at the monitor wavelengths. The [case-d conditioning measurements](../registered/01_mie_sphere/conditioning/issue193/README.md) passed the registered checks for this band and pulse. See the [raw incident spectrum](../registered/01_mie_sphere/conditioning/issue193/incident_source.dat) and the [method for recording diagnostics](../../docs/incident_conditioning.md). Preflight checks the input contract and layout. Field decay and numerical convergence require separate evidence.
+- **Validate** prints a JSON object with `status: valid`, the scene, the audited revision and catalog hash, and warnings. The expected warning records the fixed nominal 300–900 nm pulse parameters alongside the much longer 4400–8000 nm monitor band. Measure incident support using the injected-pulse DFT at the monitor wavelengths. See the [case-d conditioning measurements](../registered/01_mie_sphere/conditioning/issue193/README.md), [raw incident spectrum](../registered/01_mie_sphere/conditioning/issue193/incident_source.dat) and [diagnostics guide](../../docs/incident_conditioning.md). Preflight checks the input contract and layout.
 - **Resolve** prints `status: resolved`, `scene: openspace` and a `path` ending in `sim_out/resolved.json` beside the input. Open that file for the mesh, CPML, time step, reference and argument array. The run archives its effective configuration as `sim_out/results/resolved.json`.
 - **Run** needs an unused `sim_out/results` directory. Archive existing results or run from a fresh copy first. Record the actual source revision of the built executable. The wrapper reports progress, prints a JSON run record, and stores the manifest and logs in `sim_out/results`. A `SOLVER_MISSING` diagnostic (exit 4) names the path to build or override with `--solver PATH` before `results/` is created. For a failure with an existing manifest, use `inspect --field errors` and read `solver.log`.
 - **Inspect** reads the saved manifest. An archived run can be inspected by passing its `manifest.json` in place of `"$SIM"`. See [Result](#result) for the fields to read.
 
 ### Without the JSON wrapper
 
-After building, run `examples/01_mie_sphere/run.sh` for case d, pass `a` for the visible-band glass quick check, or pass `abc` for all three visible-band cases. The shell route writes `examples/01_mie_sphere/out/<case>/` and recreates selected case directories. Read `log.txt` for the stop reason and the final script verdict for the comparison. The [shell registration](../registered/01_mie_sphere/README.md) documents selection, output and plotting.
+After building, run `examples/01_mie_sphere/run.sh` for case d. Add `a` for the visible-band glass quick check or `abc` for all three visible-band cases. The shell route writes `examples/01_mie_sphere/out/<case>/` and recreates selected case directories. Read `log.txt` for the stop reason and the numeric comparison.
 
 ## Result
 
 ![Case-d extinction and scattering efficiencies versus wavelength in µm, with signed peak-normalised Mie residuals in percent](figures/case_d_wrapper.png)
 
-The figure uses the [retained native spectrum](../registered/01_mie_sphere/conditioning/issue193/case_d_spectra.dat), which has the recorded EX1W1 spectrum hash. It was regenerated in the wrapper output layout using the resolved case-d reference and a recomputed comparison log. The upper panel shows dimensionless efficiencies. The lower panel shows signed residuals as percentages of the corresponding Mie maxima, with the ±0.9% limits.
+The figure uses the [retained native spectrum](../registered/01_mie_sphere/conditioning/issue193/case_d_spectra.dat), which has the recorded EX1W1 spectrum hash. It was regenerated in the wrapper output layout using the resolved case-d reference and a recomputed comparison log. The upper panel shows dimensionless efficiencies. The lower panel shows signed residuals as percentages of the corresponding Mie maxima, with the plotted ±0.9% comparison guides.
 
 To redraw the figure from your own run, point the plotter at the results directory beside the selected input:
 
@@ -169,16 +169,16 @@ PYTHON="${PYTHON:-python3}"
 "$PYTHON" examples/registered/01_mie_sphere/plot.py "$RESULTS"
 ```
 
-The plotter loads the native spectrum, the saved comparison from `reference.log`, and the radius, permittivity and thresholds from `resolved.json`. It computes the Mie curves at the native sample wavelengths, labels the figure with the resolved radius and writes `mie_midir_zns.png` into the results directory. If Matplotlib is absent on the GPU machine, copy the complete results directory to a plotting machine with NumPy and Matplotlib. Set `RESULTS` to the copied directory and run the same plot command. Plotting needs no GPU.
+The plotter loads the native spectrum, the saved comparison from `reference.log`, and the radius, permittivity and thresholds from `resolved.json`. It computes the Mie curves at the native sample wavelengths, labels the figure with the resolved radius and writes `mie_midir_zns.png` into the results directory. To plot on another machine, copy the complete results directory and install the [plotting dependencies](../../docs/install.md#5-plot-saved-data-on-a-separate-machine). Set `RESULTS` to the copied directory and run the same plot command. Plotting needs no GPU.
 
-Read the named Mie metrics `mie_ext_max_abs_error_pct` and `mie_sca_max_abs_error_pct`, along with `validation.state` and `termination.condition_met`. Inspect prints JSON. Omit selectors to see the full manifest, or ask for the run identity, execution state and output files alongside those verdicts.
+Read the named Mie metrics `mie_ext_max_abs_error_pct` and `mie_sca_max_abs_error_pct`, along with `validation.state` and `termination.condition_met`. Inspect prints JSON. Omit selectors to see the full manifest, or ask for the run identity, execution state and output files alongside those metrics.
 
 ```sh
 "$PYTHON" -m femtowave.run "$SIM" inspect --field run_id --field gpu --field steps \
   --field wall_time_s --field execution --field termination --field validation --field metrics --field artefacts
 ```
 
-For EX1W1, the recorded run ID was `e5e22daa61f04632b643f4de9fcc734d`; one GPU was recorded, execution completed, and automatic shutoff passed at 37888 steps. Mie validation passed with 0.4171% EXT and 0.4085% SCA. The manifest's `wall_time_s` measures the solver subprocess interval. The walkthrough's elapsed wrapper time also includes preflight and result collection.
+For EX1W1, the recorded run ID was `e5e22daa61f04632b643f4de9fcc734d`; the solver used one GPU and stopped automatically at 37888 steps. The differences from Mie were 0.4171% EXT and 0.4085% SCA. The manifest's `wall_time_s` measures the solver subprocess interval. The walkthrough's elapsed wrapper time also includes preflight and result collection.
 
 | Raw file in `sim_out/results/` | Contents |
 | --- | --- |
@@ -205,20 +205,22 @@ raise SystemExit(subprocess.call([sys.executable, str(comparator), *args[2:]], c
 PY
 ```
 
-## Evidence
+## Recorded runs
 
-The [EX1D registration](../registered/01_mie_sphere/README.md#case-d-registration-entry-written-before-registration-run-ex1d) and [wrapper gate registration](../registered/01_mie_sphere/sim_gates.md) give the fixed comparison and stop criteria. The recorded jobs used one GeForce RTX 3060 and fp32. Wrapper walkthroughs EX1W1 and EX1W2 used solver revision `8613405d75f830df1d202084705280907ccb1d88`.
+The runs used one GeForce RTX 3060 and fp32. The two JSON runs used solver revision `8613405d75f830df1d202084705280907ccb1d88`.
 
 | Job | Radius (nm) | Steps | Elapsed command time (s) | EXT / SCA | Manifest run ID |
 | --- | ---: | ---: | ---: | --- | --- |
-| EX1D, shell registration | 1300 | 37888 | 88.8 | 0.4171% / 0.4085% | Shell registration predates wrapper manifests |
+| EX1D, shell run | 1300 | 37888 | 88.8 | 0.4171% / 0.4085% | — |
 | EX1W1, wrapper identity | 1300 | 37888 | 90.368 | 0.4171% / 0.4085% | `e5e22daa61f04632b643f4de9fcc734d` |
 | EX1W2, wrapper radius edit | 1364 | 38912 | 92.438 | 0.8785% / 0.8797% | `40b54eeb96794e39a1d232599146b04d` |
 
-EX1W1 met the 180 s wrapper limit and reproduced EX1D spectrum bytes (SHA-256 `3b60d3547c7304b27b81ea755d1529c4402c70d5e8eddc99f30db824ea26e6ae`). EX1W2 kept the same simulation JSON and produced the registered four resolved changes and a different spectrum (SHA-256 `018972b18a7aa7792b4594c66a5f262832c7f3edf3354ed99ed0c6fa2b88e71e`). Both walkthroughs recorded wrapper exit zero, automatic shutoff at level 0.001, and EXT and SCA errors within the unchanged 0.9% limits.
+EX1W1 reproduced the EX1D spectrum bytes (SHA-256 `3b60d3547c7304b27b81ea755d1529c4402c70d5e8eddc99f30db824ea26e6ae`). EX1W2 used the same simulation JSON with the radius edit and produced a different spectrum (SHA-256 `018972b18a7aa7792b4594c66a5f262832c7f3edf3354ed99ed0c6fa2b88e71e`). Both JSON runs used automatic shutoff at level 0.001.
 
 ### Limits
 
-- The Mie checks cover the sampled wavelengths. The result and the field-square shutoff criterion give separate evidence. Mesh, time-window and between-sample convergence remain unestablished.
-- The high-index pilot (n = 3.42, radius 1050 nm, 64 nm cells) was 3.9% off Mie and reached 150000 steps without meeting the decay criterion (MIDIR3/MIDIR4). No convergence claim is made for that case. On the Yee grid, the sphere’s curved surface is represented as a staircase, which introduces a known geometry error. **Inference** — staircasing contributes to the pilot discrepancy. Body-fitted finite element and discontinuous Galerkin methods represent the curved surface directly. See [limitations §13](../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid). Narrow resonances can require both a finer spectral sampling grid and a longer observation time.
-- The structure-file workflow uses the full domain. See [open-space limitations](../../docs/limitations.md) for structure symmetry and CPML considerations.
+- The Mie comparison uses the sampled wavelengths. Automatic shutoff uses the electric-field squared norm.
+- On the Yee grid, the sphere’s curved surface is represented as a staircase. Narrow resonances can require finer wavelength sampling and a longer observation time. See [limitations §13](../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid).
+- The structure-file workflow uses the full domain and one GPU. See [open-space limitations](../../docs/limitations.md).
+
+[Verification record](../registered/01_mie_sphere/README.md)

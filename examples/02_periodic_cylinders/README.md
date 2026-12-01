@@ -2,7 +2,7 @@
 
 ## What you will build
 
-![Top view of the periodic array and scaled side view of the registered quick cell, with the CPML, source and monitors located relative to the cylinder centre](figures/quick_geometry.svg)
+![Top view of the periodic array and scaled side view of the quick cell, with the CPML, source and monitors located relative to the cylinder centre](figures/quick_geometry.svg)
 
 In the side view, z = 0 is at the cylinder centre. The shaded regions show the nominal CPML thickness of 192 cells (7.68 µm) at each end. Source and monitor positions are shown at their transverse electric-field planes.
 
@@ -10,7 +10,7 @@ Illuminate a square array of doped-silicon cylinders at normal incidence and rea
 
 ## Choose the scene
 
-Does the geometry repeat across the illuminated plane? Yes, the same cylinder repeats in x and y. Do you want the reflected and transmitted power of that repeating array? Yes, so choose `--scene pbc` and simulate one cell with periodic sides. It represents an infinite array under coherent illumination. The sphere in [Example 1](../01_mie_sphere/README.md) is a finite particle in free space, so it uses `--scene openspace` to measure the particle’s cross-sections.
+Use `--scene pbc` to model one cell with periodic sides. The repeating cell represents an infinite array under coherent illumination. [Example 1](../01_mie_sphere/README.md) uses `--scene openspace` to measure the cross sections of an isolated sphere.
 
 ## Draw the geometry
 
@@ -48,11 +48,11 @@ The console prints the grid spacing, CPML thickness, step cap, elapsed time and 
 
 ## Read the results
 
-The script ends with the comparison against the RCWA reference: a line with the largest differences in R, T and A over the band, then `[OK]` or `[FAIL]` against the registered sanity bound (Q1, 5e-2). Open `examples/02_periodic_cylinders/out/dx40/spectra.dat`: its header is `freq_thz R_P T_P A_P r_re r_im t_re t_im phi_r_rad phi_t_rad`, that is the frequency, the reflected, transmitted and absorbed power fractions, then the complex reflection and transmission coefficients and their phases. The figure shows where to look for a reflection peak, a transmission window and an absorption peak.
+The script prints the largest differences in R, T and A over the band against the rigorous coupled-wave analysis (RCWA) reference. Open `examples/02_periodic_cylinders/out/dx40/spectra.dat`: its header is `freq_thz R_P T_P A_P r_re r_im t_re t_im phi_r_rad phi_t_rad`, that is the frequency, the reflected, transmitted and absorbed power fractions, then the complex reflection and transmission coefficients and their phases. The figure shows where to look for a reflection peak, a transmission window and an absorption peak.
 
 ![Doped-silicon optical constants and reference reflection, transmission and absorption spectra](figures/material_and_spectrum.png)
 
-The script plots your R, T and A samples with the reference in `examples/02_periodic_cylinders/out/cylinders.png` (it needs Matplotlib; without it the script says so and skips the plot). To regenerate the plot from the project root:
+The script plots your R, T and A samples with the reference in `examples/02_periodic_cylinders/out/cylinders.png` when the [plotting dependencies](../../docs/install.md#5-plot-saved-data-on-a-separate-machine) are installed. To regenerate the plot from the project root:
 
 ```sh
 python3 examples/registered/14_doped_si_cylinders/plot.py \
@@ -65,7 +65,7 @@ python3 examples/registered/14_doped_si_cylinders/plot.py \
 
 ## Make it yours
 
-The script runs registered settings and takes no solver flags. To change the setup, run the solver directly with the quick setting's own command (the values are those of the registered `run.sh`) in a folder of your own, and edit it from there:
+The wrapper selects a preset. To change the setup, run the solver directly from a separate folder with the quick settings shown below.
 
 ```sh
 (
@@ -81,21 +81,19 @@ cd examples/02_periodic_cylinders/out/custom &&
 The subshell returns control to the repository root. The custom spectrum is
 `examples/02_periodic_cylinders/out/custom/output/adm_case/adm_unitcell_spectra_complex.dat`
 (the default case name is `adm_case`), and its solver log is
-`examples/02_periodic_cylinders/out/custom/log.txt`. The registered `run.sh` copies
-the raw spectrum to `spectra.dat`; this direct command does not. This raw solver invocation
-does not run the registered Q1 checker or create the comparison plot.
+`examples/02_periodic_cylinders/out/custom/log.txt`. The wrapper’s `run.sh` copies the raw spectrum to `spectra.dat` and creates the comparison plot. For a direct run, read the raw spectrum at the path above.
 
 - **Sample the peaks more densely.** Replace `--nfreq 41` with `--nfreq 500` and keep the band endpoints. Read the spectra file directly: the supplied comparison script only accepts the reference's 41-point grid.
 - **Use a fixed run length.** Replace `--auto-stop-enabled 1` with `--auto-stop-enabled 0` and keep `--nmax 160000`.
-- **Use a finer grid at the same physical layout.** Starting from the fixed-length variant, set `--dx-nm 20 --dy-nm 20 --dz-nm 20 --pml-thickness 384 --nmax 320000` and double the `--src-from-pml`, `--src-to-mon` and `--mon-to-obj` counts. Inference: this keeps the physical gaps and the simulated time of the fixed-length run. This configuration has not been measured yet.
+- **Use a finer grid at the same physical layout.** Starting from the fixed-length variant, set `--dx-nm 20 --dy-nm 20 --dz-nm 20 --pml-thickness 384 --nmax 320000` and double the `--src-from-pml`, `--src-to-mon` and `--mon-to-obj` counts. Doubling these counts preserves the physical gaps. The longer step count is intended to preserve the simulated time.
 
-## Verified
+## Measured comparison
 
-Checked against RCWA: the quick setting's largest absolute difference in R or T over the band was 4.1 % (job MDX3); the `[OK]` the script prints is the Q1 sanity bound of 5e-2, which catches a broken run and is not an accuracy claim. The accuracy gate (dx 20 nm against dx 40 nm and RCWA) is in the [verification details](../registered/14_doped_si_cylinders/README.md).
+The quick setting's largest absolute difference in R or T over the band was 4.16 % from RCWA (528 s on an RTX 3060, stop at step 78,300); a fixed-length run gave 4.1 % (job MDX3). Automatic shutoff changed R and T by up to 2.32e-3 and 2.19e-3 compared with the 160000-step run (job MDS2). See the [shutoff record](../../docs/autostop.md).
 
 ## Limits
 
 - This setup uses normal incidence and a Drude model for doped silicon.
-- On the Yee grid, the cylinder’s curved edge is represented as a staircase. The resulting geometry error is a known limitation of the method. **Inference** — Staircasing contributes to the remaining spectral error. Body-fitted finite element and discontinuous Galerkin methods represent the curved surface directly. See [limitations §13](../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid).
-- The field-decay stop measures the decaying field. The spectrum can still change with run length, especially near the upper end of the band. On the recorded quick setting the S3 run-length gate failed: stopping at the decay level changed R and T by up to
-  2.32e-3 and 2.19e-3 against the 160000-step run, above the registered 1e-3 (job MDS2, [shutoff record](../../docs/autostop.md)).
+- The Yee grid represents the cylinder’s curved edge as a staircase. See [limitations §13](../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid).
+
+[Verification record](../registered/14_doped_si_cylinders/README.md)

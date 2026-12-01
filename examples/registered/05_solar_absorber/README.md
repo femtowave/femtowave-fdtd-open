@@ -148,6 +148,10 @@ against a 5 nm limit. Peak A changed by 0.006589, within the 0.02 limit.
 
 [Selected design and sweep](../../05_solar_absorber/README.md).
 
+Open-build repeat (2026-11-30, internal release walk RW80M, RTX 3060, `tools/build_v1.sh`): the selected 5 nm design
+peaked at 782.778589 nm with A = 0.970808, the same as X5C305; its consistency, shutoff and resonance lines printed
+`[OK]` (residual 9.81e-7 against 1e-3).
+
 ## Selected design entry points (Step 4)
 
 `run.sh quick` runs spacer 10 nm, radius 60 nm, height 40 nm, period 300 nm

@@ -354,7 +354,8 @@ The renderer used Python 3.12.3, NumPy 1.26.4 and Matplotlib 3.6.3 with Agg. The
 | `examples/registered/05_solar_absorber/plot.py` | `14cac7188c22538bb42d69c7d0124ab2027f67126e1012bad630763bd8a35e09` |
 | `examples/registered/05_solar_absorber/step3.py` | `87b638f986a8519210ecfa39d2e092d96c595f0bd3ba94835e4a3868e850a90b` |
 | `landing_c.json` | `5850ff2d82b04fdf41a6499726cbec4abda56431592abf557ddc907bcb7c6e1c` |
-| `landing_c.png` | `48fb1954a6685b68e1badb144d4e8af48cf1e4967c80dd4f5d4c3258cc3d42c9` |
+| `landing_c.png` (as captured) | `48fb1954a6685b68e1badb144d4e8af48cf1e4967c80dd4f5d4c3258cc3d42c9` |
+| `landing_c.png` (landing copy, 2026-12-01: second title line removed; legend relabelled 'Disk absorber, 5 nm mesh', 'Disk absorber, 1.25 nm mesh', 'Planar stack without disk'; data pixels unchanged) | `b76d2c3c3c5ece601d6f2a67f3fea503e879358bc1fd06cd57eaf33151dd5038` |
 | `landing_c/c-vac/axis.log` | `2c711ceb4e54030120143acf23786495b3eed0f865a6f6da1df6f937413028cc` |
 | `landing_c/c-vac/axis.log.raw.sha256` | `74a44ab6901228307a16fe0aae3ff19a81dd4fe3c7e277d37f49e0bdf28b7a03` |
 | `landing_c/c-vac/axis/structure_material_column.txt` | `18e6f5292f260676c2bfcd12b153902d279fc3ab59ce0f30177d5781e7e79f0f` |
@@ -411,3 +412,14 @@ The renderer used Python 3.12.3, NumPy 1.26.4 and Matplotlib 3.6.3 with Agg. The
 
 `scene_periodic.svg`, `scene_oblique.svg`, `scene_scatterer.svg` and `scene_waveguide.svg` are schematic art drawn by
 `render_scene_art.py`. They contain no simulation data and no measured number. Rerun the script to regenerate them.
+
+## Landing copies relabelled on 2026-12-01
+
+Internal run codes in figure titles and legends were replaced by physical labels in the landing copies; plotted data
+pixels are unchanged. Regenerated figures carry the same labels.
+
+| Figure | Change | SHA-256 of the landing copy |
+|---|---|---|
+| `landing_b.png` | right-panel title "FDTD and RCWA spectra" | `ebacd50d9255625a6bd2367834b72842acd7cb793909d7c1b9a442c3eb7ec6bf` |
+| `landing_c.png` | see the table above | `b76d2c3c3c5ece601d6f2a67f3fea503e879358bc1fd06cd57eaf33151dd5038` |
+| `ex4_thumb.png` | left-panel title "Design geometry" | `43b4a347edb4d77a32998b9b7ea4e98d4de28b2ef74523eba192ae69f55fe5fa` |

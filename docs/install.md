@@ -219,9 +219,8 @@ From the repository root after building:
 examples/01_mie_sphere/run.sh a
 ```
 
-This simulates a glass sphere, compares it with Mie theory and prints whether the result is within the
-registered 3 % bounds for extinction and scattering. The quick setting uses automatic shutoff; job MDS2 recorded
-9.6 s on an RTX 3060. Exit code 0 means the selected numerical comparisons passed.
+This simulates a glass sphere and compares its extinction and scattering with Mie theory. The quick setting uses
+automatic shutoff and took 9.6 s on an RTX 3060. Exit code 0 means the comparison agrees with Mie theory.
 
 The tutorial wrapper writes `examples/01_mie_sphere/out/a/log.txt`, a solver spectrum matching
 `examples/01_mie_sphere/out/a/fdtd_spectra*.dat`, and the analytic reference

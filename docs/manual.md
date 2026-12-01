@@ -525,7 +525,7 @@ d.write("run/design.json")
 r = fd.read_region("run/design_dft.bin")                         # r.ex[ni, nk, nj, K], r.lambda_nm, r.nsteps_run
 ```
 
-Without `--design` nothing changes: the launch sequence of a run is the one of `main` (gate G0 of the note).
+Without `--design` nothing changes: the launch sequence of a run is unchanged.
 
 ## 10. Outputs
 

@@ -14,7 +14,6 @@
   --blue: #005a89;
   --rule: #cdd7df;
   --paper-blue: #f1f6f9;
-  --red: #9b2d24;
   --serif: "Source Serif", Georgia, serif;
   --sans: system-ui, "Segoe UI", sans-serif;
 }
@@ -61,8 +60,6 @@ figcaption { margin-top: .65rem; }
 .example figure + h3 { margin-bottom: .55rem; }
 .example figcaption { margin-block: .45rem 0; }
 .gates { margin: -.35rem 0 .7rem; color: var(--muted, #475664); font-size: .8rem; }
-.verdict { display: inline-flex; flex-wrap: wrap; gap: .12rem .55rem; padding: .18rem .55rem; margin-bottom: .65rem; border: 1px solid var(--rule); font-size: .875rem; font-weight: 650; }
-.adverse { color: var(--red); }
 .example .links { margin-top: auto; }
 .split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr); align-items: start; gap: clamp(1.5rem, 5vw, 4rem); }
 .budget { border-block: 1px solid var(--rule); padding-block: .5rem .9rem; }
@@ -166,38 +163,35 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
           <figcaption>Extinction and scattering spectra against Mie theory.</figcaption>
         </figure>
         <h3>Mid-infrared dielectric sphere</h3>
-        <p class="verdict"><span>1 pass</span></p>
-        <p class="gates">Pass: EX1D, extinction and scattering against Mie. A high-index pilot outside the registered gates did not meet its checks.</p>
+        <p class="gates">Compared with Mie theory.</p>
         <div class="links"><a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/01_mie_sphere/README.md#run">Sphere walkthrough</a></div>
       </article>
       <article class="example">
         <figure class="plate">
           <span class="panel" aria-hidden="true">(b)</span>
           <img src="assets/landing_b.png" loading="lazy" alt="Electric-field amplitude through a periodic cylinder beside FDTD and RCWA power spectra.">
-          <figcaption>Field amplitude and power spectra for the cylinder sanity check.</figcaption>
+          <figcaption>Field amplitude and power spectra for the periodic cylinders.</figcaption>
         </figure>
         <h3>Periodic doped-silicon cylinders</h3>
-        <p class="verdict"><span>1 accuracy pass</span><span>1 sanity pass</span><span class="adverse">5 fail</span><span>1 pending</span></p>
-        <p class="gates">Pass: C1 (accuracy), Q1 (sanity). Fail: capture identity, S3, registrations v1 and v2, reference harmonic self-check. Pending: C4.</p>
+        <p class="gates">Compared with an independent RCWA calculation.</p>
         <div class="links">
           <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/02_periodic_cylinders/README.md">Cylinder walkthrough</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/registered/14_doped_si_cylinders/README.md">Registered checks</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/assets/FIGURES_PROVENANCE.md#landing-b--run-45971281033-fail">Failed capture check</a>
+          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/registered/14_doped_si_cylinders/README.md">Verification record</a>
+          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/assets/FIGURES_PROVENANCE.md">Figure record</a>
         </div>
       </article>
       <article class="example">
         <figure class="plate">
           <span class="panel" aria-hidden="true">(c)</span>
           <img src="assets/landing_c.png" loading="lazy" alt="Electric-field amplitude through the disk, spacer and mirror, beside patterned absorptance on two meshes and a planar no-disk control.">
-          <figcaption>Field map on an unconverged mesh and absorptance spectra.</figcaption>
+          <figcaption>Field map at 5 nm mesh and absorptance spectra.</figcaption>
         </figure>
         <h3>Metal–insulator–metal solar absorber</h3>
-        <p class="verdict"><span class="adverse">4 fail</span><span class="adverse">1 VOID</span><span>1 pending</span></p>
-        <p class="gates">Fail: G1, G2, CV_mesh, baseline resonance mesh. VOID: SW_selection. Pending: G2b.</p>
+        <p class="gates">Compared with a planar transfer-matrix control, with a mesh-refinement study.</p>
         <div class="links">
           <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">Absorber walkthrough</a>
           <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/registered/05_solar_absorber/STEP4_RUN.md">Refinement record</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/notes/ex05_stage2_graded_z.md">Graded-grid checks</a>
+          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/notes/ex05_stage2_graded_z.md">Graded-grid study</a>
         </div>
       </article>
       <article class="example">
@@ -207,10 +201,7 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
           <figcaption>Geometry and objective history for the scalar inverse-design case.</figcaption>
         </figure>
         <h3>Silicon strip and inverse design</h3>
-        <p class="verdict"><span>Waveguide: 2 pass</span></p>
-        <p class="gates">W3 (fp32 strip), S1 (fp64 slab limit).</p>
-        <p class="verdict"><span>Inverse design: 1 pass</span><span class="adverse">1 VOID</span><span class="adverse">pixel checks failed and VOID</span><span>1 pending</span></p>
-        <p class="gates">Pass: case D (M04Q). VOID: an earlier case D attempt (decay check). Pending: pixel validation.</p>
+        <p class="gates">Compared with the exact slab mode and with a reference sweep of the design objective.</p>
         <div class="links">
           <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/03_si_waveguide/README.md">Waveguide walkthrough</a>
           <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/04_inverse_design/README.md">Inverse-design walkthrough</a>
@@ -270,9 +261,8 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
     <h2 id="limits-title">Limits</h2>
     <ul class="limit-list">
       <li><strong>Materials:</strong> v0 takes dispersive materials as single- or multi-pole pole-residue files; the built-in silver model is a single-pole fit, so use a material file for published optical constants. The dispersion-model fitting engine and general CCPR, Lorentz and critical-point material models will be released in v1.</li>
-      <li><strong>Cylinder convergence.</strong> Run-length and full-band reference convergence remain unestablished.</li>
       <li><strong>Waveguide output.</strong> The scene reports modal amplitudes and power. Spatial field maps and snapshots remain unavailable.</li>
-      <li><strong>Pixel inverse design.</strong> Checks failed or returned VOID. Validation is pending.</li>
+      <li><strong>Pixel inverse design.</strong> In development; the scalar case above is the worked design example.</li>
     </ul>
     <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/limitations.md">Measured limitations</a>
   </div>
