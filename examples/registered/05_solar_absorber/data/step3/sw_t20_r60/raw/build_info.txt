@@ -1,0 +1,17 @@
+real_t: fp32
+fast_math: 1
+thread_order: remap (FDTD_PBC_JB=64)
+host_sync: only when needed (NOSYNC)
+step_path: stream
+rt_dft: PBC-PlaneAvgChunkedDFT K=64
+threads_h: 256
+threads_e: 128
+nvcc: 12.6
+driver: 13030
+gpu: NVIDIA GeForce RTX 3060 sm_86 SMs 28
+cells: 60 x 60 x 292
+steps: 11300
+split_cpml: 0
+mg_domains: 1
+mg_devices: 1
+pbc_kernel_flags: HOIST_H

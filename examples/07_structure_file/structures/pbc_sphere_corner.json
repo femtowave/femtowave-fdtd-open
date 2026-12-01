@@ -1,0 +1,6 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": { "high": { "eps": 4.0 } },
+  "objects": [ { "name": "p", "shape": "sphere", "material": "high", "center": [160, 160, 0], "radius": 60 } ]
+}

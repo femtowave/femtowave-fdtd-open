@@ -1,0 +1,12 @@
+# femtowave
+
+> Versioned inputs and results for finite-difference time-domain simulations.
+
+## Run and inspect a simulation
+
+- [Agent guide](docs/agent_guide.md) — Walk through Example 1 case d and replay the numeric comparison.
+- [Input contract](docs/sim_input.md) — Input fields, units, result states and exit codes.
+- [Capability catalog](docs/capabilities.json) — Audited scenes, support status and evidence.
+- [Version 1 input schema](python/femtowave/schema/sim_v1.json) — Machine-readable simulation input.
+- [Examples](docs/examples_index.md) — Registered presets and tutorials.
+- [Limitations](docs/limitations.md) — Scope of the available features.

@@ -1,0 +1,3 @@
+OK S2_cons max_residual=9.7851e-07 tolerance=0.001
+OK S2_shutoff explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.975771

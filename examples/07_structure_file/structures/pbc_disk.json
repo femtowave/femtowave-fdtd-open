@@ -1,0 +1,8 @@
+{
+  "femtowave_structure": 1,
+  "units": "um",
+  "materials": { "si": { "drude": { "eps_inf": 11.68, "omega_p_rad_s": 8.569993e13, "gamma_rad_s": 1.887530e13 } } },
+  "objects": [
+    { "name": "disk", "shape": "cylinder", "material": "si", "center": [0, 0, 0], "radius": 0.08, "height": 0.04, "axis": "z" }
+  ]
+}

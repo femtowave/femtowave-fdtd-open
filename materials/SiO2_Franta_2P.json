@@ -1,0 +1,29 @@
+{
+ "name": "SiO2_Franta_2P",
+ "model": "pole_residue",
+ "convention": "tidy3d",
+ "note": "SiO2 film fit (Franta et al. 2016, e-beam-evaporated film deposited at 25 C; not fused silica), 2 poles, 300-1100 nm. Passive from 0.1 to 20 um; eps_inf >= 0.98 (stable to S = 0.57 in 3-D). Supplied by the project owner.",
+ "eps_inf": 1.2748515905359523,
+ "poles": [
+  {
+   "a": [
+    -690587454321.8088,
+    404632183112515.1
+   ],
+   "c": [
+    134969549064.53822,
+    -41363179177880.4
+   ]
+  },
+  {
+   "a": [
+    -331294936238515.4,
+    1.8363833018024284e+16
+   ],
+   "c": [
+    303361391843390.75,
+    -8049678786701646.0
+   ]
+  }
+ ]
+}

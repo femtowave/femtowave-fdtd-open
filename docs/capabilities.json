@@ -1,0 +1,1645 @@
+{
+  "schema_version": 1,
+  "audited_main_sha": "7d2e04cf1b65a6006de47264e9485ea19f99cb60",
+  "statuses": {
+    "Available": "Implementation and a run or CI check recorded in the repository support the stated scope.",
+    "Experimental": "Implementation exists. A run at the stated scope has yet to be recorded in the repository.",
+    "Planned": "The named workflow is tracked in an issue.",
+    "Unsupported": "The named request is rejected or unavailable at the cited CLI or execution path."
+  },
+  "scenes": [
+    {
+      "id": "openspace",
+      "title": "Open space",
+      "cli": "--scene openspace",
+      "guide": "docs/structure_file.md",
+      "example": "examples/01_mie_sphere/README.md",
+      "material_files": true,
+      "capabilities": [
+        {
+          "id": "geometry.builtin",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "Flags select vacuum, a dispersive or dielectric sphere, or a concentric dielectric-core/dispersive-shell sphere. Use --object, --radius-nm, --core-radius-nm and --dx-nm. The older positional form is also accepted.",
+          "refs": [
+            "src/open_flags.hpp:24",
+            "src/scene_openspace.cu:654",
+            "src/fdtd.cu:80"
+          ],
+          "evidence": [
+            "ex1"
+          ]
+        },
+        {
+          "id": "geometry.structure",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "--structure FILE selects a sphere, ellipsoid, box, axis-aligned cylinder, z-extruded polygon or via, with optional repetition. EX1D exercises a sphere. Host CI covers the shared parser and geometry sampling.",
+          "refs": [
+            "src/fdtd.cu:143",
+            "src/structure.hpp:236",
+            "src/structure.hpp:328",
+            "src/structure.hpp:349",
+            "src/scene_openspace.cu:11819"
+          ],
+          "evidence": [
+            "ex1",
+            "structure_ci"
+          ]
+        },
+        {
+          "id": "materials.base",
+          "category": "Materials",
+          "status": "Available",
+          "detail": "Vacuum, constant relative permittivity and Drude or pole_residue dispersion. --material-json or a structure material supplies the dispersive model. The structure table accommodates one dispersive material and three distinct constant permittivities in addition to vacuum. Default pole-residue build limit is eight poles. See the material inventory for file-declared bands.",
+          "refs": [
+            "src/scene_openspace.cu:248",
+            "src/scene_openspace.cu:263",
+            "src/scene_openspace.cu:9095",
+            "src/scene_openspace.cu:11848",
+            "src/scene_openspace.cu:11869"
+          ],
+          "evidence": [
+            "open_release",
+            "ex1"
+          ]
+        },
+        {
+          "id": "limits.structure",
+          "category": "Geometry and materials",
+          "status": "Unsupported",
+          "detail": "Structure files combined with a rotated frame, symmetry, subpixel or passive-harmonic options, or above the material table limits.",
+          "refs": [
+            "src/fdtd.cu:143",
+            "src/scene_openspace.cu:11841",
+            "src/scene_openspace.cu:11848"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "source.normal",
+          "category": "Source and boundary",
+          "status": "Available",
+          "detail": "One pulsed plane-wave TF/SF box with six-face CPML. The default direction is +z with E along x. The driver maps axis-aligned directions and transverse linear polarisations into the solver frame.",
+          "refs": [
+            "src/fdtd.cu:76",
+            "src/fdtd.cu:164",
+            "src/frame.hpp:90"
+          ],
+          "evidence": [
+            "ex1",
+            "frame_ci"
+          ]
+        },
+        {
+          "id": "source.dpw",
+          "category": "Source and boundary",
+          "status": "Available",
+          "detail": "Oblique discrete plane wave uses FDTD_INCIDENT_DIR for a lattice direction and FDTD_INCIDENT_POL for transverse polarisation. Use one x slab and one GPU. This is separate from Bloch-periodic incidence.",
+          "refs": [
+            "src/scene_openspace.cu:5118",
+            "src/scene_openspace.cu:9869",
+            "src/scene_openspace.cu:9968"
+          ],
+          "evidence": [
+            "dpw"
+          ]
+        },
+        {
+          "id": "outputs.spectra",
+          "category": "Output",
+          "status": "Available",
+          "detail": "lambda_nm is in nm. The current flux-box implementation reports dimensionless EXT and ABS from cross sections divided by pi times the reference radius squared and calculates SCA as EXT minus ABS. A structure uses the configured enclosing reference radius. Diagnostics and run settings can be written separately.",
+          "refs": [
+            "src/scene_openspace.cu:7678",
+            "src/scene_openspace.cu:7708",
+            "src/scene_openspace.cu:7711",
+            "src/scene_openspace.cu:8924",
+            "src/scene_openspace.cu:11440",
+            "src/scene_openspace.cu:11883",
+            "src/monitor.hpp:94"
+          ],
+          "evidence": [
+            "ex1"
+          ],
+          "outputs": [
+            "fdtd_spectra_opt20_baselinecli_<object>.dat",
+            "build_info.txt"
+          ]
+        },
+        {
+          "id": "field.snapshot",
+          "category": "Field output",
+          "status": "Experimental",
+          "detail": "FDTD_OPEN_DUMP_AT accepts comma-separated step indices. The debug writer stores the owned planes in component order Ex, Ey, Ez, Hx, Hy, Hz, then slab order, as headerless native real_t samples. Single-device fp32 capture: no recorded run.",
+          "refs": [
+            "src/scene_openspace.cu:11192",
+            "src/scene_openspace.cu:11259",
+            "tools/build_v1.sh:51"
+          ],
+          "evidence": [],
+          "outputs": [
+            "dump_<step>.bin"
+          ]
+        },
+        {
+          "id": "field.snapshot_other",
+          "category": "Field output",
+          "status": "Experimental",
+          "detail": "The writer uses native real_t and iterates over all slabs. Readback and layout for fp64 or multiple devices: no recorded run.",
+          "refs": [
+            "src/scene_openspace.cu:11259",
+            "tools/build_v1.sh:79"
+          ],
+          "evidence": [],
+          "outputs": [
+            "dump_<step>.bin"
+          ]
+        },
+        {
+          "id": "field.documented_map",
+          "category": "Field output",
+          "status": "Planned",
+          "detail": "A user-facing open-space field-map output workflow is tracked separately from the raw snapshot hook under #152.",
+          "refs": [
+            "docs/index.html:395"
+          ],
+          "issue": 152,
+          "evidence": []
+        },
+        {
+          "id": "execution.one",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "One GPU with fp32 femtowave or fp64 femtowave_fp64. The fp64 femtowave_fp64_open build is an open-space-only acceptance profile. fp32 field precision does not imply fp32 DFT accumulators.",
+          "refs": [
+            "tools/build_v1.sh:51",
+            "tools/build_v1.sh:63",
+            "tools/build_v1.sh:79",
+            "tools/build_v1.sh:95",
+            "src/precision.hpp:26"
+          ],
+          "evidence": [
+            "ex1",
+            "open_release"
+          ]
+        },
+        {
+          "id": "execution.multi_fp32",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "FDTD_OPEN_DEVICES uses one x slab per peer-accessible GPU. The historical fp32 V100 decomposition checks compare two, three and four devices with the same slab count on one GPU. Separately, MG7c compared Example 1 case a on one and two GPUs. The other files and Ex_probe were byte-identical. In probe_timeseries.csv, sumE2 differed in 13 of 14 rows by at most 6.6e-16 relative. The probe CSV is excluded from the multi-GPU bit-identity checks.",
+          "refs": [
+            "src/scene_openspace.cu:2920",
+            "src/scene_openspace.cu:7234",
+            "src/scene_openspace.cu:9861",
+            "src/scene_openspace.cu:10003"
+          ],
+          "evidence": [
+            "mg3a",
+            "mg7c"
+          ],
+          "field_precision": "fp32",
+          "verified_device_counts": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "execution.ex1a_four",
+          "category": "Precision and layout",
+          "status": "Experimental",
+          "detail": "Example 1 case a on four versus one GPU, including a per-row sumE2 tolerance comparison: no recorded run.",
+          "refs": [
+            "src/scene_openspace.cu:7234",
+            "src/scene_openspace.cu:9861",
+            "docs/limitations.md:74"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "execution.slabs_fp64",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "Historical one-GPU open-space decomposition checks include the fp64 acceptance tiers for two, three and four x slabs against one slab.",
+          "refs": [
+            "src/scene_openspace.cu:9879",
+            "src/scene_openspace.cu:9939",
+            "tools/verify.sh:65"
+          ],
+          "evidence": [
+            "mg1o4"
+          ]
+        },
+        {
+          "id": "execution.multi_fp64",
+          "category": "Precision and layout",
+          "status": "Experimental",
+          "detail": "The x-domain device plan is implemented. Legacy fp64 fast-tier spectra across separate devices: no recorded run at that scope.",
+          "refs": [
+            "src/scene_openspace.cu:2920",
+            "src/scene_openspace.cu:9861",
+            "tools/build_v1.sh:79",
+            "tools/verify.sh:65"
+          ],
+          "evidence": [],
+          "field_precision": "fp64 legacy acceptance"
+        },
+        {
+          "id": "execution.multi_exclusions",
+          "category": "Precision and layout",
+          "status": "Unsupported",
+          "detail": "Multi-device open space requires peer access and matching device and slab counts. It refuses DPW, x symmetry and snapshot/restore reruns.",
+          "refs": [
+            "src/scene_openspace.cu:9872",
+            "src/scene_openspace.cu:9918",
+            "src/scene_openspace.cu:9941",
+            "src/scene_openspace.cu:10003",
+            "src/scene_openspace.cu:11105"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "stop",
+          "category": "Stop rule",
+          "status": "Available",
+          "detail": "--nmax sets the step cap. Automatic shutoff checks the electric-field squared norm in an interior region after source clearance and stops at or below a fraction of the observed peak. The default level is 1e-6, with zero disabling it. The measured Ex1 setting uses a different level. Reaching the cap and passing a spectral reference check are separate outcomes.",
+          "refs": [
+            "src/open_flags.hpp:29",
+            "src/scene_openspace.cu:10971",
+            "src/scene_openspace.cu:11209",
+            "src/scene_openspace.cu:11295",
+            "src/auto_shutoff.hpp:24"
+          ],
+          "evidence": [
+            "ex1",
+            "stop_ci"
+          ]
+        },
+        {
+          "id": "outputs.diagnostics",
+          "category": "Output",
+          "status": "Available",
+          "detail": "Optional QSCA2 and solid-angle Q_NTFF are independent dimensionless scattering efficiencies using incident intensity and reference area. Far-field cuts give angle in degrees and complex solver amplitudes. The probe CSV gives step, sumE2, sumPsi2 and Ex_probe in solver units. The E sum includes Ey and Ez ghost planes with multiple slabs. It is a diagnostic squared norm without cell-volume weighting.",
+          "refs": [
+            "src/scene_openspace.cu:3606",
+            "src/scene_openspace.cu:3877",
+            "src/scene_openspace.cu:3896",
+            "src/scene_openspace.cu:7234",
+            "src/scene_openspace.cu:7828",
+            "src/scene_openspace.cu:10797"
+          ],
+          "evidence": [
+            "open_diag",
+            "probe_repeat",
+            "mg7c"
+          ],
+          "outputs": [
+            "stdout",
+            "probe_timeseries.csv"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pbc-default",
+      "title": "Periodic, default",
+      "cli": "--scene pbc --layout default",
+      "guide": "docs/reference.md",
+      "example": "examples/02_periodic_cylinders/README.md",
+      "material_files": true,
+      "capabilities": [
+        {
+          "id": "geometry.builtin",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "Built-in periodic z cylinder in air, with radius, height and period in micrometres. The filled slab case uses a radius that covers the lateral cell.",
+          "refs": [
+            "src/scene_pbc.cu:1733",
+            "src/scene_pbc.cu:2741"
+          ],
+          "evidence": [
+            "cylinder",
+            "pbc_material"
+          ]
+        },
+        {
+          "id": "geometry.structure",
+          "category": "Geometry",
+          "status": "Experimental",
+          "detail": "--structure FILE uses the shared sphere, ellipsoid, box, axis-aligned cylinder, z-extruded polygon and via reader with optional repeats. Objects fit in the z object region and fold across the lateral edges. Host CI covers the parser and shape sampling. The periodic scene comparison has no recorded run.",
+          "refs": [
+            "src/structure.hpp:236",
+            "src/structure.hpp:328",
+            "src/structure.hpp:349",
+            "src/scene_pbc.cu:3137",
+            "src/scene_pbc.cu:3173",
+            ".github/ci/structure_checks.sh:2"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "materials.base",
+          "category": "Materials",
+          "status": "Available",
+          "detail": "Default CCPR supports one dispersive Drude or pole_residue model, with an eight-pole default build limit for pole_residue; the structure path also allows two distinct constant permittivities beyond vacuum. Inline Drude parameters or --material-json provide the dispersive material. --disp plrc uses the built-in Drude parameters. See the material inventory for file-declared bands.",
+          "refs": [
+            "src/scene_pbc.cu:140",
+            "src/scene_pbc.cu:168",
+            "src/scene_pbc.cu:1788",
+            "src/scene_pbc.cu:3127",
+            "src/scene_pbc.cu:3146"
+          ],
+          "evidence": [
+            "pbc_material",
+            "pbc_release"
+          ]
+        },
+        {
+          "id": "limits.structure",
+          "category": "Geometry and materials",
+          "status": "Unsupported",
+          "detail": "Structure plus non-default orientation, z grading, the built-in radius, geometry audit or mirror. PLRC plus a material JSON or forced multipole mode, and a second dispersive or third distinct constant structure material, are refused.",
+          "refs": [
+            "src/fdtd.cu:143",
+            "src/scene_pbc.cu:1774",
+            "src/scene_pbc.cu:1792",
+            "src/scene_pbc.cu:1798",
+            "src/scene_pbc.cu:3150"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "source",
+          "category": "Source and boundary",
+          "status": "Available",
+          "detail": "Plane-wave TF/SF source at normal incidence, periodic x and y and z CPML in the solver frame. Default direction +z and E along x. The driver accepts other axis-aligned normal orientations with transverse linear E.",
+          "refs": [
+            "src/fdtd.cu:76",
+            "src/fdtd.cu:164",
+            "src/scene_pbc.cu:1",
+            "src/frame.hpp:126"
+          ],
+          "evidence": [
+            "cylinder",
+            "frame_ci"
+          ]
+        },
+        {
+          "id": "outputs.spectra",
+          "category": "Output",
+          "status": "Available",
+          "detail": "freq_thz is in THz. R and T are dimensionless co-polarised flux ratios to the corresponding incident-line planes, with incident field subtracted for reflection. A is the residual 1 - R - T. Complex r and t are E ratios, phases in rad. The companion monitor file holds complex total and incident Ex and Hy DFT amplitudes in solver units. The separate mode summary uses a common incident reference for T when selecting A peaks.",
+          "refs": [
+            "src/scene_pbc.cu:2277",
+            "src/scene_pbc.cu:2283",
+            "src/scene_pbc.cu:2302",
+            "src/scene_pbc.cu:2364"
+          ],
+          "evidence": [
+            "cylinder",
+            "pbc_release"
+          ],
+          "outputs": [
+            "adm_unitcell_spectra_complex.dat",
+            "adm_unitcell_monitors_complex.dat",
+            "mode_summary.txt"
+          ]
+        },
+        {
+          "id": "field.map",
+          "category": "Field output",
+          "status": "Experimental",
+          "detail": "--field-monitor-enabled 1 writes yz-plane Ex, Ey and Hy DFT magnitudes at the nearest monitor frequency to the requested THz value. Metadata gives the plane, Yee positions and actual frequency. Rows are z, including CPML, and columns are y. Values are raw solver DFT magnitudes without a dt factor or reference division. Hy sampling depends on the execution path. Current multi-device fixed-step Hy repeatability and old-path comparison: no recorded run.",
+          "refs": [
+            "src/scene_pbc.cu:1756",
+            "src/scene_pbc.cu:2320",
+            "src/scene_pbc.cu:2347",
+            "src/scene_pbc.cu:3684",
+            "src/scene_pbc.cu:4287"
+          ],
+          "evidence": [],
+          "outputs": [
+            "yz_field_Ex.csv",
+            "yz_field_Ey.csv",
+            "yz_field_Hy.csv",
+            "yz_field_meta.txt"
+          ]
+        },
+        {
+          "id": "field.map_limits",
+          "category": "Field output",
+          "status": "Unsupported",
+          "detail": "The Ex/Ey/Hy map requires the default frame.",
+          "refs": [
+            "src/frame.hpp:126"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "execution.one",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "One GPU in fp32 or fp64. The slab transfer-matrix evidence covers both precisions.",
+          "refs": [
+            "tools/build_v1.sh:63",
+            "tools/build_v1.sh:79",
+            "src/scene_pbc.cu:3363"
+          ],
+          "evidence": [
+            "pbc_material",
+            "pbc_release"
+          ]
+        },
+        {
+          "id": "execution.multi_fp32",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "FDTD_PBC_DEVICES maps each z slab to a peer-accessible GPU. The historical fp32 V100 decomposition checks compare device layouts with same-slab-count single-GPU references. The MG2a default case records one, two and four GPUs.",
+          "refs": [
+            "src/scene_pbc.cu:2984",
+            "src/scene_pbc.cu:3363",
+            "src/scene_pbc.cu:3459",
+            "src/scene_pbc.cu:5717"
+          ],
+          "evidence": [
+            "mg2a"
+          ],
+          "field_precision": "fp32",
+          "verified_device_counts": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "execution.multi_readme",
+          "category": "Precision and layout",
+          "status": "Experimental",
+          "detail": "Default README case, byte comparison of every output from one, two and four GPUs: no recorded run for this exact configuration.",
+          "refs": [
+            "src/scene_pbc.cu:3363",
+            "docs/technical_notes.md:430",
+            "docs/technical_notes.md:442"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "execution.multi_fp64",
+          "category": "Precision and layout",
+          "status": "Experimental",
+          "detail": "The z-domain device plan also builds in fp64. Bit identity across separate fp64 devices: no recorded run.",
+          "refs": [
+            "src/scene_pbc.cu:2984",
+            "src/scene_pbc.cu:3363",
+            "tools/build_v1.sh:79"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "stop",
+          "category": "Stop rule",
+          "status": "Available",
+          "detail": "--nmax caps execution. The spectral rule requires both R/T stability and monitor-envelope decay for consecutive checks after the minimum step. A separate post-source electric-field squared-norm rule can also stop the run. The first condition to trigger wins. --auto-stop-enabled 0 forces fixed length. The MDS2 spectrum-error gate remains red.",
+          "refs": [
+            "src/scene_pbc.cu:1759",
+            "src/scene_pbc.cu:5449",
+            "src/scene_pbc.cu:5634",
+            "src/scene_pbc.cu:5661",
+            "src/scene_pbc.cu:5596"
+          ],
+          "evidence": [
+            "cylinder",
+            "stop_ci",
+            "pbc_decay"
+          ]
+        },
+        {
+          "id": "execution.slabs_fp32",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "Historical fp32 periodic checks compared two, three and four z slabs on one GPU with one slab. The split planner checks plane placement.",
+          "refs": [
+            "src/scene_pbc.cu:2984",
+            "src/scene_pbc.cu:3010"
+          ],
+          "evidence": [
+            "mg1c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pbc-substrate",
+      "title": "Periodic, substrate",
+      "cli": "--scene pbc --layout substrate",
+      "guide": "docs/structure_tutorial.md",
+      "example": "examples/registered/15_pillars_on_glass/README.md",
+      "material_files": false,
+      "capabilities": [
+        {
+          "id": "geometry.builtin",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "--layout substrate models air above a glass half-space with optional touching spheres. --particles-file contains x, y and diameter in micrometres. Period and refractive indices are flags. Built-in symmetry uses --mirror 1 for mirror-symmetric particles.",
+          "refs": [
+            "src/scene_pbc.cu:1767",
+            "src/scene_pbc.cu:2102",
+            "src/scene_pbc.cu:2159"
+          ],
+          "evidence": [
+            "substrate_regression"
+          ]
+        },
+        {
+          "id": "geometry.structure",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "--structure FILE uses the shared sphere, ellipsoid, box, axis-aligned cylinder, z-extruded polygon and via reader with optional repeats. z is height above glass and objects must fit within the requested height. PV17 exercised the pillar geometry, and host CI covers the shared parser.",
+          "refs": [
+            "src/structure.hpp:236",
+            "src/structure.hpp:328",
+            "src/scene_pbc.cu:1901",
+            "src/scene_pbc.cu:1989",
+            "src/scene_pbc.cu:2019"
+          ],
+          "evidence": [
+            "structure_ci",
+            "substrate"
+          ]
+        },
+        {
+          "id": "materials.base",
+          "category": "Materials",
+          "status": "Available",
+          "detail": "Three material regions: air, constant-index glass and one common particle permittivity. Structure objects share one finite positive constant relative permittivity, with explicit vacuum counting as a value. No file-declared wavelength band applies to these constants.",
+          "refs": [
+            "src/scene_pbc.cu:1770",
+            "src/scene_pbc.cu:1936",
+            "src/scene_pbc.cu:3744"
+          ],
+          "evidence": [
+            "substrate",
+            "structure_ci"
+          ]
+        },
+        {
+          "id": "limits",
+          "category": "Geometry, materials and layout",
+          "status": "Unsupported",
+          "detail": "Structure with Drude or material files, more than one distinct object permittivity, --particles-file, --mirror, --n-particle or --sigma-particle is refused. z grading and multiple GPUs are refused for this layout.",
+          "refs": [
+            "src/scene_pbc.cu:1798",
+            "src/scene_pbc.cu:1814",
+            "src/scene_pbc.cu:1936",
+            "src/scene_pbc.cu:1953",
+            "src/scene_pbc.cu:2065",
+            "src/scene_pbc.cu:3380"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "source",
+          "category": "Source and boundary",
+          "status": "Available",
+          "detail": "Normal-incidence TF/SF plane wave toward glass with +z propagation and x-linear E in the default frame. Air/glass layout is periodic laterally with longitudinal CPML. The optional built-in mirror mode folds a mirror-symmetric cell.",
+          "refs": [
+            "src/scene_pbc.cu:1",
+            "src/scene_pbc.cu:1770",
+            "src/scene_pbc.cu:2076",
+            "src/scene_pbc.cu:4638"
+          ],
+          "evidence": [
+            "substrate"
+          ]
+        },
+        {
+          "id": "outputs.flux",
+          "category": "Output",
+          "status": "Available",
+          "detail": "substrate_flux.dat and optional checkpoint files carry wavelength in nm. T_total and R_total divide signed integrated plane flux by incident flux density times sample count. T0 and R0 use the flux of plane-averaged fields. These ratios are dimensionless. Sinc, Ptrn and Pref are raw DFT-derived flux quantities, respectively incident density and two plane sums. Use this output to distinguish total and zeroth-order power.",
+          "refs": [
+            "src/scene_pbc.cu:4616",
+            "src/scene_pbc.cu:4620",
+            "src/scene_pbc.cu:4630",
+            "src/scene_pbc.cu:4642"
+          ],
+          "evidence": [
+            "substrate"
+          ],
+          "outputs": [
+            "substrate_flux.dat",
+            "substrate_flux_step<step>.dat"
+          ]
+        },
+        {
+          "id": "field.intensity",
+          "category": "Field output",
+          "status": "Experimental",
+          "detail": "--map-enabled and --map-lambda-nm control the documented yz-plane map. substrate_E2map.csv contains cell indices and the dimensionless sum of squared component DFT magnitudes divided by the squared incident Ex DFT magnitude. The Yee components can be offset by half a cell. PV17 judges flux. Map readback and accuracy: no recorded run.",
+          "refs": [
+            "src/scene_pbc.cu:1786",
+            "src/scene_pbc.cu:4555",
+            "src/scene_pbc.cu:4652",
+            "examples/registered/15_pillars_on_glass/run.sh:15",
+            "docs/limitations.md:632",
+            "examples/registered/15_pillars_on_glass/run.sh:21"
+          ],
+          "evidence": [],
+          "outputs": [
+            "substrate_E2map.csv"
+          ]
+        },
+        {
+          "id": "field.components",
+          "category": "Field output",
+          "status": "Experimental",
+          "detail": "In the default frame, --field-monitor-enabled routes to the generic Ex/Ey/Hy CSV writer and uses the default pbc map format. Substrate-specific validation: no recorded run.",
+          "refs": [
+            "src/scene_pbc.cu:1756",
+            "src/scene_pbc.cu:2320",
+            "src/scene_pbc.cu:5736"
+          ],
+          "evidence": [],
+          "outputs": [
+            "yz_field_Ex.csv",
+            "yz_field_Ey.csv",
+            "yz_field_Hy.csv",
+            "yz_field_meta.txt"
+          ]
+        },
+        {
+          "id": "execution.one",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "The registered PV17 setup uses one fp32 GPU.",
+          "refs": [
+            "tools/build_v1.sh:63",
+            "tools/build_v1.sh:79",
+            "src/scene_pbc.cu:82",
+            "src/scene_pbc.cu:3380"
+          ],
+          "evidence": [
+            "substrate"
+          ]
+        },
+        {
+          "id": "execution.slabs",
+          "category": "Precision and layout",
+          "status": "Experimental",
+          "detail": "The planner allows z slabs on a single GPU. Built-in substrate and mirror same-device slab comparisons: no recorded run.",
+          "refs": [
+            "src/scene_pbc.cu:2984",
+            "src/scene_pbc.cu:3017",
+            "src/scene_pbc.cu:3380"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "stop",
+          "category": "Stop rule",
+          "status": "Available",
+          "detail": "Use --auto-stop-enabled 0 to run exactly --nmax steps. PV17 used a configured step cap for its flux comparison.",
+          "refs": [
+            "src/scene_pbc.cu:5449",
+            "examples/registered/15_pillars_on_glass/run.sh:20"
+          ],
+          "evidence": [
+            "substrate"
+          ]
+        },
+        {
+          "id": "execution.one_fp64",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "Job 415 compared historical fp64 substrate and substrate-mirror outputs across builds. The independent PV17 pillar flux gate covers fp32.",
+          "refs": [
+            "tools/build_v1.sh:79",
+            "src/scene_pbc.cu:82",
+            "src/scene_pbc.cu:3380"
+          ],
+          "evidence": [
+            "substrate_regression",
+            "substrate"
+          ]
+        },
+        {
+          "id": "stop.auto",
+          "category": "Stop rule",
+          "status": "Experimental",
+          "detail": "The pbc spectral and field-decay stop logic is reachable when auto-stop is enabled. Substrate-specific early-stop validation: no recorded run.",
+          "refs": [
+            "src/scene_pbc.cu:1759",
+            "src/scene_pbc.cu:5449",
+            "src/scene_pbc.cu:5661",
+            "examples/registered/15_pillars_on_glass/run.sh:15"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "materials.conductive",
+          "category": "Materials",
+          "status": "Experimental",
+          "detail": "Built-in spheres can use positive --sigma-particle in S/m with a conductive update. The registered flux case uses lossless pillars. Conductive substrate validation: no recorded run.",
+          "refs": [
+            "src/scene_pbc.cu:1772",
+            "src/scene_pbc.cu:3757",
+            "examples/registered/15_pillars_on_glass/run.sh:15"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "pbc-oblique",
+      "title": "Periodic, oblique",
+      "cli": "--scene pbc-oblique",
+      "guide": "docs/pbc_oblique.md",
+      "example": "tools/tmm_oblique.py",
+      "material_files": false,
+      "capabilities": [
+        {
+          "id": "geometry",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "Repeat --layer z0 z1 eps and --sphere cx cy cz r eps for slabs and laterally repeated spheres. Geometry lengths are cells. Vacuum fills unused cells, later matching entries overwrite earlier ones, and spheres are applied after layers.",
+          "refs": [
+            "src/scene_pbc_oblique.cu:187",
+            "src/scene_pbc_oblique.cu:199",
+            "src/scene_pbc_oblique.cu:212"
+          ],
+          "evidence": [
+            "bloch_ci",
+            "bloch"
+          ]
+        },
+        {
+          "id": "materials",
+          "category": "Materials",
+          "status": "Available",
+          "detail": "Real scalar, frequency-independent relative permittivity per layer or sphere, with vacuum background. Multiple entries can have distinct permittivities. The geometry lists impose no separate material-count limit. There is no declared material-file band for these scalar inputs.",
+          "refs": [
+            "src/scene_pbc_oblique.cu:176",
+            "src/scene_pbc_oblique.cu:199",
+            "src/scene_pbc_oblique.cu:212",
+            "src/scene_pbc_oblique.cu:247"
+          ],
+          "evidence": [
+            "bloch_ci",
+            "bloch"
+          ]
+        },
+        {
+          "id": "limits",
+          "category": "Materials, geometry and layout",
+          "status": "Unsupported",
+          "detail": "--structure, --material-json, dispersive or lossy material options, field-map flags and multi-GPU CLI options are refused by dispatch or the scene's closed option list. The CUDA path allocates on the current device. There is no scene field-dump writer.",
+          "refs": [
+            "src/fdtd.cu:143",
+            "src/scene_pbc_oblique.cu:153",
+            "src/scene_pbc_oblique.cu:185",
+            "src/scene_pbc_oblique.cu:338"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "source",
+          "category": "Source and boundary",
+          "status": "Available",
+          "detail": "Complex Bloch wrap in x and y, z CPML backed by PEC, and a Gaussian-windowed current sheet. --deg at --lref and --phi set a fixed in-plane wave vector, so each sampled frequency has its own angle. Use --pol s or p relative to the plane of incidence. The driver accepts +z or another axis-aligned normal frame under its scene rules.",
+          "refs": [
+            "src/scene_pbc_oblique.cu:4",
+            "src/scene_pbc_oblique.cu:128",
+            "src/scene_pbc_oblique.cu:257",
+            "src/scene_pbc_oblique.cu:320",
+            "src/fdtd.cu:164"
+          ],
+          "evidence": [
+            "bloch_ci",
+            "bloch"
+          ]
+        },
+        {
+          "id": "outputs",
+          "category": "Output",
+          "status": "Available",
+          "detail": "bloch_rt.dat or --out gives omega in cell units, wavelength in cells and nm, and vacuum angle in degrees (-1 for evanescent rows). Dimensionless R and T sum diffraction-order power through plane flux, each divided by the vacuum transmission-plane flux. Reflection subtracts the vacuum fields first. R+T is the lossless balance and S_inc is raw vacuum flux per lateral sample in solver units.",
+          "refs": [
+            "src/scene_pbc_oblique.cu:13",
+            "src/scene_pbc_oblique.cu:310",
+            "src/scene_pbc_oblique.cu:338"
+          ],
+          "evidence": [
+            "bloch_ci",
+            "bloch"
+          ],
+          "outputs": [
+            "bloch_rt.dat"
+          ]
+        },
+        {
+          "id": "execution.one",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "One CUDA device in fp32 or fp64, with a CPU check of the same updates. The reported bit comparison is standalone versus driver within each precision.",
+          "refs": [
+            "tools/build_v1.sh:56",
+            "tools/build_v1.sh:63",
+            "tools/build_v1.sh:79",
+            "src/scene_pbc_oblique.cu:153"
+          ],
+          "evidence": [
+            "bloch_ci",
+            "bloch"
+          ]
+        },
+        {
+          "id": "stop",
+          "category": "Stop rule",
+          "status": "Available",
+          "detail": "Fixed --steps for both vacuum and structure passes. Optional --taper changes the end of the DFT window, with no early-stop path. Lossless diffraction convergence is case-dependent and shorter red runs remain on record.",
+          "refs": [
+            "src/scene_pbc_oblique.cu:191",
+            "src/scene_pbc_oblique.cu:279",
+            "src/scene_pbc_oblique.cu:333"
+          ],
+          "evidence": [
+            "bloch_ci",
+            "bloch"
+          ]
+        },
+        {
+          "id": "stop.option_limit",
+          "category": "Stop rule",
+          "status": "Unsupported",
+          "detail": "The common driver consumes --auto-shutoff, but the oblique loop runs for --steps. Use fixed steps; there is no scene convergence stop.",
+          "refs": [
+            "src/fdtd.cu:108",
+            "src/scene_pbc_oblique.cu:279"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "waveguide",
+      "title": "Waveguide",
+      "cli": "--scene waveguide",
+      "guide": "docs/waveguide.md",
+      "example": "examples/03_si_waveguide/README.md",
+      "material_files": false,
+      "capabilities": [
+        {
+          "id": "geometry",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "A centered, straight, z-invariant rectangular strip from --wg-width-um and --wg-height-um on a uniform grid set by --dx-um. The scene rejects --structure and unknown geometry flags.",
+          "refs": [
+            "src/fdtd.cu:143",
+            "src/scene_waveguide.cu:13",
+            "src/scene_waveguide.cu:215",
+            "src/scene_waveguide.cu:273"
+          ],
+          "evidence": [
+            "wg_ci",
+            "wg32"
+          ]
+        },
+        {
+          "id": "materials",
+          "category": "Materials",
+          "status": "Available",
+          "detail": "Two scalar, lossless refractive indices from --n-core and --n-clad, squared for the constant relative permittivities. The source's --lambda-um is a launch wavelength and no material-file validity band applies.",
+          "refs": [
+            "src/scene_waveguide.cu:215",
+            "src/scene_waveguide.cu:269"
+          ],
+          "evidence": [
+            "wg_ci",
+            "wg32"
+          ]
+        },
+        {
+          "id": "source",
+          "category": "Source and boundary",
+          "status": "Available",
+          "detail": "Six-face CPML with a +z TF/SF mode launch. An internally selected x-polarised TE0-like mode of the same strip is driven by a Gaussian pulse. The CLI refuses --direction and --polarization.",
+          "refs": [
+            "src/fdtd.cu:137",
+            "src/scene_waveguide.cu:1",
+            "src/scene_waveguide.cu:154",
+            "src/scene_waveguide.cu:277"
+          ],
+          "evidence": [
+            "wg_ci",
+            "wg32",
+            "wg64"
+          ]
+        },
+        {
+          "id": "outputs",
+          "category": "Output",
+          "status": "Available",
+          "detail": "waveguide.dat or --out contains relative frequency, incident amplitude and plane-indexed signed flux P plus complex forward/backward coefficients. P is a discrete plane power in solver units. Coefficients are projections on the unit-power launch mode, exact at the design frequency with the Yee H-plane averaging correction. Throughput comparisons can use explicit incident references from inc rows.",
+          "refs": [
+            "src/scene_waveguide.cu:417",
+            "src/scene_waveguide.cu:425"
+          ],
+          "evidence": [
+            "wg_ci",
+            "wg32",
+            "wg64"
+          ],
+          "outputs": [
+            "waveguide.dat"
+          ]
+        },
+        {
+          "id": "field",
+          "category": "Field output",
+          "status": "Unsupported",
+          "detail": "The solver uses transverse DFT samples internally for modal/flux reduction and writes modal results only. The closed option list rejects map and dump flags. The launch eigenmode cross-section in Ex3 is obtained from the mode solver, separately from the propagated FDTD fields.",
+          "refs": [
+            "src/scene_waveguide.cu:211",
+            "src/scene_waveguide.cu:417",
+            "docs/assets/FIGURES_PROVENANCE.md:87"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "execution.one",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "One GPU in fp32 or fp64. The single-device CUDA path and state allocations are shared across those builds.",
+          "refs": [
+            "tools/build_v1.sh:59",
+            "tools/build_v1.sh:63",
+            "tools/build_v1.sh:79",
+            "src/scene_waveguide.cu:188"
+          ],
+          "evidence": [
+            "wg32",
+            "wg64"
+          ]
+        },
+        {
+          "id": "execution.limits",
+          "category": "Materials and layout",
+          "status": "Unsupported",
+          "detail": "The closed option list rejects dispersive/lossy material flags, --material-json and multi-GPU CLI options. No decomposition is present in the CUDA launch layer.",
+          "refs": [
+            "src/scene_waveguide.cu:188",
+            "src/scene_waveguide.cu:211"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "stop",
+          "category": "Stop rule",
+          "status": "Available",
+          "detail": "Fixed --steps. Solver step completion and the W1–W5 modal validation results are separate.",
+          "refs": [
+            "src/scene_waveguide.cu:226",
+            "src/scene_waveguide.cu:344",
+            "src/scene_waveguide.cu:368"
+          ],
+          "evidence": [
+            "wg_ci",
+            "wg32",
+            "wg64"
+          ]
+        },
+        {
+          "id": "stop.option_limit",
+          "category": "Stop rule",
+          "status": "Unsupported",
+          "detail": "The common driver consumes --auto-shutoff, but the waveguide loop runs for --steps. Use fixed steps; there is no scene convergence stop.",
+          "refs": [
+            "src/fdtd.cu:108",
+            "src/scene_waveguide.cu:344",
+            "src/scene_waveguide.cu:368"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "adjoint",
+      "title": "Open-space adjoint",
+      "cli": "--scene openspace --design FILE",
+      "guide": "docs/inverse_design_m1.md",
+      "example": "examples/04_inverse_design/README.md",
+      "material_files": false,
+      "capabilities": [
+        {
+          "id": "geometry",
+          "category": "Geometry",
+          "status": "Available",
+          "detail": "--scene openspace --design FILE adds index-aligned cuboid design and monitor regions inside the TF/SF box. Separate --structure geometry can describe the background, subject to open-space restrictions. Case D uses a uniform dielectric box.",
+          "refs": [
+            "src/fdtd.cu:154",
+            "src/scene_openspace.cu:9723",
+            "src/scene_openspace.cu:11902",
+            "examples/04_inverse_design/case_d.py:46"
+          ],
+          "evidence": [
+            "ex4",
+            "design_ci"
+          ]
+        },
+        {
+          "id": "materials",
+          "category": "Materials",
+          "status": "Available",
+          "detail": "A design region assigns real, bounded relative permittivity per electric Yee sample with an eps_map overriding the underlying geometry there. The registered scalar design has a single shared value in vacuum. Background materials follow the open-space setup; no material-file band applies to the scalar design values.",
+          "refs": [
+            "src/scene_openspace.cu:9740",
+            "src/scene_openspace.cu:9799",
+            "src/design_region.hpp:239",
+            "examples/04_inverse_design/case_d.py:46"
+          ],
+          "evidence": [
+            "ex4",
+            "design_ci"
+          ]
+        },
+        {
+          "id": "source",
+          "category": "Source and boundary",
+          "status": "Available",
+          "detail": "Six-face open-space CPML in the default +z/Ex frame. Forward plane-wave TF/SF can be disabled for adjoint execution, which drives a list of electric-current samples. Sources in or next to CPML or on dispersive samples are refused.",
+          "refs": [
+            "src/fdtd.cu:76",
+            "src/fdtd.cu:154",
+            "src/scene_openspace.cu:9775",
+            "src/scene_openspace.cu:10211",
+            "python/femtowave/adjoint.py:191"
+          ],
+          "evidence": [
+            "ex4",
+            "design_ci"
+          ]
+        },
+        {
+          "id": "outputs",
+          "category": "Output",
+          "status": "Available",
+          "detail": "Case D prints dimensionless J (forward +z patch power divided by empty-box patch power) and the derivative with respect to dimensionless scalar relative permittivity. The reference is power through a finite patch, so the ratio can exceed unity. The driver also prints decay and the reference verdict. Raw data go to each evaluation directory.",
+          "refs": [
+            "examples/04_inverse_design/case_d.py:57",
+            "examples/04_inverse_design/case_d.py:80",
+            "examples/04_inverse_design/case_d.py:105",
+            "python/femtowave/adjoint.py:152"
+          ],
+          "evidence": [
+            "ex4"
+          ],
+          "outputs": [
+            "stdout"
+          ]
+        },
+        {
+          "id": "field.region",
+          "category": "Field output",
+          "status": "Available",
+          "detail": "Each requested region dft_out stores the complex Ex/Ez/Ey running DFT at selected frequencies with grid, step and frequency metadata. The binary uses complex128 in both builds and raw electric-field DFT amplitudes without incident normalisation. This is a spatial frequency-domain region file for the design workflow.",
+          "refs": [
+            "src/scene_openspace.cu:3256",
+            "src/scene_openspace.cu:11326",
+            "src/design_region.hpp:157"
+          ],
+          "evidence": [
+            "design_ci",
+            "ex4"
+          ],
+          "outputs": [
+            "<dft_out>"
+          ]
+        },
+        {
+          "id": "field.snapshot",
+          "category": "Field output",
+          "status": "Experimental",
+          "detail": "The design path shares the time-domain dump loop. Combining --design and FDTD_OPEN_DUMP_AT: no recorded run.",
+          "refs": [
+            "src/scene_openspace.cu:11192",
+            "src/scene_openspace.cu:11259",
+            "src/scene_openspace.cu:11326"
+          ],
+          "evidence": [],
+          "outputs": [
+            "dump_<step>.bin"
+          ]
+        },
+        {
+          "id": "execution.one",
+          "category": "Precision and layout",
+          "status": "Available",
+          "detail": "Uniform mesh, one GPU and one slab. M1-c H0 exercised fp32 and fp64. Case D qualification is fp64. Use the evidence for the specific workflow and precision.",
+          "refs": [
+            "src/scene_openspace.cu:10162",
+            "tools/build_v1.sh:63",
+            "tools/build_v1.sh:79",
+            "examples/04_inverse_design/case_d.py:46"
+          ],
+          "evidence": [
+            "ex4",
+            "adj_h0"
+          ]
+        },
+        {
+          "id": "execution.limits",
+          "category": "Precision and layout",
+          "status": "Unsupported",
+          "detail": "Design runs require a uniform grid, one device and one slab. They refuse symmetry, subpixel, passive harmonic, DPW and fused E/H.",
+          "refs": [
+            "src/scene_openspace.cu:10162",
+            "src/scene_openspace.cu:11921"
+          ],
+          "evidence": []
+        },
+        {
+          "id": "stop",
+          "category": "Stop rule",
+          "status": "Available",
+          "detail": "Case D uses fixed forward and adjoint windows and returns VOID if the final-to-peak sampled sumE2 ratio exceeds the registered bound. It caps the optimiser's evaluation budget separately. The normalised final-to-peak ratio is dimensionless. Conservation and spectral convergence require independent checks.",
+          "refs": [
+            "examples/04_inverse_design/case_d.py:41",
+            "examples/04_inverse_design/case_d.py:87",
+            "python/femtowave/adjoint.py:99",
+            "python/femtowave/adjoint.py:124"
+          ],
+          "evidence": [
+            "ex4"
+          ]
+        },
+        {
+          "id": "pixel.primitives",
+          "category": "Pixel design",
+          "status": "Available",
+          "detail": "Per-sample permittivity maps, region DFT and adjoint sources are implemented and exercised by CI and recorded gradient checks.",
+          "refs": [
+            "src/scene_openspace.cu:9723",
+            "src/scene_openspace.cu:11326",
+            "python/femtowave/adjoint.py:171"
+          ],
+          "evidence": [
+            "design_ci",
+            "adj_pixels"
+          ]
+        },
+        {
+          "id": "pixel.workflow",
+          "category": "Pixel design",
+          "status": "Planned",
+          "detail": "The qualified end-to-end pixel-design example remains tracked in #128. The current Ex4 validate command returns VOID before launching. The successful scalar Case D and forward witness fields do not qualify pixel optimisation.",
+          "refs": [
+            "examples/04_inverse_design/run.sh:22",
+            "examples/04_inverse_design/README.md:70",
+            "examples/04_inverse_design/README.md:107"
+          ],
+          "issue": 128,
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "path": "materials/Ag_Drude_1P.json",
+      "model": "drude",
+      "valid_nm": null,
+      "declared_fit_nm": null,
+      "band_source": "undeclared",
+      "refs": [
+        "materials/Ag_Drude_1P.json:3",
+        "materials/Ag_Drude_1P.json:4"
+      ]
+    },
+    {
+      "path": "materials/Ag_JC1972_4P.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": [
+        200,
+        2000
+      ],
+      "band_source": "note",
+      "refs": [
+        "materials/Ag_JC1972_4P.json:3",
+        "materials/Ag_JC1972_4P.json:5"
+      ]
+    },
+    {
+      "path": "materials/Ag_JC1972_5P.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": null,
+      "band_source": "undeclared",
+      "refs": [
+        "materials/Ag_JC1972_5P.json:3",
+        "materials/Ag_JC1972_5P.json:5"
+      ]
+    },
+    {
+      "path": "materials/Ag_SCP_M3.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": null,
+      "band_source": "undeclared",
+      "refs": [
+        "materials/Ag_SCP_M3.json:3",
+        "materials/Ag_SCP_M3.json:5"
+      ]
+    },
+    {
+      "path": "materials/Au_JC1972_4P.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": [
+        200,
+        2000
+      ],
+      "band_source": "note",
+      "refs": [
+        "materials/Au_JC1972_4P.json:3",
+        "materials/Au_JC1972_4P.json:5"
+      ]
+    },
+    {
+      "path": "materials/Au_RP_M3.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": null,
+      "band_source": "undeclared",
+      "refs": [
+        "materials/Au_RP_M3.json:3",
+        "materials/Au_RP_M3.json:5"
+      ]
+    },
+    {
+      "path": "materials/si_drude.json",
+      "model": "drude",
+      "valid_nm": null,
+      "declared_fit_nm": null,
+      "band_source": "undeclared",
+      "refs": [
+        "materials/si_drude.json:3",
+        "materials/si_drude.json:4"
+      ]
+    },
+    {
+      "path": "materials/si_drude_pr.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": null,
+      "band_source": "undeclared",
+      "refs": [
+        "materials/si_drude_pr.json:3",
+        "materials/si_drude_pr.json:5"
+      ]
+    },
+    {
+      "path": "materials/Si_Green2008_3P.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": [
+        300,
+        1100
+      ],
+      "band_source": "note",
+      "refs": [
+        "materials/Si_Green2008_3P.json:3",
+        "materials/Si_Green2008_3P.json:5"
+      ]
+    },
+    {
+      "path": "materials/si_lorentz.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": null,
+      "band_source": "undeclared",
+      "refs": [
+        "materials/si_lorentz.json:3",
+        "materials/si_lorentz.json:5"
+      ]
+    },
+    {
+      "path": "materials/SiO2_Franta_2P.json",
+      "model": "pole_residue",
+      "valid_nm": null,
+      "declared_fit_nm": [
+        300,
+        1100
+      ],
+      "band_source": "note",
+      "refs": [
+        "materials/SiO2_Franta_2P.json:3",
+        "materials/SiO2_Franta_2P.json:5"
+      ]
+    }
+  ],
+  "field_output_guidance": [
+    {
+      "scene": "openspace",
+      "capability": "field.snapshot",
+      "output_kind": "debug_snapshot",
+      "use": "Experimental headerless Yee time samples. Interpretation requires the step, field region, frame, grid, component layout and precision."
+    },
+    {
+      "scene": "openspace",
+      "capability": "field.documented_map",
+      "output_kind": "planned_visualisation",
+      "use": "Issue #152 tracks a user-facing field-map workflow."
+    },
+    {
+      "scene": "pbc-default",
+      "capability": "field.map",
+      "output_kind": "documented_frequency_map",
+      "use": "Component CSVs include metadata for the plane, frequency and normalisation. Current multi-device fixed-step validation is experimental."
+    },
+    {
+      "scene": "pbc-substrate",
+      "capability": "field.intensity",
+      "output_kind": "documented_frequency_map",
+      "use": "Incident-normalised intensity CSV with map metadata in its header. Map validation is experimental."
+    },
+    {
+      "scene": "pbc-oblique",
+      "capability": "limits",
+      "output_kind": "unavailable",
+      "use": "Integrated spectra are the scene's output."
+    },
+    {
+      "scene": "waveguide",
+      "capability": "field",
+      "output_kind": "unavailable",
+      "use": "The FDTD scene exports modal quantities. An eigenmode cross-section comes from the mode solve."
+    },
+    {
+      "scene": "adjoint",
+      "capability": "field.region",
+      "output_kind": "documented_region_dft",
+      "use": "The region writer exports complex electric DFT samples with grid and frequency metadata."
+    }
+  ],
+  "evidence_records": {
+    "ex1": {
+      "kind": "gpu_run",
+      "refs": [
+        "examples/registered/01_mie_sphere/README.md:53",
+        "docs/assets/FIGURES_PROVENANCE.md:44"
+      ],
+      "scope": "Registered Ex1 cases a and d, fixed Mie gates, fp32 single device.",
+      "job_id": "EX1D",
+      "gpu": "GeForce RTX 3060"
+    },
+    "open_release": {
+      "kind": "gpu_run",
+      "refs": [
+        "CHANGELOG.md:210"
+      ],
+      "scope": "Release checks include single-device open-space acceptance.",
+      "job_id": "464",
+      "gpu": "GeForce RTX 3060"
+    },
+    "dpw": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/limitations.md:606"
+      ],
+      "scope": "Open-space DPW included in fp64 flux checks.",
+      "job_id": "440",
+      "gpu": "GeForce RTX 3060"
+    },
+    "structure_ci": {
+      "kind": "ci_check",
+      "refs": [
+        ".github/ci/structure_checks.sh:2"
+      ],
+      "scope": ".github/ci/structure_checks.sh checks parser, rasterisation and refusals."
+    },
+    "frame_ci": {
+      "kind": "ci_check",
+      "refs": [
+        ".github/ci/frame_checks.sh:2"
+      ],
+      "scope": ".github/ci/frame_checks.sh checks frame conventions."
+    },
+    "stop_ci": {
+      "kind": "ci_check",
+      "refs": [
+        ".github/ci/autostop_checks.sh:2"
+      ],
+      "scope": ".github/ci/autostop_checks.sh checks the shutoff decision and reverse guard."
+    },
+    "cylinder": {
+      "kind": "gpu_run",
+      "refs": [
+        "examples/02_periodic_cylinders/README.md:90",
+        "examples/registered/14_doped_si_cylinders/README.md:96"
+      ],
+      "scope": "Ex2 quick-cylinder sanity gate.",
+      "job_id": "MDX3",
+      "gpu": "GeForce RTX 3060"
+    },
+    "pbc_decay": {
+      "kind": "gpu_run",
+      "refs": [
+        "examples/registered/14_doped_si_cylinders/README.md:86",
+        "examples/registered/14_doped_si_cylinders/README.md:101"
+      ],
+      "scope": "Shutoff triggers, with red spectrum-error gate S3.",
+      "job_id": "MDS2",
+      "gpu": "GeForce RTX 3060"
+    },
+    "pbc_material": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/validation.md:27"
+      ],
+      "scope": "CCPR Drude and synthetic Drude plus Lorentz slab comparisons to TMM in fp32 and fp64.",
+      "job_id": "407",
+      "gpu": "GeForce RTX 3060"
+    },
+    "pbc_release": {
+      "kind": "gpu_run",
+      "refs": [
+        "CHANGELOG.md:210",
+        "docs/limitations.md:192"
+      ],
+      "scope": "PBC golden and TMM checks.",
+      "job_id": "464",
+      "gpu": "GeForce RTX 3060"
+    },
+    "mg1c": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/technical_notes.md:430",
+        "docs/technical_notes.md:445"
+      ],
+      "scope": "Historical one-GPU periodic z-slab checks. The decomposition notes list default, PLRC, field-map plus auto-stop, multipole and graded-z checks. MG1c is named for the default periodic timing case.",
+      "job_id": "MG1c",
+      "gpu": "Tesla V100-PCIe"
+    },
+    "mg1o4": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/technical_notes.md:385",
+        "docs/technical_notes.md:430"
+      ],
+      "scope": "Historical same-device open-space decomposition checks include the fp64 acceptance tiers.",
+      "job_id": "MG1o series",
+      "gpu": "Tesla V100-PCIe"
+    },
+    "mg2a": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/technical_notes.md:430",
+        "docs/technical_notes.md:442"
+      ],
+      "scope": "Historical periodic decomposition checks against same-slab-count single-device references. The fp32 MG2a default case lists two and four GPUs.",
+      "job_id": "MG2 series",
+      "gpu": "Tesla V100-PCIe"
+    },
+    "mg3a": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/technical_notes.md:430",
+        "docs/technical_notes.md:446"
+      ],
+      "scope": "Historical open-space decomposition checks against same-slab-count single-device references. MG3a and MG3b are named for the fp32 timing cases.",
+      "job_id": "MG3 series",
+      "gpu": "Tesla V100-PCIe"
+    },
+    "mg7c": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/limitations.md:74",
+        "docs/technical_notes.md:465"
+      ],
+      "scope": "Example 1 case a on main 69c1c25, one versus two GPUs. The recorded maximum relative sumE2 difference was 6.6e-16 across 13 differing rows out of 14. Ex_probe and the other output files were byte-identical. The probe CSV is excluded from multi-GPU bit-identity checks.",
+      "job_id": "MG7c",
+      "gpu": "Tesla V100"
+    },
+    "substrate": {
+      "kind": "gpu_run",
+      "refs": [
+        "examples/registered/15_pillars_on_glass/README.md:22",
+        "examples/registered/15_pillars_on_glass/README.md:44"
+      ],
+      "scope": "PV17 reran the registered fp32 pillar-on-glass flux validation and passed its flux gates.",
+      "job_id": "PV17",
+      "gpu": "Tesla V100-PCIe"
+    },
+    "bloch_ci": {
+      "kind": "ci_check",
+      "refs": [
+        ".github/ci/cpu_checks.sh:21"
+      ],
+      "scope": ".github/ci/cpu_checks.sh builds and runs the oblique driver against the discrete transfer-matrix check and a Bloch-phase negative control."
+    },
+    "bloch": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/pbc_oblique.md:92",
+        "docs/pbc_oblique.md:98",
+        "docs/pbc_oblique.md:105",
+        "CHANGELOG.md:748"
+      ],
+      "scope": "Standalone/driver bit identity within each build and lossless sphere-lattice conservation at the longest tested window.",
+      "job_id": "419",
+      "gpu": "GeForce RTX 3060"
+    },
+    "wg_ci": {
+      "kind": "ci_check",
+      "refs": [
+        ".github/ci/wg_scene_checks.sh:17"
+      ],
+      "scope": ".github/ci/wg_scene_checks.sh runs the straight-guide scene, checks modal quantities and exercises reverse controls."
+    },
+    "wg32": {
+      "kind": "gpu_run",
+      "refs": [
+        "examples/registered/13_si_waveguide/README.md:5"
+      ],
+      "scope": "fp32 straight-guide quick check.",
+      "job_id": "H007",
+      "gpu": "GeForce RTX 3060"
+    },
+    "wg64": {
+      "kind": "gpu_run",
+      "refs": [
+        "examples/registered/13_si_waveguide/README.md:204"
+      ],
+      "scope": "fp64 straight-guide modal and slab-reference checks.",
+      "job_id": "X2",
+      "gpu": "Tesla V100-PCIe"
+    },
+    "ex4": {
+      "kind": "gpu_run",
+      "refs": [
+        "examples/04_inverse_design/README.md:85",
+        "examples/04_inverse_design/README.md:128"
+      ],
+      "scope": "Repeated fp64 scalar Case D objective and permittivity against the X5 sweep reference.",
+      "job_id": "M04Q",
+      "gpu": "GeForce RTX 3060"
+    },
+    "design_ci": {
+      "kind": "ci_check",
+      "refs": [
+        ".github/ci/design_checks.sh:8"
+      ],
+      "scope": ".github/ci/design_checks.sh verifies binary I/O, matching DFT and source conventions, objective and optimisation plumbing."
+    },
+    "adj_h0": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/inverse_design_m1c.md:95"
+      ],
+      "scope": "H0 gradient check in both precisions.",
+      "job_id": "42475059223",
+      "gpu": "GeForce RTX 3060"
+    },
+    "adj_pixels": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/inverse_design_m1c.md:95"
+      ],
+      "scope": "Recorded gradient and design primitive gates. Full pixel workflow gate remains pending.",
+      "job_id": "42557828694",
+      "gpu": "GeForce RTX 3060"
+    },
+    "open_diag": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/limitations.md:613",
+        "docs/validation.md:52"
+      ],
+      "scope": "Far-field and independent scattering output comparison.",
+      "job_id": "441",
+      "gpu": "GeForce RTX 3060"
+    },
+    "substrate_regression": {
+      "kind": "gpu_run",
+      "refs": [
+        "CHANGELOG.md:779",
+        "docs/technical_notes.md:355",
+        "docs/technical_notes.md:359"
+      ],
+      "scope": "Historical substrate and substrate-mirror outputs compared byte-for-byte across builds in fp32 (406) and fp64 (415).",
+      "job_id": "406 / 415"
+    },
+    "probe_repeat": {
+      "kind": "gpu_run",
+      "refs": [
+        "docs/limitations.md:69"
+      ],
+      "scope": "Single-device repeatability of the open-space probe CSV. Three runs of the same binary produced one checksum.",
+      "job_id": "473b"
+    }
+  }
+}

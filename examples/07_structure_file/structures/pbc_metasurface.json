@@ -1,0 +1,15 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "layers": { "spacer": [-40, 20], "antenna": [20, 60] },
+  "materials": {
+    "silver": { "drude": { "eps_inf": 9.04603, "omega_p_rad_s": 1.5779137936666154e16, "gamma_rad_s": 5.0e13 } },
+    "silica": { "eps": 2.13 }
+  },
+  "objects": [
+    { "name": "spacer", "shape": "polygon", "material": "silica", "layer": "spacer",
+      "vertices": [[-200, -200], [200, -200], [200, 200], [-200, 200]] },
+    { "name": "bar", "shape": "polygon", "material": "silver", "layer": "antenna",
+      "vertices": [[-90, -25], [90, -25], [90, 25], [-90, 25]] }
+  ]
+}

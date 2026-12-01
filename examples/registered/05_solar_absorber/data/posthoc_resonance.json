@@ -1,0 +1,20 @@
+{
+  "status": "post-hoc; not a registered gate",
+  "cases": {
+    "10": {
+      "wavelength_nm": 878.1550020650928,
+      "absorption": 0.589623
+    },
+    "5": {
+      "wavelength_nm": 842.1041842226491,
+      "absorption": 0.58578
+    },
+    "2.5": {
+      "wavelength_nm": 831.6018252427184,
+      "absorption": 0.578586
+    }
+  },
+  "shift_nm": 10.502358979930705,
+  "absorption_change": 0.007193999999999923,
+  "passes_requested_thresholds": false
+}

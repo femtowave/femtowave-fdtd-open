@@ -1,0 +1,9 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": { "glass": { "eps": 2.25 }, "high": { "eps": 4.0 } },
+  "objects": [
+    { "name": "pillar", "shape": "box",       "material": "glass", "center": [0, 0, -15], "size": [20, 20, 30] },
+    { "name": "cap",    "shape": "ellipsoid", "material": "high",  "center": [0, 0, 8],   "semi_axes": [18, 18, 10] }
+  ]
+}

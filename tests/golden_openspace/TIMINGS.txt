@@ -1,0 +1,4 @@
+vacuum_r40_g140 127683 3871.5
+dielectric_r40_g140 127892 3872.6
+drude_r40_g140_long 724496 4480.8
+drude_r40_truncated_NEGATIVE 146061 4480.9

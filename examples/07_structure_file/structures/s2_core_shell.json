@@ -1,0 +1,12 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": {
+    "metal": { "drude": { "eps_inf": 9.04603, "omega_p_rad_s": 1.5779137936666154e16, "gamma_rad_s": 5.0e13 } },
+    "glass": { "eps": 2.25 }
+  },
+  "objects": [
+    { "name": "shell", "shape": "sphere", "material": "metal", "center": [0, 0, 0], "radius": 40.0 },
+    { "name": "core",  "shape": "sphere", "material": "glass", "center": [0, 0, 0], "radius": 25.0 }
+  ]
+}

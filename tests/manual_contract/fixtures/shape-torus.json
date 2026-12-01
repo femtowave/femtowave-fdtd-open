@@ -1,0 +1,22 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": {
+    "glass": {
+      "eps": 2.25
+    }
+  },
+  "objects": [
+    {
+      "name": "particle",
+      "material": "glass",
+      "shape": "torus",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 2
+    }
+  ]
+}

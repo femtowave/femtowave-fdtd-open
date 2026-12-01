@@ -1,0 +1,7 @@
+{
+  "sweep_job": "X5S301",
+  "convergence_job": "X5C305",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "byte_identical": true,
+  "spectra_sha256": "368b30eb7b8ace5bcb33ef5f3001fd555ee51207ddbc68b948aac3fcdc5c891e"
+}

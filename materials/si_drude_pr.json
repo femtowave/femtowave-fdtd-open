@@ -1,0 +1,29 @@
+{
+  "name": "Si_Drude_doc66_PR",
+  "model": "pole_residue",
+  "convention": "project",
+  "note": "the same Drude as two real poles",
+  "eps_inf": 11.68,
+  "poles": [
+    {
+      "a": [
+        -18875300000000.0,
+        0.0
+      ],
+      "c": [
+        -194552616435365.25,
+        0.0
+      ]
+    },
+    {
+      "a": [
+        0.0,
+        0.0
+      ],
+      "c": [
+        194552616435365.25,
+        0.0
+      ]
+    }
+  ]
+}

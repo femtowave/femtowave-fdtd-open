@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "femtowave simulation input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cell_nm": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "boundary": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "enum": [
+                "open",
+                "periodic"
+              ]
+            },
+            "y": {
+              "enum": [
+                "open",
+                "periodic"
+              ]
+            },
+            "z": {
+              "enum": [
+                "open",
+                "periodic"
+              ]
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ]
+        }
+      },
+      "required": [
+        "cell_nm",
+        "boundary"
+      ]
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cell_nm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pml_nm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "cell_nm",
+        "pml_nm"
+      ]
+    },
+    "source": {
+      "$ref": "#/$defs/plane_wave_or_mode"
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rta": {
+          "type": "boolean",
+          "default": false
+        },
+        "cross_sections": {
+          "type": "boolean",
+          "default": false
+        },
+        "field_map": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "wavelength_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "x_index": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "wavelength_nm",
+            "x_index"
+          ]
+        },
+        "modal_flux": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": []
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "precision": {
+          "enum": [
+            "fp32",
+            "fp64"
+          ],
+          "default": "fp32"
+        },
+        "gpus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "default": 1
+        },
+        "stop": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "auto_shutoff": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 1,
+              "default": 0
+            }
+          },
+          "required": [],
+          "default": {}
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "outdir": {
+          "type": "string",
+          "minLength": 1,
+          "default": "sim_out"
+        }
+      },
+      "required": [
+        "max_steps"
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "mie_sphere"
+          ]
+        },
+        "tolerance_ext": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tolerance_sca": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "tolerance_ext",
+        "tolerance_sca"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "structure",
+    "domain",
+    "grid",
+    "source",
+    "outputs",
+    "execution"
+  ],
+  "$defs": {
+    "plane_wave_or_mode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "plane_wave"
+              ]
+            },
+            "direction": {
+              "enum": [
+                "+z",
+                "-z",
+                "+x",
+                "-x",
+                "+y",
+                "-y"
+              ],
+              "default": "+z"
+            },
+            "polarization": {
+              "enum": [
+                "x",
+                "y",
+                "z"
+              ],
+              "default": "x"
+            },
+            "wavelength_nm": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "n_freq": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "type",
+            "wavelength_nm",
+            "n_freq"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "mode"
+              ]
+            },
+            "wavelength_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "bandwidth_fraction": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1,
+              "default": 0.05
+            },
+            "source_index": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "monitor_indices": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "type",
+            "wavelength_nm",
+            "source_index",
+            "monitor_indices"
+          ]
+        }
+      ]
+    },
+    "waveguide_geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width_nm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_nm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "n_core": {
+          "type": "number",
+          "minimum": 1
+        },
+        "n_clad": {
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "width_nm",
+        "height_nm",
+        "n_core",
+        "n_clad"
+      ]
+    }
+  }
+}

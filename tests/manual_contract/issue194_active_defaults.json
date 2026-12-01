@@ -1,0 +1,192 @@
+{
+  "families": [
+    "e64-three-slab-controls",
+    "multi-gpu-refusals",
+    "implicit-defaults",
+    "material-counts-and-shapes",
+    "refusal-reasons",
+    "active-pbc-controls"
+  ],
+  "cases": [
+    {
+      "id": "I194-active-auto-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[AUTOSTOP_CHECK\\].*spec_tol=5\\.000000000e-04 field_tol=1\\.000000000e-05 stable_count=\\d+/5",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "derived_pbc": true,
+      "active_default_check": true,
+      "pair": "pbc:active-auto",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-active-checkpoint-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--output-dir",
+        "result",
+        "--nmax",
+        "5001",
+        "--auto-stop-enabled",
+        "0",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[substrate\\] DFT planes: nf=31 .*stride=2",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--checkpoint-every": 5000,
+        "pbc:--map-enabled": 1,
+        "pbc:--map-lambda-nm": 550,
+        "pbc:--dft-stride": 2
+      },
+      "required_files": {
+        "result/substrate_flux_step5000.dat": "SUBSTRATE total-flux planes  step=5000",
+        "result/substrate_flux.dat": "SUBSTRATE total-flux planes  step=5001",
+        "result/substrate_E2map.csv": "."
+      },
+      "pair": "pbc:active-checkpoint",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-active-auto-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--output-dir",
+        "result",
+        "--nmax",
+        "-1",
+        "--auto-stop-enabled",
+        "1",
+        "--nmin-auto",
+        "-1",
+        "--check-every",
+        "100",
+        "--stable-required",
+        "5",
+        "--spec-tol",
+        "5e-4",
+        "--field-tol",
+        "1e-5"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[AUTOSTOP_CHECK\\].*spec_tol=5\\.000000000e-04 field_tol=1\\.000000000e-05 stable_count=\\d+/5",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "derived_pbc": true,
+      "active_default_check": true,
+      "pair": "pbc:active-auto",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-active-checkpoint-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--output-dir",
+        "result",
+        "--nmax",
+        "5001",
+        "--auto-stop-enabled",
+        "0",
+        "--layout",
+        "substrate",
+        "--checkpoint-every",
+        "5000",
+        "--map-enabled",
+        "1",
+        "--map-lambda-nm",
+        "550",
+        "--dft-stride",
+        "2"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[substrate\\] DFT planes: nf=31 .*stride=2",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--checkpoint-every": 5000,
+        "pbc:--map-enabled": 1,
+        "pbc:--map-lambda-nm": 550,
+        "pbc:--dft-stride": 2
+      },
+      "required_files": {
+        "result/substrate_flux_step5000.dat": "SUBSTRATE total-flux planes  step=5000",
+        "result/substrate_flux.dat": "SUBSTRATE total-flux planes  step=5001",
+        "result/substrate_E2map.csv": "."
+      },
+      "pair": "pbc:active-checkpoint",
+      "timeout_seconds": 3600
+    }
+  ]
+}

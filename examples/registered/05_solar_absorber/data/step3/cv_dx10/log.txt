@@ -1,0 +1,49 @@
+[TB] default: temporal blocking T=3, automatic split (FDTD_PBC_TB=0 turns it off)
+[STRUCT] $W  (fnv1a64 5565ce3ebe76c65e): units nm, 2 materials, 0 layers, 3 objects, reach 259.808 nm from the centre
+[STRUCT]   material gold         file $W
+[STRUCT]   material silica       eps 2.1000000000000001
+[STRUCT]   object back_mirror    box       gold       center (0, 0, 75)  size (300, 300, 150)  reach 259.808 nm
+[STRUCT]   object spacer         box       silica     center (0, 0, -5)  size (300, 300, 10)  reach 212.368 nm
+[STRUCT]   object disk           cylinder  gold       center (0, 0, -30)  radius 60  height 40  axis z  reach 98.4886 nm
+[STRUCT] material ids: vacuum=0 gold=1 silica=2
+[STRUCT] unit cell 300 x 300 nm, object region 300 nm; 2 of 3 objects reach the cell edge and are folded periodically
+[tb] automatic: the x-y grid 30 x 30 is narrower than two tiles (16 x 64); FDTD_PBC_TB ignored, the run is not blocked
+[mg] domains=1  split k0=[0]  Nz=[150]
+[mg] devices=1  ids=[0]  canAccessPeer=[1]  copy=d2d
+[mg] overlap=off  graph=n/a (stream loop)
+[MATJSON] $W  model=pole_residue  np=4  eps_inf=9.80198010000000286e-01
+[MATJSON]   pole 0  a=(-5.14611715861834609e+13,-3.13019138330045438e+14)  c=(1.97548481810210875e+14,2.66704136943004544e+17)
+[MATJSON]   pole 1  a=(-6.54695220626531500e+14,-3.94327384381797800e+15)  c=(2.08037996983245500e+15,1.34614009292653775e+15)
+[MATJSON]   pole 2  a=(-2.09431230323827300e+15,-5.68080701166288900e+15)  c=(2.64473174604681350e+15,7.47458801583836500e+15)
+[MATJSON]   pole 3  a=(-8.97193966148985375e+14,-1.30346980932856600e+16)  c=(-4.04220030750401900e+15,7.47736213321672000e+15)
+   CCPR pole 0: a=(-5.1461171586e+13,-3.1301913833e+14)  alpha=(9.99001553484425431e-01,-5.96204007647725340e-03)  beta=(9.46138005431295878e-03,2.54118215792699109e+00)
+   CCPR pole 1: a=(-6.5469522063e+14,-3.9432738438e+15)  alpha=(9.84825165766064270e-01,-7.41482662181239816e-02)  beta=(2.01572841257985705e-02,1.19999639507297230e-02)
+   CCPR pole 2: a=(-2.0943123032e+15,-5.6808070117e+15)  alpha=(9.55339818735205459e-01,-1.03817593527040286e-01)  beta=(2.83476369195625501e-02,6.83544740366560932e-02)
+   CCPR pole 3: a=(-8.9719396615e+14,-1.3034698093e+16)  alpha=(9.53388276648770683e-01,-2.40666014883041096e-01)  beta=(-2.90582970338381860e-02,7.42563808351177218e-02)
+CCPR (PBC, M2): np=4 effective=4 real_only=0  eps_inf=0.980198010  denE=1.03801401813167216e+00  ca=8.88602644816425147e-01  cb=2.07444495607888716e-06
+Dispersion path: CCPR multi-pole (B)  (extra psi arrays: re 466944, im 622592 elements per component)
+[STRUCT] material id 2: eps 2.1000000000000001
+[speed2] remap JB=64  threads=172800 (cells 135000)
+[PBC-DFT] backend chunked K=64 (double phase and accumulators)
+Starting ADM periodic-cylinder real FDTD run: Nx=30 Nz=150 Ny=30 nfreq=1201 nmax=100000
+Geometry: r=1.6 um, h=0.3 um, p=7 um
+Material: n=6.000000e+17 cm^-3, eps_inf=11.68, wp=8.569993e+13 rad/s, gamma=1.887530e+13 rad/s, mu=358.389 cm^2/Vs
+Layout: k_src=28 k_ref=38 k_obj_lo=59 k_obj_hi=88 k_trn=108
+[SHUTOFF] level 1e-08: sum of E^2 over the z planes between the CPML slabs, checked every 100 steps after step 1116, 1 domain(s); nmax is the upper limit
+Step 500 / 100000
+[SHUTOFF] step 1000 E2/peak 3.851e-02
+Step 1000 / 100000
+Step 1500 / 100000
+[SHUTOFF] step 2000 E2/peak 3.655e-04
+Step 2000 / 100000
+Step 2500 / 100000
+[SHUTOFF] step 3000 E2/peak 3.128e-06
+Step 3000 / 100000
+Step 3500 / 100000
+[SHUTOFF] step 4000 E2/peak 2.681e-08
+Step 4000 / 100000
+[SHUTOFF] step 4200 E2/peak 3.925e-09 -> stop
+[SHUTOFF] stopped at step 4200 of 100000: E^2 in the region fell to 3.92e-09 of its peak (level 1e-08)
+Step 4200 / 100000
+Saved spectra to $W
+Saved monitors to $W

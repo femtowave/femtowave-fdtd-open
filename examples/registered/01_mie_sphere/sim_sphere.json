@@ -1,0 +1,8 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": { "silicon": { "eps": 5.0625 } },
+  "objects": [
+    { "name": "sphere", "shape": "sphere", "material": "silicon", "center": [0, 0, 0], "radius": 1300 }
+  ]
+}

@@ -1,0 +1,4 @@
+OK S1_tmm max_abs_error=0.000358267307 tolerance=0.01
+OK S1_cons max_residual=9.71e-07 tolerance=0.001
+OK S1_shutoff explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.765027

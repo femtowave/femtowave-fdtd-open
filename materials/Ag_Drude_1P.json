@@ -1,0 +1,9 @@
+{
+  "name": "Ag_Drude_1P",
+  "model": "drude",
+  "note": "The solver's current built-in default. Kept here so the default is a FILE, not a constant buried in the source.",
+  "eps_inf": 9.04603,
+  "omega_p_rad_s": 1.5779137936666154e+16,
+  "gamma_rad_s": 50000000000000.0,
+  "convention": "project"
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "supplemental baseline-repeat diagnostic, not an acceptance gate",
+  "baseline_job": "EX05S2A",
+  "repeat_job": "X5S314",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "byte_identical": true,
+  "max_absolute_difference": 0.0,
+  "spectra_sha256": "22731ff67339875090c2796fd27d3f2bcd9d6be62257c49278f63815702aad5d"
+}

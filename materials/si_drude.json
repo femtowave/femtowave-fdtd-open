@@ -1,0 +1,9 @@
+{
+  "name": "Si_Drude_doc66",
+  "model": "drude",
+  "note": "doc 66 slab material",
+  "eps_inf": 11.68,
+  "omega_p_rad_s": 85699930000000.0,
+  "gamma_rad_s": 18875300000000.0,
+  "convention": "project"
+}

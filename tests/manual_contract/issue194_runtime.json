@@ -1,0 +1,7262 @@
+{
+  "families": [
+    "e64-three-slab-controls",
+    "multi-gpu-refusals",
+    "implicit-defaults",
+    "material-counts-and-shapes",
+    "refusal-reasons",
+    "active-pbc-controls",
+    "pbc-structure-z-grading"
+  ],
+  "cases": [
+    {
+      "id": "I194-E64-T1",
+      "family": "e64-three-slab-controls",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "1"
+      },
+      "kind": "behavior",
+      "pattern": "\\[otb\\] blocked middle slab active: T = 1",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "forbid": [
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-E64-T2",
+      "family": "e64-three-slab-controls",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "2"
+      },
+      "kind": "behavior",
+      "pattern": "\\[otb\\] blocked middle slab active: T = 2",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "forbid": [
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-E64-T3",
+      "family": "e64-three-slab-controls",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3"
+      },
+      "kind": "behavior",
+      "pattern": "\\[otb\\] blocked middle slab active: T = 3",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "forbid": [
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-E64-T4",
+      "family": "e64-three-slab-controls",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "4"
+      },
+      "kind": "behavior",
+      "pattern": "\\[otb\\] blocked middle slab active: T = 4",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "forbid": [
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-E64-tile-timing",
+      "family": "e64-three-slab-controls",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_OPEN_TB_TILE": "8x32",
+        "FDTD_OPEN_TB_TILE_S": "4x32",
+        "FDTD_OPEN_TB_TIMING": "1"
+      },
+      "kind": "behavior",
+      "pattern": "\\[otb\\] timing: [1-9][0-9]* sweeps",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "forbid": [
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-E64-bad-tile",
+      "family": "e64-three-slab-controls",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_OPEN_TB_TILE_S": "7x26"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB_TILE_S must be BXSxBY",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-PBC-active",
+      "family": "active-pbc-controls",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "behavior",
+      "pattern": "\\[tb\\].*blocked: T=3",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "forbid": [
+        "narrower than two tiles",
+        "not blocked",
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-PBC-field",
+      "family": "active-pbc-controls",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--field-monitor-enabled",
+        "1"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "--field-monitor-enabled is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-PBC-mp",
+      "family": "active-pbc-controls",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--force-mp",
+        "1"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "behavior",
+      "pattern": "\\[tb\\] automatic split: domain 2 .*not blocked \\(FDTD_PBC_TB: .*multi-pole dispersion path.*is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-PBC-mp-explicit",
+      "family": "active-pbc-controls",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--force-mp",
+        "1"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3",
+        "FDTD_PBC_SPLIT": "16,19,26,29",
+        "FDTD_PBC_TB_DOMS": "2"
+      },
+      "kind": "refusal",
+      "pattern": "FATAL: FDTD_PBC_TB: domain 2 .*multi-pole dispersion path.*is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-PBC-substrate",
+      "family": "active-pbc-controls",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "--layout substrate is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-PBC-device-step",
+      "family": "active-pbc-controls",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3",
+        "FDTD_PBC_DEVICE_STEP": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_DEVICE_STEP is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-PBC-fp64",
+      "family": "active-pbc-controls",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_TB: not available in the fp64 build",
+      "binary": "femtowave_fp64",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-default-radius-um-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-radius\\-um=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--radius-um": "1.6",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--radius-um"
+    },
+    {
+      "id": "I194-default-radius-um-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--radius-um",
+        "1.6"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-radius\\-um=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--radius-um": "1.6",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--radius-um"
+    },
+    {
+      "id": "I194-default-height-um-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-height\\-um=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--height-um": "2.4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--height-um"
+    },
+    {
+      "id": "I194-default-height-um-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--height-um",
+        "2.4"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-height\\-um=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--height-um": "2.4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--height-um"
+    },
+    {
+      "id": "I194-default-period-um-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-period\\-um=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--period-um": "7.0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--period-um"
+    },
+    {
+      "id": "I194-default-period-um-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--period-um",
+        "7.0"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-period\\-um=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--period-um": "7.0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--period-um"
+    },
+    {
+      "id": "I194-default-fmin-thz-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-fmin\\-thz=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--fmin-thz": "20",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--fmin-thz"
+    },
+    {
+      "id": "I194-default-fmin-thz-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--fmin-thz",
+        "20"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-fmin\\-thz=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--fmin-thz": "20",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--fmin-thz"
+    },
+    {
+      "id": "I194-default-fmax-thz-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-fmax\\-thz=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--fmax-thz": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--fmax-thz"
+    },
+    {
+      "id": "I194-default-fmax-thz-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--fmax-thz",
+        "40"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-fmax\\-thz=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--fmax-thz": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--fmax-thz"
+    },
+    {
+      "id": "I194-default-nfreq-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nfreq=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nfreq": "500",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nfreq"
+    },
+    {
+      "id": "I194-default-nfreq-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--nfreq",
+        "500"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nfreq=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nfreq": "500",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nfreq"
+    },
+    {
+      "id": "I194-default-dx-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dx\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dx-nm": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dx-nm"
+    },
+    {
+      "id": "I194-default-dx-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dx-nm",
+        "40"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dx\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dx-nm": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dx-nm"
+    },
+    {
+      "id": "I194-default-dy-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dy\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dy-nm": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dy-nm"
+    },
+    {
+      "id": "I194-default-dy-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dy-nm",
+        "40"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dy\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dy-nm": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dy-nm"
+    },
+    {
+      "id": "I194-default-dz-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dz\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dz-nm": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dz-nm"
+    },
+    {
+      "id": "I194-default-dz-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-nm",
+        "40"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dz\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dz-nm": "40",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dz-nm"
+    },
+    {
+      "id": "I194-default-nx-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nx=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nx": "0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nx"
+    },
+    {
+      "id": "I194-default-nx-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--nx",
+        "0"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nx=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nx": "0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nx"
+    },
+    {
+      "id": "I194-default-ny-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-ny=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--ny": "0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--ny"
+    },
+    {
+      "id": "I194-default-ny-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--ny",
+        "0"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-ny=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--ny": "0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--ny"
+    },
+    {
+      "id": "I194-default-nz-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nz=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nz": "0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nz"
+    },
+    {
+      "id": "I194-default-nz-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--nz",
+        "0"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nz=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nz": "0",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nz"
+    },
+    {
+      "id": "I194-default-pml-thickness-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-pml\\-thickness=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--pml-thickness": "12",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--pml-thickness"
+    },
+    {
+      "id": "I194-default-pml-thickness-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--pml-thickness",
+        "12"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-pml\\-thickness=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--pml-thickness": "12",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--pml-thickness"
+    },
+    {
+      "id": "I194-default-src-from-pml-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-src\\-from\\-pml=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--src-from-pml": "4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--src-from-pml"
+    },
+    {
+      "id": "I194-default-src-from-pml-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--src-from-pml",
+        "4"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-src\\-from\\-pml=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--src-from-pml": "4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--src-from-pml"
+    },
+    {
+      "id": "I194-default-src-to-mon-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-src\\-to\\-mon=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--src-to-mon": "3",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--src-to-mon"
+    },
+    {
+      "id": "I194-default-src-to-mon-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--src-to-mon",
+        "3"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-src\\-to\\-mon=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--src-to-mon": "3",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--src-to-mon"
+    },
+    {
+      "id": "I194-default-mon-to-obj-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-mon\\-to\\-obj=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--mon-to-obj": "4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--mon-to-obj"
+    },
+    {
+      "id": "I194-default-mon-to-obj-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--mon-to-obj",
+        "4"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-mon\\-to\\-obj=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--mon-to-obj": "4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--mon-to-obj"
+    },
+    {
+      "id": "I194-default-auto-stop-enabled-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-auto\\-stop\\-enabled=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--auto-stop-enabled": "1",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--auto-stop-enabled"
+    },
+    {
+      "id": "I194-default-auto-stop-enabled-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--output-dir",
+        "result",
+        "--auto-stop-enabled",
+        "1"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-auto\\-stop\\-enabled=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--auto-stop-enabled": "1",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--auto-stop-enabled"
+    },
+    {
+      "id": "I194-default-nmin-auto-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nmin\\-auto=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nmin-auto": "-1",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nmin-auto"
+    },
+    {
+      "id": "I194-default-nmin-auto-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--nmin-auto",
+        "-1"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-nmin\\-auto=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--nmin-auto": "-1",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--nmin-auto"
+    },
+    {
+      "id": "I194-default-check-every-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-check\\-every=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--check-every": "100",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--check-every"
+    },
+    {
+      "id": "I194-default-check-every-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--check-every",
+        "100"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-check\\-every=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--check-every": "100",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--check-every"
+    },
+    {
+      "id": "I194-default-stable-required-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-stable\\-required=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--stable-required": "5",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--stable-required"
+    },
+    {
+      "id": "I194-default-stable-required-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--stable-required",
+        "5"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-stable\\-required=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--stable-required": "5",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--stable-required"
+    },
+    {
+      "id": "I194-default-spec-tol-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-spec\\-tol=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--spec-tol": "5e-4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--spec-tol"
+    },
+    {
+      "id": "I194-default-spec-tol-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--spec-tol",
+        "5e-4"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-spec\\-tol=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--spec-tol": "5e-4",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--spec-tol"
+    },
+    {
+      "id": "I194-default-field-tol-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-field\\-tol=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--field-tol": "1e-5",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--field-tol"
+    },
+    {
+      "id": "I194-default-field-tol-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--field-tol",
+        "1e-5"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-field\\-tol=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--field-tol": "1e-5",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--field-tol"
+    },
+    {
+      "id": "I194-default-layout-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-layout=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--layout": "default",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--layout"
+    },
+    {
+      "id": "I194-default-layout-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "default"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-layout=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--layout": "default",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--layout"
+    },
+    {
+      "id": "I194-default-n-glass-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-n\\-glass=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--n-glass": "1.52",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--n-glass"
+    },
+    {
+      "id": "I194-default-n-glass-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--n-glass",
+        "1.52"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-n\\-glass=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--n-glass": "1.52",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--n-glass"
+    },
+    {
+      "id": "I194-default-air-top-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-air\\-top=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--air-top": "30",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--air-top"
+    },
+    {
+      "id": "I194-default-air-top-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--air-top",
+        "30"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-air\\-top=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--air-top": "30",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--air-top"
+    },
+    {
+      "id": "I194-default-glass-mon-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-glass\\-mon=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--glass-mon": "15",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--glass-mon"
+    },
+    {
+      "id": "I194-default-glass-mon-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--glass-mon",
+        "15"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-glass\\-mon=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--glass-mon": "15",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--glass-mon"
+    },
+    {
+      "id": "I194-default-glass-tail-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-glass\\-tail=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--glass-tail": "15",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--glass-tail"
+    },
+    {
+      "id": "I194-default-glass-tail-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--glass-tail",
+        "15"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-glass\\-tail=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--glass-tail": "15",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--glass-tail"
+    },
+    {
+      "id": "I194-default-src-gap-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-src\\-gap=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--src-gap": "6",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--src-gap"
+    },
+    {
+      "id": "I194-default-src-gap-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--src-gap",
+        "6"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-src\\-gap=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--src-gap": "6",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--src-gap"
+    },
+    {
+      "id": "I194-default-dft-lmin-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-lmin\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-lmin-nm": "350",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-lmin-nm"
+    },
+    {
+      "id": "I194-default-dft-lmin-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--dft-lmin-nm",
+        "350"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-lmin\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-lmin-nm": "350",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-lmin-nm"
+    },
+    {
+      "id": "I194-default-dft-lmax-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-lmax\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-lmax-nm": "1100",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-lmax-nm"
+    },
+    {
+      "id": "I194-default-dft-lmax-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--dft-lmax-nm",
+        "1100"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-lmax\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-lmax-nm": "1100",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-lmax-nm"
+    },
+    {
+      "id": "I194-default-dft-nl-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-nl=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-nl": "31",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-nl"
+    },
+    {
+      "id": "I194-default-dft-nl-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--dft-nl",
+        "31"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-nl=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-nl": "31",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-nl"
+    },
+    {
+      "id": "I194-default-disp-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-disp=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--disp": "ccpr",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--disp"
+    },
+    {
+      "id": "I194-default-disp-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--disp",
+        "ccpr"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-disp=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--disp": "ccpr",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--disp"
+    },
+    {
+      "id": "I194-default-z-grading-ratio-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-z\\-grading\\-ratio=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--z-grading-ratio": "1.2",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--z-grading-ratio"
+    },
+    {
+      "id": "I194-default-z-grading-ratio-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30",
+        "--z-grading-ratio",
+        "1.2"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-z\\-grading\\-ratio=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--z-grading-ratio": "1.2",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--z-grading-ratio"
+    },
+    {
+      "id": "I194-default-z-fine-pad-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-z\\-fine\\-pad=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--z-fine-pad": "2",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--z-fine-pad"
+    },
+    {
+      "id": "I194-default-z-fine-pad-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30",
+        "--z-fine-pad",
+        "2"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-z\\-fine\\-pad=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--z-fine-pad": "2",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--z-fine-pad"
+    },
+    {
+      "id": "I194-default-dft-stride-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-stride=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-stride": "2",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-stride"
+    },
+    {
+      "id": "I194-default-dft-stride-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--dft-stride",
+        "2"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-dft\\-stride=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--dft-stride": "2",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--dft-stride"
+    },
+    {
+      "id": "I194-default-checkpoint-every-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-checkpoint\\-every=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--checkpoint-every": "5000",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--checkpoint-every"
+    },
+    {
+      "id": "I194-default-checkpoint-every-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--checkpoint-every",
+        "5000"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-checkpoint\\-every=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--checkpoint-every": "5000",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--checkpoint-every"
+    },
+    {
+      "id": "I194-default-map-enabled-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-map\\-enabled=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--map-enabled": "1",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--map-enabled"
+    },
+    {
+      "id": "I194-default-map-enabled-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--map-enabled",
+        "1"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-map\\-enabled=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--map-enabled": "1",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--map-enabled"
+    },
+    {
+      "id": "I194-default-map-lambda-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-map\\-lambda\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--map-lambda-nm": "550",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--map-lambda-nm"
+    },
+    {
+      "id": "I194-default-map-lambda-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--map-lambda-nm",
+        "550"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:\\-\\-map\\-lambda\\-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:--map-lambda-nm": "550",
+        "pbc:cfl": 0.99
+      },
+      "pair": "pbc:--map-lambda-nm"
+    },
+    {
+      "id": "I194-open-default-nmax-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:nmax=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:nmax": 30000
+      },
+      "pair": "openspace:nmax",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-nmax-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--nmax",
+        "30000"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:nmax=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:nmax": 30000
+      },
+      "pair": "openspace:nmax",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-grid-n-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:grid-n=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:grid-n": 100
+      },
+      "pair": "openspace:grid-n",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-grid-n-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--grid-n",
+        "100"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:grid-n=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:grid-n": 100
+      },
+      "pair": "openspace:grid-n",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-nfreq-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:nfreq=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:nfreq": 50
+      },
+      "pair": "openspace:nfreq",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-nfreq-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--nfreq",
+        "50"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:nfreq=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:nfreq": 50
+      },
+      "pair": "openspace:nfreq",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-radius-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:radius-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:radius-nm": 20
+      },
+      "pair": "openspace:radius-nm",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-radius-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--dx-nm",
+        "1",
+        "--radius-nm",
+        "20"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:radius-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:radius-nm": 20
+      },
+      "pair": "openspace:radius-nm",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-dx-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:dx-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:dx-nm": 1
+      },
+      "pair": "openspace:dx-nm",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-dx-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:dx-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:dx-nm": 1
+      },
+      "pair": "openspace:dx-nm",
+      "timeout_seconds": 3600
+    },
+    {
+      "id": "I194-open-default-lmin-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:lmin-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:lmin-nm": 300
+      },
+      "pair": "openspace:lmin-nm"
+    },
+    {
+      "id": "I194-open-default-lmin-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--lmin-nm",
+        "300"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:lmin-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:lmin-nm": 300
+      },
+      "pair": "openspace:lmin-nm"
+    },
+    {
+      "id": "I194-open-default-lmax-nm-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:lmax-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:lmax-nm": 900
+      },
+      "pair": "openspace:lmax-nm"
+    },
+    {
+      "id": "I194-open-default-lmax-nm-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--lmax-nm",
+        "900"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:lmax-nm=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:lmax-nm": 900
+      },
+      "pair": "openspace:lmax-nm"
+    },
+    {
+      "id": "I194-open-default-courant-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:courant=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "pair": "openspace:courant",
+      "state": {
+        "openspace:courant": 0.5
+      }
+    },
+    {
+      "id": "I194-open-default-courant-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_COURANT": "0.5"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:courant=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "pair": "openspace:courant",
+      "state": {
+        "openspace:courant": 0.5
+      }
+    },
+    {
+      "id": "I194-open-default-pml-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:pml=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "pair": "openspace:pml",
+      "state": {
+        "openspace:pml": 12
+      }
+    },
+    {
+      "id": "I194-open-default-pml-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PML_CELLS": "12"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:pml=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "pair": "openspace:pml",
+      "state": {
+        "openspace:pml": 12
+      }
+    },
+    {
+      "id": "I194-open-default-shutoff-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[SHUTOFF\\] level 1e-06",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "pair": "openspace:shutoff"
+    },
+    {
+      "id": "I194-open-default-shutoff-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_AUTO_SHUTOFF": "1e-6"
+      },
+      "kind": "behavior",
+      "pattern": "\\[SHUTOFF\\] level 1e-06",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "pair": "openspace:shutoff"
+    },
+    {
+      "id": "I194-openspace-shape-sphere",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-sphere.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-pbc-shape-sphere",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-sphere.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-openspace-shape-ellipsoid",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-ellipsoid.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-pbc-shape-ellipsoid",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-ellipsoid.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-openspace-shape-box",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-box.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-pbc-shape-box",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-box.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-openspace-shape-cylinder",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-cylinder.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-pbc-shape-cylinder",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-cylinder.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-openspace-shape-polygon",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-polygon.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-pbc-shape-polygon",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-polygon.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-openspace-shape-via",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-via.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-pbc-shape-via",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-via.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-openspace-shape-torus",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-torus.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "is not a shape of this version",
+      "binary": "femtowave",
+      "source": "src/structure.hpp"
+    },
+    {
+      "id": "I194-pbc-shape-torus",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/shape-torus.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "is not a shape of this version",
+      "binary": "femtowave",
+      "source": "src/structure.hpp"
+    },
+    {
+      "id": "I194-openspace-count-max",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/openspace-max.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-openspace-count-over",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/openspace-over.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "more than three different constant eps values",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-openspace-count-duplicate",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/openspace-duplicate.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-openspace-count-two-dispersive",
+      "family": "material-counts-and-shapes",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "structure",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/openspace-two-dispersive.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "two dispersive materials",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-pbc-count-max",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/pbc-max.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-pbc-count-over",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/pbc-over.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "more than two different constant eps values",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-pbc-count-duplicate",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/pbc-duplicate.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[STRUCT\\] material ids:",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-pbc-count-two-dispersive",
+      "family": "material-counts-and-shapes",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/tests/manual_contract/fixtures/pbc-two-dispersive.json"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "two dispersive materials",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-reason-H113",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--not-a-real-option",
+        "1"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "open-space scene takes either the flags",
+      "binary": "femtowave",
+      "source": "src/open_flags.hpp",
+      "legacy_id": "H113",
+      "scope_note": "The mixed-form diagnostic is observed; this is not evidence of a dedicated unknown-option diagnostic."
+    },
+    {
+      "id": "I194-reason-H115",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--not-a-real-option",
+        "1"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-scene\\ pbc:\\ unknown\\ option\\ \\-\\-not\\-a\\-real\\-option",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H115"
+    },
+    {
+      "id": "I194-reason-H117",
+      "family": "refusal-reasons",
+      "scene": "pbc-oblique",
+      "args": [
+        "--nx",
+        "4",
+        "--ny",
+        "4",
+        "--nz",
+        "64",
+        "--pml",
+        "6",
+        "--src-z",
+        "16",
+        "--ref-z",
+        "26",
+        "--trn-z",
+        "48",
+        "--steps",
+        "8",
+        "--nf",
+        "2",
+        "--out",
+        "result.dat",
+        "--not-a-real-option",
+        "1"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "unknown\\ option\\ \\-\\-not\\-a\\-real\\-option\\ \\(see\\ docs/pbc_oblique\\.md\\)",
+      "binary": "femtowave",
+      "source": "src/scene_pbc_oblique.cu",
+      "legacy_id": "H117"
+    },
+    {
+      "id": "I194-reason-H119",
+      "family": "refusal-reasons",
+      "scene": "waveguide",
+      "args": [
+        "--nx",
+        "24",
+        "--ny",
+        "24",
+        "--nz",
+        "64",
+        "--pml",
+        "4",
+        "--src-k",
+        "20",
+        "--mon-k",
+        "12,32,48",
+        "--steps",
+        "8",
+        "--dx-um",
+        "0.05",
+        "--out",
+        "result.dat",
+        "--not-a-real-option",
+        "1"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-scene\\ waveguide:\\ unknown\\ option\\ \\-\\-not\\-a\\-real\\-option\\ \\(docs/waveguide\\.md\\ lists\\ the\\ flags\\)",
+      "binary": "femtowave",
+      "source": "src/scene_waveguide.cu",
+      "legacy_id": "H119"
+    },
+    {
+      "id": "I194-reason-H171",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "structure",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--direction",
+        "-z"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-structure\\ runs\\ in\\ the\\ default\\ frame\\ only\\ in\\ this\\ version\\ \\(\\-\\-direction\\ \\+z,\\ \\-\\-polarization\\ x\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H171"
+    },
+    {
+      "id": "I194-reason-H172",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "structure",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--polarization",
+        "y"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-structure\\ runs\\ in\\ the\\ default\\ frame\\ only\\ in\\ this\\ version\\ \\(\\-\\-direction\\ \\+z,\\ \\-\\-polarization\\ x\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H172"
+    },
+    {
+      "id": "I194-reason-H173",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "structure",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--structure",
+        "@ROOT@/hunt_structure.json"
+      ],
+      "env": {
+        "FDTD_SYM_X": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_SYM_X\\ is\\ not\\ available\\ with\\ \\-\\-structure\\ in\\ this\\ version\\ \\(it\\ assumes\\ the\\ built\\-in\\ sphere\\)",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H173"
+    },
+    {
+      "id": "I194-reason-H174",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "structure",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--structure",
+        "@ROOT@/hunt_structure.json"
+      ],
+      "env": {
+        "FDTD_SYM_Y": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_SYM_Y\\ is\\ not\\ available\\ with\\ \\-\\-structure\\ in\\ this\\ version\\ \\(it\\ assumes\\ the\\ built\\-in\\ sphere\\)",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H174"
+    },
+    {
+      "id": "I194-reason-H175",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "structure",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--structure",
+        "@ROOT@/hunt_structure.json"
+      ],
+      "env": {
+        "FDTD_SUBPIXEL": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_SUBPIXEL\\ is\\ not\\ available\\ with\\ \\-\\-structure\\ in\\ this\\ version\\ \\(it\\ assumes\\ the\\ built\\-in\\ sphere\\)",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H175"
+    },
+    {
+      "id": "I194-reason-H176",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "structure",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--structure",
+        "@ROOT@/hunt_structure.json"
+      ],
+      "env": {
+        "FDTD_PASSIVE_HARMONIC": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PASSIVE_HARMONIC\\ is\\ not\\ available\\ with\\ \\-\\-structure\\ in\\ this\\ version\\ \\(it\\ assumes\\ the\\ built\\-in\\ sphere\\)",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H176"
+    },
+    {
+      "id": "I194-reason-H177",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--direction",
+        "-z"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-structure\\ runs\\ in\\ the\\ default\\ frame\\ only\\ in\\ this\\ version\\ \\(\\-\\-direction\\ \\+z,\\ \\-\\-polarization\\ x\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H177"
+    },
+    {
+      "id": "I194-reason-H178",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--polarization",
+        "y"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-structure\\ runs\\ in\\ the\\ default\\ frame\\ only\\ in\\ this\\ version\\ \\(\\-\\-direction\\ \\+z,\\ \\-\\-polarization\\ x\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H178"
+    },
+    {
+      "id": "I194-reason-H179",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json"
+      ],
+      "env": {
+        "FDTD_GEOM_AUDIT": "1"
+      },
+      "kind": "refusal",
+      "pattern": "the\\ geometry\\ audit\\ \\(FDTD_GEOM_AUDIT\\)\\ is\\ not\\ implemented\\ with\\ \\-\\-structure",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H179"
+    },
+    {
+      "id": "I194-reason-H180",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--mirror",
+        "1"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "--mirror 1 requires --layout substrate",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H180",
+      "scope_note": "Default-layout mirror precondition; the substrate structure mirror refusal is covered separately by H184."
+    },
+    {
+      "id": "I194-reason-H181",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--dz-fine-nm",
+        "20"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-structure\\ is\\ not\\ implemented\\ with\\ z\\ grading\\ \\(\\-\\-dz\\-fine\\-nm\\)\\ in\\ this\\ version",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H181"
+    },
+    {
+      "id": "I194-z-grade-structure-default",
+      "family": "pbc-structure-z-grading",
+      "scene": "pbc",
+      "args": [
+        "--nx", "8", "--ny", "8", "--height-um", "0.08", "--period-um", "0.32",
+        "--nfreq", "2", "--nmax", "8", "--auto-stop-enabled", "0", "--output-dir", "result",
+        "--structure", "@ROOT@/hunt_structure.json", "--dz-fine-nm", "20"
+      ],
+      "env": {},
+      "kind": "behavior",
+      "pattern": "^\\[z-grading\\] Nz=[1-9][0-9]*: coarse 40 nm, fine 20 nm, ratio <= 1\\.2 \\(max neighbour ratio [0-9]+\\.[0-9]+\\)",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-z-grade-structure-substrate",
+      "family": "pbc-structure-z-grading",
+      "scene": "pbc",
+      "args": [
+        "--nx", "8", "--ny", "8", "--height-um", "0.08", "--period-um", "0.32",
+        "--nfreq", "2", "--nmax", "8", "--auto-stop-enabled", "0", "--output-dir", "result",
+        "--structure", "@ROOT@/hunt_structure.json", "--dz-fine-nm", "20", "--layout", "substrate"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "^FATAL: z grading \\(--dz-fine-nm\\) is implemented for the default layout only$",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu"
+    },
+    {
+      "id": "I194-reason-H182",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--radius-um",
+        "0.04"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-radius\\-um\\ describes\\ the\\ built\\-in\\ cylinder;\\ with\\ \\-\\-structure\\ the\\ objects\\ come\\ from\\ the\\ file",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H182"
+    },
+    {
+      "id": "I194-reason-H183",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--layout",
+        "substrate",
+        "--particles-file",
+        "@ROOT@/hunt_empty_particles.txt"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-layout\\ substrate\\ \\-\\-structure\\ refuses\\ \\-\\-particles\\-file",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H183"
+    },
+    {
+      "id": "I194-reason-H184",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--layout",
+        "substrate",
+        "--mirror",
+        "1"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-layout\\ substrate\\ \\-\\-structure\\ refuses\\ \\-\\-mirror",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H184"
+    },
+    {
+      "id": "I194-reason-H185",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--layout",
+        "substrate",
+        "--n-particle",
+        "1.5"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-layout\\ substrate\\ \\-\\-structure\\ refuses\\ \\-\\-n\\-particle",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H185"
+    },
+    {
+      "id": "I194-reason-H186",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--structure",
+        "@ROOT@/hunt_structure.json",
+        "--layout",
+        "substrate",
+        "--sigma-particle",
+        "0"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-layout\\ substrate\\ \\-\\-structure\\ refuses\\ \\-\\-sigma\\-particle",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H186"
+    },
+    {
+      "id": "I194-reason-H187",
+      "family": "refusal-reasons",
+      "scene": "pbc-oblique",
+      "args": [
+        "--nx",
+        "4",
+        "--ny",
+        "4",
+        "--nz",
+        "64",
+        "--pml",
+        "6",
+        "--src-z",
+        "16",
+        "--ref-z",
+        "26",
+        "--trn-z",
+        "48",
+        "--steps",
+        "8",
+        "--nf",
+        "2",
+        "--out",
+        "result.dat",
+        "--structure",
+        "@ROOT@/hunt_structure.json"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-structure\\ is\\ read\\ by\\ \\-\\-scene\\ openspace\\ and\\ \\-\\-scene\\ pbc\\ only\\ in\\ this\\ version\\ \\(not\\ by\\ \\-\\-scene\\ pbc\\-oblique\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H187"
+    },
+    {
+      "id": "I194-reason-H188",
+      "family": "refusal-reasons",
+      "scene": "waveguide",
+      "args": [
+        "--nx",
+        "24",
+        "--ny",
+        "24",
+        "--nz",
+        "64",
+        "--pml",
+        "4",
+        "--src-k",
+        "20",
+        "--mon-k",
+        "12,32,48",
+        "--steps",
+        "8",
+        "--dx-um",
+        "0.05",
+        "--out",
+        "result.dat",
+        "--structure",
+        "@ROOT@/hunt_structure.json"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-structure\\ is\\ read\\ by\\ \\-\\-scene\\ openspace\\ and\\ \\-\\-scene\\ pbc\\ only\\ in\\ this\\ version\\ \\(not\\ by\\ \\-\\-scene\\ waveguide\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H188"
+    },
+    {
+      "id": "I194-reason-H189",
+      "family": "refusal-reasons",
+      "scene": "waveguide",
+      "args": [
+        "--nx",
+        "24",
+        "--ny",
+        "24",
+        "--nz",
+        "64",
+        "--pml",
+        "4",
+        "--src-k",
+        "20",
+        "--mon-k",
+        "12,32,48",
+        "--steps",
+        "8",
+        "--dx-um",
+        "0.05",
+        "--out",
+        "result.dat",
+        "--direction",
+        "-z"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-scene\\ waveguide\\ runs\\ along\\ \\+z\\ only\\ and\\ selects\\ its\\ mode\\ itself;\\ \\-\\-direction\\ /\\ \\-\\-polarization\\ are\\ not\\ accepted",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H189"
+    },
+    {
+      "id": "I194-reason-H190",
+      "family": "refusal-reasons",
+      "scene": "waveguide",
+      "args": [
+        "--nx",
+        "24",
+        "--ny",
+        "24",
+        "--nz",
+        "64",
+        "--pml",
+        "4",
+        "--src-k",
+        "20",
+        "--mon-k",
+        "12,32,48",
+        "--steps",
+        "8",
+        "--dx-um",
+        "0.05",
+        "--out",
+        "result.dat",
+        "--polarization",
+        "x"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-scene\\ waveguide\\ runs\\ along\\ \\+z\\ only\\ and\\ selects\\ its\\ mode\\ itself;\\ \\-\\-direction\\ /\\ \\-\\-polarization\\ are\\ not\\ accepted",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H190"
+    },
+    {
+      "id": "I194-reason-H191",
+      "family": "refusal-reasons",
+      "scene": "pbc-oblique",
+      "args": [
+        "--nx",
+        "4",
+        "--ny",
+        "4",
+        "--nz",
+        "64",
+        "--pml",
+        "6",
+        "--src-z",
+        "16",
+        "--ref-z",
+        "26",
+        "--trn-z",
+        "48",
+        "--steps",
+        "8",
+        "--nf",
+        "2",
+        "--out",
+        "result.dat",
+        "--material-json",
+        "@ROOT@/materials/Ag_Drude_1P.json"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "unknown\\ option\\ \\-\\-material\\-json\\ \\(see\\ docs/pbc_oblique\\.md\\)",
+      "binary": "femtowave",
+      "source": "src/scene_pbc_oblique.cu",
+      "legacy_id": "H191"
+    },
+    {
+      "id": "I194-reason-H192",
+      "family": "refusal-reasons",
+      "scene": "pbc-oblique",
+      "args": [
+        "--nx",
+        "4",
+        "--ny",
+        "4",
+        "--nz",
+        "64",
+        "--pml",
+        "6",
+        "--src-z",
+        "16",
+        "--ref-z",
+        "26",
+        "--trn-z",
+        "48",
+        "--steps",
+        "8",
+        "--nf",
+        "2",
+        "--out",
+        "result.dat",
+        "--polarization",
+        "x"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-scene\\ pbc\\-oblique\\ takes\\ \\-\\-pol\\ s\\|p\\ \\(relative\\ to\\ the\\ plane\\ of\\ incidence\\),\\ not\\ \\-\\-polarization",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H192"
+    },
+    {
+      "id": "I194-reason-H193",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "8"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "the\\ open\\-space\\ scene\\ takes\\ either\\ the\\ flags\\ \\(\\-\\-nmax\\ \\.\\.\\.\\)\\ or\\ the\\ positional\\ arguments,\\ not\\ both",
+      "binary": "femtowave",
+      "source": "src/open_flags.hpp",
+      "legacy_id": "H193"
+    },
+    {
+      "id": "I194-reason-H194",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30",
+        "--layout",
+        "substrate"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "z\\ grading\\ \\(\\-\\-dz\\-fine\\-nm\\)\\ is\\ implemented\\ for\\ the\\ default\\ layout\\ only,\\ not\\ \\-\\-layout\\ substrate",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H194"
+    },
+    {
+      "id": "I194-reason-H195",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30",
+        "--mirror",
+        "1",
+        "--layout",
+        "substrate"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "z\\ grading\\ \\(\\-\\-dz\\-fine\\-nm\\)\\ is\\ implemented\\ for\\ the\\ default\\ layout\\ only,\\ not\\ \\-\\-layout\\ substrate",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H195"
+    },
+    {
+      "id": "I194-reason-H196",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30",
+        "--direction",
+        "-z"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-dz\\-fine\\-nm\\ \\(z\\ grading\\)\\ is\\ only\\ available\\ in\\ the\\ core\\ frame\\ \\(\\-\\-direction\\ \\+z\\ \\-\\-polarization\\ x,\\ the\\ default\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H196"
+    },
+    {
+      "id": "I194-reason-H197",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30",
+        "--polarization",
+        "y"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-dz\\-fine\\-nm\\ \\(z\\ grading\\)\\ is\\ only\\ available\\ in\\ the\\ core\\ frame\\ \\(\\-\\-direction\\ \\+z\\ \\-\\-polarization\\ x,\\ the\\ default\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H197"
+    },
+    {
+      "id": "I194-reason-H198",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30",
+        "--z-grading-ratio",
+        "1.3"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "z\\ grading:\\ grading\\ ratio\\ 1\\.300000\\ exceeds\\ the\\ limit\\ 1\\.2",
+      "binary": "femtowave",
+      "source": "src/grid_axis.hpp",
+      "legacy_id": "H198"
+    },
+    {
+      "id": "I194-reason-H199",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--mon-to-obj",
+        "30",
+        "--dz-fine-nm",
+        "40",
+        "--dz-fine-nm",
+        "80"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "fine spacing.*must be smaller",
+      "binary": "femtowave",
+      "source": "src/grid_axis.hpp",
+      "legacy_id": "H199"
+    },
+    {
+      "id": "I194-reason-H200",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "8",
+        "--ny",
+        "8",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--dz-fine-nm",
+        "20",
+        "--mon-to-obj",
+        "30"
+      ],
+      "env": {
+        "FDTD_GEOM_AUDIT": "audit.json"
+      },
+      "kind": "refusal",
+      "pattern": "the\\ geometry\\ audit\\ \\(FDTD_GEOM_AUDIT\\)\\ works\\ in\\ uniform\\ cell\\ units;\\ it\\ is\\ not\\ implemented\\ for\\ a\\ graded\\ z\\ axis",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H200"
+    },
+    {
+      "id": "I194-reason-H201",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--dz-fine-nm",
+        "0.5"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "z grading is implemented for --scene pbc only",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H201"
+    },
+    {
+      "id": "I194-reason-H202",
+      "family": "refusal-reasons",
+      "scene": "pbc-oblique",
+      "args": [
+        "--nx",
+        "4",
+        "--ny",
+        "4",
+        "--nz",
+        "64",
+        "--pml",
+        "6",
+        "--src-z",
+        "16",
+        "--ref-z",
+        "26",
+        "--trn-z",
+        "48",
+        "--steps",
+        "8",
+        "--nf",
+        "2",
+        "--out",
+        "result.dat",
+        "--dz-fine-nm",
+        "0.5"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-dz\\-fine\\-nm:\\ z\\ grading\\ is\\ implemented\\ for\\ \\-\\-scene\\ pbc\\ only\\ \\(not\\ for\\ \\-\\-scene\\ pbc\\-oblique\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H202"
+    },
+    {
+      "id": "I194-reason-H203",
+      "family": "refusal-reasons",
+      "scene": "waveguide",
+      "args": [
+        "--nx",
+        "24",
+        "--ny",
+        "24",
+        "--nz",
+        "64",
+        "--pml",
+        "4",
+        "--src-k",
+        "20",
+        "--mon-k",
+        "12,32,48",
+        "--steps",
+        "8",
+        "--dx-um",
+        "0.05",
+        "--out",
+        "result.dat",
+        "--dz-fine-nm",
+        "0.5"
+      ],
+      "env": {},
+      "kind": "refusal",
+      "pattern": "\\-\\-dz\\-fine\\-nm:\\ z\\ grading\\ is\\ implemented\\ for\\ \\-\\-scene\\ pbc\\ only\\ \\(not\\ for\\ \\-\\-scene\\ waveguide\\)",
+      "binary": "femtowave",
+      "source": "src/fdtd.cu",
+      "legacy_id": "H203"
+    },
+    {
+      "id": "I194-reason-H204",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5",
+        "FDTD_SYM_X": "1"
+      },
+      "kind": "refusal",
+      "pattern": "the\\ graded\\ grid\\ \\(FDTD_NU_FINE_NM\\)\\ is\\ not\\ implemented\\ with\\ the\\ symmetry\\ planes\\ FDTD_SYM_X\\ /\\ FDTD_SYM_Y",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H204"
+    },
+    {
+      "id": "I194-reason-H205",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5",
+        "FDTD_SYM_Y": "1"
+      },
+      "kind": "refusal",
+      "pattern": "the\\ graded\\ grid\\ \\(FDTD_NU_FINE_NM\\)\\ is\\ not\\ implemented\\ with\\ the\\ symmetry\\ planes\\ FDTD_SYM_X\\ /\\ FDTD_SYM_Y",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H205"
+    },
+    {
+      "id": "I194-reason-H206",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5",
+        "FDTD_INCIDENT_DIR": "0,0,1"
+      },
+      "kind": "refusal",
+      "pattern": "the\\ graded\\ grid\\ \\(FDTD_NU_FINE_NM\\)\\ is\\ not\\ implemented\\ with\\ the\\ discrete\\ plane\\ wave\\ \\(oblique\\ incidence,\\ FDTD_INCIDENT_DIR\\):\\ its\\ 1\\-D\\ lattice\\ assumes\\ a\\ cubic\\ grid",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H206"
+    },
+    {
+      "id": "I194-reason-H207",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5",
+        "FDTD_VOLMON": "vol"
+      },
+      "kind": "refusal",
+      "pattern": "the\\ graded\\ grid\\ \\(FDTD_NU_FINE_NM\\)\\ is\\ not\\ implemented\\ with\\ the\\ volume\\ monitor\\ FDTD_VOLMON",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H207"
+    },
+    {
+      "id": "I194-reason-H208",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5",
+        "FDTD_NU_RATIO": "1.3"
+      },
+      "kind": "refusal",
+      "pattern": "grading:\\ grading\\ ratio\\ 1\\.300000\\ exceeds\\ the\\ limit\\ 1\\.2",
+      "binary": "femtowave",
+      "source": "src/graded_open.hpp",
+      "legacy_id": "H208"
+    },
+    {
+      "id": "I194-reason-H209",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "1"
+      },
+      "kind": "refusal",
+      "pattern": "grading:\\ the\\ fine\\ spacing\\ FDTD_NU_FINE_NM=1\\ nm\\ must\\ be\\ smaller\\ than\\ the\\ coarse\\ spacing\\ dx_nm=1\\ nm",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H209"
+    },
+    {
+      "id": "I194-reason-H210",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5",
+        "FDTD_NU_PAD": "6"
+      },
+      "kind": "refusal",
+      "pattern": "grading\\ \\(inner\\ layout\\):\\ the\\ flux\\ box\\ would\\ be\\ 1\\ fine\\ cells\\ outside\\ the\\ sphere\\ \\(at\\ least\\ 2\\);\\ FDTD_NU_PAD\\ must\\ be\\ >=\\ 7\\ \\(it\\ is\\ 6;\\ FDTD_NU_OUTER=1\\ selects\\ the\\ legacy\\ layout\\)",
+      "binary": "femtowave",
+      "source": "src/graded_open.hpp",
+      "legacy_id": "H210"
+    },
+    {
+      "id": "I194-reason-H211",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--grid-n",
+        "101"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5"
+      },
+      "kind": "refusal",
+      "pattern": "grading:\\ the\\ graded\\ open\\-space\\ grid\\ needs\\ an\\ even\\ gridN\\ \\(the\\ fine\\ block\\ is\\ centred\\ on\\ an\\ E\\ node\\)",
+      "binary": "femtowave",
+      "source": "src/graded_open.hpp",
+      "legacy_id": "H211"
+    },
+    {
+      "id": "I194-reason-H212",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--grid-n",
+        "32"
+      ],
+      "env": {
+        "FDTD_NU_FINE_NM": "0.5"
+      },
+      "kind": "refusal",
+      "pattern": "grading:\\ gridN\\ 32\\ is\\ too\\ small\\ for\\ the\\ refined\\ block\\ \\(56\\ fine\\ \\+\\ 6\\ ramp\\ cells\\)",
+      "binary": "femtowave",
+      "source": "src/graded_open.hpp",
+      "legacy_id": "H212"
+    },
+    {
+      "id": "I194-reason-H213",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_INCIDENT_DIR": "0,0,1",
+        "FDTD_SYM_X": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_SYM_X\\ is\\ not\\ supported\\ together\\ with\\ FDTD_INCIDENT_DIR\\ \\(not\\ implemented\\ for\\ a\\ symmetry\\ plane\\)",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H213"
+    },
+    {
+      "id": "I194-reason-H214",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate",
+        "--nx",
+        "32",
+        "--ny",
+        "64"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_TB: --layout substrate is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H214"
+    },
+    {
+      "id": "I194-reason-H215",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--field-monitor-enabled",
+        "1",
+        "--nx",
+        "32",
+        "--ny",
+        "64"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_TB: --field-monitor-enabled is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H215"
+    },
+    {
+      "id": "I194-reason-H216",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--mirror",
+        "1",
+        "--layout",
+        "substrate",
+        "--nx",
+        "32",
+        "--ny",
+        "64"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_TB: --layout substrate is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H216"
+    },
+    {
+      "id": "I194-reason-H217",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--force-mp",
+        "1",
+        "--nx",
+        "32",
+        "--ny",
+        "64"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "behavior",
+      "pattern": "\\[tb\\] automatic split: domain 2 .*not blocked \\(FDTD_PBC_TB: .*multi-pole dispersion path.*is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H217"
+    },
+    {
+      "id": "I194-reason-H217-explicit",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--force-mp",
+        "1",
+        "--nx",
+        "32",
+        "--ny",
+        "64"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3",
+        "FDTD_PBC_SPLIT": "16,19,26,29",
+        "FDTD_PBC_TB_DOMS": "2"
+      },
+      "kind": "refusal",
+      "pattern": "FATAL: FDTD_PBC_TB: domain 2 .*multi-pole dispersion path.*is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H217"
+    },
+    {
+      "id": "I194-reason-H218",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--nx",
+        "32",
+        "--ny",
+        "64"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3",
+        "FDTD_PBC_DEVICE_STEP": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_TB: FDTD_PBC_DEVICE_STEP is not supported",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H218"
+    },
+    {
+      "id": "I194-reason-H219",
+      "family": "refusal-reasons",
+      "scene": "pbc",
+      "args": [
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--nx",
+        "32",
+        "--ny",
+        "64"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_TB:.*fp64",
+      "binary": "femtowave_fp64",
+      "source": "src/scene_pbc.cu",
+      "legacy_id": "H219"
+    },
+    {
+      "id": "I194-reason-H220",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB:\\ the\\ fp64\\ build\\ has\\ no\\ blocked\\ kernel\\ \\(use\\ the\\ fp32\\ build\\)",
+      "binary": "femtowave_fp64",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H220"
+    },
+    {
+      "id": "I194-reason-H221",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_INCIDENT_DIR": "0,0,1",
+        "FDTD_OPEN_TB_WHOLE": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB: not implemented with FDTD_INCIDENT_DIR",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H221"
+    },
+    {
+      "id": "I194-reason-H222",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_SYM_X": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB\\ is\\ not\\ implemented\\ with\\ FDTD_SYM_X",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H222"
+    },
+    {
+      "id": "I194-reason-H223",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_GRAPH": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB: not implemented with FDTD_GRAPH",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H223"
+    },
+    {
+      "id": "I194-reason-H224",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_RERUN_AT": "4"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB: not implemented with FDTD_RERUN_AT",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H224"
+    },
+    {
+      "id": "I194-reason-H225",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_VOLMON": "vol"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB: not implemented with FDTD_VOLMON",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H225"
+    },
+    {
+      "id": "I194-reason-H226",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_QSCA2": "13"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB: not implemented with the outer flux box",
+      "binary": "femtowave_e64",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H226"
+    },
+    {
+      "id": "I194-reason-H227",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_SUBPIXEL": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_SUBPIXEL=1 is not implemented with.*several",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H227",
+      "scope_note": "The early sphere/domain restriction is observed; the later whole-grid setup refusal has a separate setup case."
+    },
+    {
+      "id": "I194-reason-H228",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_PASSIVE_HARMONIC": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PASSIVE_HARMONIC currently needs one GPU/domain",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "legacy_id": "H228",
+      "scope_note": "The early sphere/domain restriction is observed; the later whole-grid setup refusal has a separate setup case."
+    },
+    {
+      "id": "I194-MG-open-control",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[mg\\] devices=2",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-open-DPW",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "dielectric"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0",
+        "FDTD_INCIDENT_DIR": "0,0,1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_INCIDENT_DIR.*not implemented with FDTD_OPEN_DEVICES > 1",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-open-sym-x",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "dielectric"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0",
+        "FDTD_SYM_X": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_SYM_X.*not implemented with FDTD_OPEN_DEVICES > 1",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-open-TB",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "dielectric"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB is not implemented with FDTD_OPEN_DEVICES > 1",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-open-subpixel",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "dielectric"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0",
+        "FDTD_SUBPIXEL": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_SUBPIXEL=1 is not implemented with.*several",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-open-passive",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "drude"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0",
+        "FDTD_PASSIVE_HARMONIC": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PASSIVE_HARMONIC currently needs one GPU/domain",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-open-slab-count",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "dielectric"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0",
+        "FDTD_OPEN_DOMAINS": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FATAL: FDTD_OPEN_DEVICES=2 needs FDTD_OPEN_DOMAINS=2 ",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-PBC-control",
+      "family": "multi-gpu-refusals",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_DEVICES": "2",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[mg\\].*devices=2",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-PBC-substrate",
+      "family": "multi-gpu-refusals",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--layout",
+        "substrate"
+      ],
+      "env": {
+        "FDTD_PBC_DEVICES": "2",
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "--layout substrate is not implemented with FDTD_PBC_DEVICES > 1",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-derived-cap-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:derived-nmax=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "derived_pbc": true,
+      "pair": "pbc:derived-cap"
+    },
+    {
+      "id": "I194-pbc-shutoff-omit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "1",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:shutoff-level=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:shutoff-level": 1e-06
+      },
+      "pair": "pbc:shutoff"
+    },
+    {
+      "id": "I194-material-default-omit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:scene=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:scene": 1
+      },
+      "pair": "openspace:material-default"
+    },
+    {
+      "id": "I194-derived-cap-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result",
+        "--nmax",
+        "-1"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:derived-nmax=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "derived_pbc": true,
+      "pair": "pbc:derived-cap"
+    },
+    {
+      "id": "I194-pbc-shutoff-explicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "1",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_TB": "0",
+        "FDTD_AUTO_SHUTOFF": "1e-6"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] pbc:shutoff-level=",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "state": {
+        "pbc:shutoff-level": 1e-06
+      },
+      "pair": "pbc:shutoff"
+    },
+    {
+      "id": "I194-material-default-explicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1",
+        "--object",
+        "drude"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "behavior",
+      "pattern": "\\[contract\\] openspace:scene=",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "state": {
+        "openspace:scene": 1
+      },
+      "pair": "openspace:material-default"
+    },
+    {
+      "id": "I194-open-TB-implicit",
+      "family": "implicit-defaults",
+      "scene": "openspace",
+      "args": [
+        "8",
+        "3",
+        "100",
+        "2",
+        "10"
+      ],
+      "env": {},
+      "kind": "behavior",
+      "pattern": "\\[TB\\] default: whole-grid temporal blocking T=3",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "forbid": [
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-pbc-TB-implicit",
+      "family": "implicit-defaults",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {},
+      "kind": "behavior",
+      "pattern": "\\[tb\\].*blocked: T=3",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "forbid": [
+        "narrower than two tiles",
+        "blocked path not used"
+      ]
+    },
+    {
+      "id": "I194-setup-subpixel",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_OPEN_TB_WHOLE": "1",
+        "FDTD_SUBPIXEL": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB: not implemented with FDTD_SUBPIXEL",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-setup-passive",
+      "family": "refusal-reasons",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "drude",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_TB": "3",
+        "FDTD_OPEN_TB_WHOLE": "1",
+        "FDTD_PASSIVE_HARMONIC": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_OPEN_TB: not implemented with the passive-harmonic interface",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu"
+    },
+    {
+      "id": "I194-MG-open-design",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "8",
+        "3",
+        "100",
+        "2",
+        "10",
+        "5",
+        "1",
+        "--design",
+        "@ROOT@/tests/manual_contract/fixtures/design.json"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0"
+      },
+      "kind": "refusal",
+      "pattern": "--design needs one slab, one device",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-open-ntff",
+      "family": "multi-gpu-refusals",
+      "scene": "openspace",
+      "args": [
+        "--nmax",
+        "8",
+        "--object",
+        "dielectric",
+        "--grid-n",
+        "100",
+        "--nfreq",
+        "2",
+        "--radius-nm",
+        "10",
+        "--dx-nm",
+        "1"
+      ],
+      "env": {
+        "FDTD_OPEN_DEVICES": "2",
+        "FDTD_OPEN_TB": "0",
+        "FDTD_NTFF_GPU": "1",
+        "FDTD_QSCA2": "13",
+        "FDTD_FARFIELD": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_NTFF_GPU=1 requires active far field and a single GPU",
+      "binary": "femtowave",
+      "source": "src/scene_openspace.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-PBC-domains",
+      "family": "multi-gpu-refusals",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_DEVICES": "2",
+        "FDTD_PBC_TB": "0",
+        "FDTD_PBC_DOMAINS": "3"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_DEVICES=2 needs FDTD_PBC_DOMAINS=2",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "hardware": "two-gpus"
+    },
+    {
+      "id": "I194-MG-PBC-cpml",
+      "family": "multi-gpu-refusals",
+      "scene": "pbc",
+      "args": [
+        "--nx",
+        "32",
+        "--ny",
+        "64",
+        "--height-um",
+        "0.08",
+        "--radius-um",
+        "0.04",
+        "--period-um",
+        "0.32",
+        "--nfreq",
+        "2",
+        "--nmax",
+        "8",
+        "--auto-stop-enabled",
+        "0",
+        "--output-dir",
+        "result"
+      ],
+      "env": {
+        "FDTD_PBC_DEVICES": "2",
+        "FDTD_PBC_TB": "0",
+        "FDTD_PBC_SPLIT_CPML": "1"
+      },
+      "kind": "refusal",
+      "pattern": "FDTD_PBC_SPLIT_CPML requires one GPU and one domain",
+      "binary": "femtowave",
+      "source": "src/scene_pbc.cu",
+      "hardware": "two-gpus"
+    }
+  ]
+}

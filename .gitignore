@@ -1,0 +1,21 @@
+# build products and tool work directories
+bin/
+obj/
+vrf_*/
+vpbc_*/
+acc_*/
+fast_ref/
+golden_ref/
+output/
+*.o
+__pycache__/
+*.pyc
+# run outputs written into the tree by accident
+fdtd_spectra*.dat
+probe_timeseries.csv
+substrate_flux*.dat
+substrate_E2map.csv
+# CI and example outputs
+ci_bin/
+examples/*/out/
+vtmm/

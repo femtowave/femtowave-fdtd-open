@@ -1,0 +1,9 @@
+EVIDENCE_SHA cd4888fb8d40aaca85dc9ad11ea1653b9a011aa4
+JOB X5C4125
+fc908bed2e2d081251e0a91e2d264058e3d7618f7b88907e26f6edb313e28958  BINARY_SOURCE/bin/femtowave
+NVIDIA GeForce RTX 3060, 12288 MiB, 11192 MiB
+GRID 240 x 240 x 1144 = 65894400 cells; fp32 production
+[OK] CV_cons max_residual=9.7658e-07 limit=0.001
+[OK] CV_shutoff explicit_stopped=True
+[OK] CV_resonance wavelength_nm=849.255984 A=0.990069
+POINT_RC=0

@@ -1,0 +1,22 @@
+{
+  "femtowave_structure": 1,
+  "units": "um",
+  "layers": {
+    "M1": [0.0, 0.5],
+    "D1": [0.5, 2.0],
+    "M2": [2.0, 2.5]
+  },
+  "materials": {
+    "polyimide": { "eps": 3.5 },
+    "metal": { "drude": { "eps_inf": 9.04603, "omega_p_rad_s": 1.5779137936666154e16, "gamma_rad_s": 5.0e13 } }
+  },
+  "objects": [
+    { "name": "dielectric", "shape": "polygon", "material": "polyimide", "layer": "D1",
+      "vertices": [[-3, -3], [3, -3], [3, 3], [-3, 3]] },
+    { "name": "trace", "shape": "polygon", "material": "metal", "layer": "M1",
+      "vertices": [[-2, -0.25], [2, -0.25], [2, 0.25], [-2, 0.25]] },
+    { "name": "pad", "shape": "polygon", "material": "metal", "layer": "M2",
+      "vertices": [[1.0, -0.5], [2.0, -0.5], [2.0, 0.5], [1.0, 0.5]] },
+    { "name": "via", "shape": "via", "material": "metal", "center": [1.5, 0], "radius": 0.2, "from": "M1", "to": "M2" }
+  ]
+}

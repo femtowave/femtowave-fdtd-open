@@ -1,0 +1,58 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/ci/hygiene.sh
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy matplotlib
+      - run: .github/ci/tool_checks.sh
+      - run: .github/ci/verifier_negative.sh
+  cpu-physics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy matplotlib
+      - run: .github/ci/cpu_checks.sh
+      - run: .github/ci/frame_checks.sh
+      - run: .github/ci/dft_checks.sh
+      - run: .github/ci/ade_checks.sh
+      - run: .github/ci/mg_checks.sh
+      - run: .github/ci/wg_checks.sh
+      - run: .github/ci/mesh_checks.sh
+      - run: .github/ci/design_checks.sh
+  cuda-build:
+    # Compile-only: GitHub-hosted runners have no GPU. GPU validation is done by the maintainers before merge.
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container: nvidia/cuda:12.6.3-devel-ubuntu22.04
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq git python3 python3-numpy > /dev/null
+      - uses: actions/checkout@v4
+      - run: CUDA=/usr/local/cuda ARCH=-arch=sm_86 tools/build_v1.sh
+      - run: ls -l bin/femtowave bin/femtowave_fp64 bin/femtowave_fp64_open
+      - run: CUDA=/usr/local/cuda .github/ci/geom_checks.sh
+      - run: CUDA=/usr/local/cuda .github/ci/grid_checks.sh

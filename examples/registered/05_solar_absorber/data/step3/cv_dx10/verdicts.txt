@@ -1,0 +1,3 @@
+[OK] CV_cons max_residual=9.85e-07 limit=0.001
+[OK] CV_shutoff explicit_stopped=True
+[OK] CV_resonance wavelength_nm=709.220472 A=0.952174

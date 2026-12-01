@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 640" width="790" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">Periodic cylinder array, registered quick geometry</title>
+  <desc id="desc">Top view of the array and a scaled side view of one cell. The z axis starts at zero at the cylinder centre and increases upward. Each CPML is 7.68 μm thick. The source, reflection monitor and transmission monitor are at z = −6.50, −5.70 and +5.66 μm.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#334155"/>
+    </marker>
+    <circle id="neighbour" r="16.686" fill="#8da7bd"/>
+  </defs>
+  <rect width="790" height="640" fill="#ffffff"/>
+  <g fill="#172533" font-family="sans-serif" font-size="15">
+    <g font-size="20" font-weight="bold">
+      <text x="42" y="40">Top view of the array</text>
+      <text x="352" y="40">Side view of one cell</text>
+    </g>
+
+    <rect x="113.5" y="173.5" width="73" height="73" fill="#fff7ed" stroke="#334155" stroke-dasharray="5 3"/>
+    <use href="#neighbour" x="77" y="137"/><use href="#neighbour" x="150" y="137"/><use href="#neighbour" x="223" y="137"/>
+    <use href="#neighbour" x="77" y="210"/><use href="#neighbour" x="223" y="210"/>
+    <use href="#neighbour" x="77" y="283"/><use href="#neighbour" x="150" y="283"/><use href="#neighbour" x="223" y="283"/>
+    <circle cx="150" cy="210" r="16.686" fill="#da873d" stroke="#8a430d"/>
+    <text x="150" y="336" text-anchor="middle">7 µm × 7 µm unit cell</text>
+    <text x="150" y="359" text-anchor="middle">Periodic in x and y</text>
+
+    <!-- Side view at 18 px/µm, with the cylinder centre at (415, 330). -->
+    <rect x="352" y="69" width="126" height="518.4" fill="#f8fafc"/>
+    <g fill="#d9d7ed">
+      <rect id="cpml-high" x="352" y="69" width="126" height="138.24"/>
+      <rect id="cpml-low" x="352" y="449.16" width="126" height="138.24"/>
+    </g>
+    <rect x="352" y="69" width="126" height="518.4" fill="none" stroke="#334155"/>
+    <text x="415" y="134" text-anchor="middle">CPML</text>
+    <text x="415" y="155" text-anchor="middle">7.68 µm</text>
+    <text x="415" y="514" text-anchor="middle">CPML</text>
+    <text x="415" y="535" text-anchor="middle">7.68 µm</text>
+
+    <path d="M350 587.4 H320 V70" fill="none" stroke="#334155" marker-end="url(#arrow)"/>
+    <text x="313" y="61" text-anchor="end">z (µm)</text>
+    <path d="M315 69 H351 M315 330 H352 M315 587.4 H351" fill="none" stroke="#334155"/>
+    <g text-anchor="end">
+      <text x="307" y="74">+14.50</text>
+      <text id="z-origin-label" x="307" y="335">0</text>
+      <text x="307" y="592">−14.30</text>
+    </g>
+    <path d="M352 330 H478" fill="none" stroke="#64748b" stroke-dasharray="3 4"/>
+    <rect id="cylinder" x="386.2" y="308.4" width="57.6" height="43.2" fill="#da873d" stroke="#8a430d"/>
+    <circle id="z-origin-marker" cx="415" cy="330" r="2.5" fill="#172533"/>
+    <path d="M444 330 H506" fill="none" stroke="#64748b"/>
+    <text x="516" y="325">Doped-silicon cylinder</text>
+    <text x="516" y="347">z = 0 at centre, faces at ±1.20 µm</text>
+
+    <g fill="none" stroke="#655198">
+      <path id="transmission" d="M352 228.12 H478" stroke-width="2" stroke-dasharray="2 3"/>
+      <path d="M478 228.12 H506"/>
+      <path id="reflection" d="M352 432.6 H478" stroke-width="2" stroke-dasharray="7 4"/>
+      <path d="M478 432.6 H506"/>
+    </g>
+    <text x="516" y="233">Transmission monitor +5.66 µm</text>
+    <text x="516" y="437">Reflection monitor −5.70 µm</text>
+    <g fill="none" stroke="#9b3530">
+      <path id="source" d="M352 447 H478" stroke-width="2"/>
+      <path d="M478 447 H490 L506 461"/>
+    </g>
+    <text x="516" y="466">Source plane −6.50 µm</text>
+    <path d="M371 415 V385" fill="none" stroke="#334155" marker-end="url(#arrow)"/>
+    <text x="383" y="404">Pulse along +z</text>
+
+    <path d="M478 207.24 H488 L506 196 M478 449.16 H486 L506 490" fill="none" stroke="#64748b"/>
+    <text x="516" y="201">Inner CPML face +6.82 µm</text>
+    <text x="516" y="495">Inner CPML face −6.62 µm</text>
+    <text x="415" y="618" text-anchor="middle">7 µm across x</text>
+  </g>
+</svg>

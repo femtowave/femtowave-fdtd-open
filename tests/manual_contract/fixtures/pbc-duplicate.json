@@ -1,0 +1,50 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": {
+    "e0": {
+      "eps": 2.25
+    },
+    "e1": {
+      "eps": 2.25
+    },
+    "e2": {
+      "eps": 2.25
+    }
+  },
+  "objects": [
+    {
+      "name": "e0",
+      "shape": "sphere",
+      "material": "e0",
+      "center": [
+        -3,
+        0,
+        0
+      ],
+      "radius": 1
+    },
+    {
+      "name": "e1",
+      "shape": "sphere",
+      "material": "e1",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 1
+    },
+    {
+      "name": "e2",
+      "shape": "sphere",
+      "material": "e2",
+      "center": [
+        3,
+        0,
+        0
+      ],
+      "radius": 1
+    }
+  ]
+}

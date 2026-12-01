@@ -1,0 +1,57 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": {
+    "gold": {
+      "file": "$W"
+    },
+    "silica": {
+      "eps": 2.1
+    }
+  },
+  "objects": [
+    {
+      "name": "back_mirror",
+      "shape": "box",
+      "material": "gold",
+      "center": [
+        0,
+        0,
+        75
+      ],
+      "size": [
+        300,
+        300,
+        150
+      ]
+    },
+    {
+      "name": "spacer",
+      "shape": "box",
+      "material": "silica",
+      "center": [
+        0,
+        0,
+        -5.0
+      ],
+      "size": [
+        300,
+        300,
+        10.0
+      ]
+    },
+    {
+      "name": "disk",
+      "shape": "cylinder",
+      "material": "gold",
+      "center": [
+        0,
+        0,
+        -30.0
+      ],
+      "radius": 60.0,
+      "height": 40,
+      "axis": "z"
+    }
+  ]
+}

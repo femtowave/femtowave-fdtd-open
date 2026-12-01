@@ -1,0 +1,1 @@
+step,current_envelope,peak_monitor_envelope,last_residual_ratio,last_spec_delta,spec_tol,field_tol,stable_count,stable_required,have_prev_spec,stop_triggered

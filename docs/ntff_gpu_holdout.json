@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "exact_spectrum": true,
+  "complex_error": 2.80407350569434e-17,
+  "phase_rad": 1.6271121089095627e-17,
+  "qsca_error": 0.0,
+  "main_cpu_wall_s": 71.62,
+  "gpu_wall_s": 55.16,
+  "ratio": 0.7701759285115889,
+  "gpu_ntff_s": 0.040976616,
+  "workspace_bytes": 25219456
+}

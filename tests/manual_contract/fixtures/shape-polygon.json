@@ -1,0 +1,38 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": {
+    "glass": {
+      "eps": 2.25
+    }
+  },
+  "objects": [
+    {
+      "name": "particle",
+      "material": "glass",
+      "shape": "polygon",
+      "vertices": [
+        [
+          -2,
+          -2
+        ],
+        [
+          2,
+          -2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          -2,
+          2
+        ]
+      ],
+      "z": [
+        -2,
+        2
+      ]
+    }
+  ]
+}

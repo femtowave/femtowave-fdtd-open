@@ -1,0 +1,105 @@
+{
+  "job": "X5C4125",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "source_sha": "cd4888fb8d40aaca85dc9ad11ea1653b9a011aa4",
+  "archive_md5": "d09d985243bce85374f724a94901f20b",
+  "binary_sha256": "fc908bed2e2d081251e0a91e2d264058e3d7618f7b88907e26f6edb313e28958",
+  "notes": "Runtime path tokens replaced by $W. Numeric spectra unchanged. Source and build script compared byte-for-byte before binary reuse.",
+  "files": [
+    {
+      "file": "data/step3/step4/complete",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archived_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "data/step3/step4/gpu_memory.txt",
+      "original_sha256": "908e965180e5fbe68d93358b41a325c7e5b3addec14bc2df5f2a9b77e7e133c3",
+      "archived_sha256": "908e965180e5fbe68d93358b41a325c7e5b3addec14bc2df5f2a9b77e7e133c3"
+    },
+    {
+      "file": "data/step3/step4/gpu_processes.txt",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archived_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/exit.txt",
+      "original_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "archived_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/gpu.txt",
+      "original_sha256": "ee7915b399e90ea59da2cdec0bb529d677348232a09959c16015aed3e378bc24",
+      "archived_sha256": "ee7915b399e90ea59da2cdec0bb529d677348232a09959c16015aed3e378bc24"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/job.txt",
+      "original_sha256": "b059331593c83e6bc3e55cfaa1288b5f63da421e05023c04a8c480c3c8a59269",
+      "archived_sha256": "b059331593c83e6bc3e55cfaa1288b5f63da421e05023c04a8c480c3c8a59269"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/log.txt",
+      "original_sha256": "0ff27f5a282be4cda3c8c748c5bc64b9e8db272f32768e658ba3bdf065fdc7e4",
+      "archived_sha256": "bff03c2c29f309a79bee374bdb811eb3bd0c2ea35a0ac4e347145833240aabf3"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/metrics.json",
+      "original_sha256": "3c692fa3d91ac80adc131b1c108bac9a7d5d8d2fe3b26dbc077e2ed1acd07aac",
+      "archived_sha256": "3c692fa3d91ac80adc131b1c108bac9a7d5d8d2fe3b26dbc077e2ed1acd07aac"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/raw/adm_unitcell_monitors_complex.dat",
+      "original_sha256": "b162dbc250638418d5ff487f2c12499d138bfa7b13b31d369036710c7dbdaf0e",
+      "archived_sha256": "b162dbc250638418d5ff487f2c12499d138bfa7b13b31d369036710c7dbdaf0e"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/raw/adm_unitcell_spectra_complex.dat",
+      "original_sha256": "442678cc6d4339b3780c661d177a3b155773e01dd72b0176e599bc7ab9d31e95",
+      "archived_sha256": "442678cc6d4339b3780c661d177a3b155773e01dd72b0176e599bc7ab9d31e95"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/raw/autostop_trace.csv",
+      "original_sha256": "6def33154b2973cb4f8db79ea7473029467fccdf5a658fe8f0d952a2f6d15878",
+      "archived_sha256": "6def33154b2973cb4f8db79ea7473029467fccdf5a658fe8f0d952a2f6d15878"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/raw/build_info.txt",
+      "original_sha256": "9ec2259ad441be8d2a9667770f06a7aa4f42480554d84893e565d280b90e7020",
+      "archived_sha256": "9ec2259ad441be8d2a9667770f06a7aa4f42480554d84893e565d280b90e7020"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/raw/mode_summary.txt",
+      "original_sha256": "a45c7541f432d9fccf88d4e437cf6e5d4d8815d08d92ed949e4ff164b4ce5ffd",
+      "archived_sha256": "a45c7541f432d9fccf88d4e437cf6e5d4d8815d08d92ed949e4ff164b4ce5ffd"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/raw/solver_summary.txt",
+      "original_sha256": "b6fc14f674186b91d6bceaecf8788a85e48139f34ea7f2f4a99e13104c8fd6f5",
+      "archived_sha256": "b6fc14f674186b91d6bceaecf8788a85e48139f34ea7f2f4a99e13104c8fd6f5"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/spectra.dat",
+      "original_sha256": "442678cc6d4339b3780c661d177a3b155773e01dd72b0176e599bc7ab9d31e95",
+      "archived_sha256": "442678cc6d4339b3780c661d177a3b155773e01dd72b0176e599bc7ab9d31e95"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/structure.json",
+      "original_sha256": "5f72aae6c07d61999b4bb339c5b7814c3b25cc9dc89fc26a110977841dff2f30",
+      "archived_sha256": "281e6b3bef82b48c7211311c22a9179983e23331e5514b9bc6cde6384b96ff8d"
+    },
+    {
+      "file": "data/step3/cv_dx1.25/verdicts.txt",
+      "original_sha256": "a186433951e59ffe0c5e9ff73b322d26623f7c05a8461ee0db71928b95b1fb0e",
+      "archived_sha256": "a186433951e59ffe0c5e9ff73b322d26623f7c05a8461ee0db71928b95b1fb0e"
+    },
+    {
+      "file": "data/step3/step4/runner.log",
+      "original_sha256": "031d5378678ccdf3a266a1534f7b9d1dddab418734ae29647fd78e808aaef6f3",
+      "archived_sha256": "031d5378678ccdf3a266a1534f7b9d1dddab418734ae29647fd78e808aaef6f3"
+    },
+    {
+      "file": "data/step3/step4/source_compare.txt",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archived_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

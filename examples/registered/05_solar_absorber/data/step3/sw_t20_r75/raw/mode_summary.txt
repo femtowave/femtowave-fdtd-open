@@ -1,0 +1,2 @@
+# rank freq_thz A_peak T_at_peak R_at_peak
+1 334.643 0.757472 8.39595e-06 0.24252

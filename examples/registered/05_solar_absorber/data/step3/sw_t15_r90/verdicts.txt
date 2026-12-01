@@ -1,0 +1,3 @@
+[VOID] SW_cons no interior resonance in 500--1000 nm
+[VOID] SW_shutoff no interior resonance in 500--1000 nm
+[VOID] SW_resonance no interior resonance in 500--1000 nm

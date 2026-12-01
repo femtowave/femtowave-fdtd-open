@@ -1,0 +1,20 @@
+# Changelog
+
+## v0 (preview)
+
+First public release of femtowave FDTD under Apache-2.0.
+
+- CUDA FDTD solver for Maxwell's equations with one executable for several scenes: periodic structures
+  (`--scene pbc`), oblique incidence on periodic structures (`--scene pbc-oblique`), isolated scatterers in open space
+  (`--scene openspace`) and waveguides (`--scene waveguide`).
+- Dispersive materials from pole-residue JSON files ([Materials](docs/materials.md)); structure files for geometry
+  ([Structure files](docs/structure_file.md)).
+- Outputs: reflection, transmission and absorption spectra; extinction, scattering and absorption cross-sections;
+  field maps in the periodic scene; near-to-far-field patterns.
+- fp32 production and fp64 reference builds from one source tree; one GPU or the GPUs of one node.
+- Four tutorials (plus further registered examples) with analytic or independent references and registered acceptance tolerances
+  ([examples index](docs/examples_index.md)).
+- Measured accuracy and speed with their records: [README](README.md), [performance record](docs/performance_record.md),
+  [limitations](docs/limitations.md).
+
+v1 is in progress; see the status line in the [README](README.md#performance).

@@ -1,0 +1,2 @@
+02a3a0001be04e84f913ec1185513a63  tests/golden_pbc/monitors.dat
+8518f95daf6cf1732e1c7d607a97a367  tests/golden_pbc/spectra.dat

@@ -1,0 +1,18 @@
+{
+  "job_id": "EX05S1C",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "source_sha": "8e22ec7701360fc4cf907672038cf23a3bc28da5",
+  "archive_md5": "57c325d75fb6e09a4710c5e157439cab",
+  "files": {
+    "s1_fp32/spectra.dat": "4681440597c5e731926e6a5341257f7bbfdd003600779a27ec8279f3666304d4",
+    "s1_fp32/metrics.json": "eceea1e719266d081a031966ad560febaf0650b13bd9e89b9209b9666a71863a",
+    "s1_fp32/exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "s1_fp32/verdicts.txt": "d9ee93979bebfe9d655a258bf4400c261141e8f1aa2b50008a3866bf2ccf2d36",
+    "s1_fp32/original_solver_log": "6d5c179a43bf6279af55cca6291e6adf0d4b10847bf4dcafa0f9399bf38df32c",
+    "s1_fp64/spectra.dat": "caa9399aed70bd789a42323e3e4382bb6f3468239e67e2667f3369efa14f59dc",
+    "s1_fp64/metrics.json": "97d83c4f3df33a143bca70873ca446dd9b2db4bdd03322857c402fc8b2918ca6",
+    "s1_fp64/exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "s1_fp64/verdicts.txt": "a8cbf2f498a278dd7b6d8e841e872bcfc6e6dead368e9edeaf8e1b610a86391a",
+    "s1_fp64/original_solver_log": "fb3ba8e39ffd46b4c20e5b41974517b681283b9bfca288bb7a5121f753ba41bf"
+  }
+}

@@ -1,0 +1,4 @@
+29ecd3d8c1c2f46d4f9d9743a23df88d  fast_openspace/dielectric_g100.dat
+dda67bf57f0c0cbbad07acef62a5eb4e  fast_openspace/drude_g100.dat
+ee1d592427229bdf7851260600730d31  fast_openspace/drude_g140.dat
+3af4595177399a704a8012d93943f709  fast_openspace/vacuum_g100.dat

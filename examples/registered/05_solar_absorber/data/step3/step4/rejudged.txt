@@ -1,0 +1,16 @@
+[OK] CV_cons max_residual=9.85e-07 limit=0.001
+[OK] CV_shutoff explicit_stopped=True
+[OK] CV_resonance wavelength_nm=709.220472 A=0.952174
+[OK] CV_cons max_residual=9.81e-07 limit=0.001
+[OK] CV_shutoff explicit_stopped=True
+[OK] CV_resonance wavelength_nm=782.778589 A=0.970808
+[OK] CV_cons max_residual=9.51e-07 limit=0.001
+[OK] CV_shutoff explicit_stopped=True
+[OK] CV_resonance wavelength_nm=823.893111 A=0.98348
+[OK] CV_cons max_residual=9.7658e-07 limit=0.001
+[OK] CV_shutoff explicit_stopped=True
+[OK] CV_resonance wavelength_nm=849.255984 A=0.990069
+[INFO] CV_pair 10->5 nm shift_nm=73.5581174 change_A=0.018634
+[INFO] CV_pair 5->2.5 nm shift_nm=41.1145218 change_A=0.012672
+[INFO] CV_pair 2.5->1.25 nm shift_nm=25.3628733 change_A=0.006589
+[FAIL] CV_mesh shift_nm=25.3628733 limit_nm=5 change_A=0.006589 limit_A=0.02

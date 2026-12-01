@@ -1,0 +1,121 @@
+[TB] default: temporal blocking T=3, automatic split (FDTD_PBC_TB=0 turns it off)
+[STRUCT] $RUN  (fnv1a64 9b1e88cbfb83e5be): units nm, 2 materials, 0 layers, 3 objects, reach 259.808 nm from the centre
+[STRUCT]   material gold         file $RUN
+[STRUCT]   material silica       eps 2.1000000000000001
+[STRUCT]   object back_mirror    box       gold       center (0, 0, 75)  size (300, 300, 150)  reach 259.808 nm
+[STRUCT]   object spacer         box       silica     center (0, 0, -15)  size (300, 300, 30)  reach 214.243 nm
+[STRUCT]   object disk           cylinder  gold       center (0, 0, -50)  radius 75  height 40  axis z  reach 127.083 nm
+[STRUCT] material ids: vacuum=0 gold=1 silica=2
+[STRUCT] unit cell 300 x 300 nm, object region 300 nm; 2 of 3 objects reach the cell edge and are folded periodically
+[tb] automatic split: FDTD_PBC_SPLIT=149,152,429,432  FDTD_PBC_TB_DOMS=0,2,4
+[mg] domains=5  split k0=[0,149,152,429,432]  Nz=[149,3,277,3,144]
+[mg] devices=1  ids=[0]  canAccessPeer=[1]  copy=d2d
+[mg] overlap=off  graph=n/a (stream loop)
+[MATJSON] $RUN  model=pole_residue  np=4  eps_inf=9.80198010000000286e-01
+[MATJSON]   pole 0  a=(-5.14611715861834609e+13,-3.13019138330045438e+14)  c=(1.97548481810210875e+14,2.66704136943004544e+17)
+[MATJSON]   pole 1  a=(-6.54695220626531500e+14,-3.94327384381797800e+15)  c=(2.08037996983245500e+15,1.34614009292653775e+15)
+[MATJSON]   pole 2  a=(-2.09431230323827300e+15,-5.68080701166288900e+15)  c=(2.64473174604681350e+15,7.47458801583836500e+15)
+[MATJSON]   pole 3  a=(-8.97193966148985375e+14,-1.30346980932856600e+16)  c=(-4.04220030750401900e+15,7.47736213321672000e+15)
+   CCPR pole 0: a=(-5.1461171586e+13,-3.1301913833e+14)  alpha=(9.99753631036604196e-01,-1.49161933052799930e-03)  beta=(9.44790474043059403e-04,6.35535607428534322e-01)
+   CCPR pole 1: a=(-6.5469522063e+14,-3.9432738438e+15)  alpha=(9.96708504520564142e-01,-1.87352024072563635e-02)  beta=(4.97989322748004348e-03,3.15642172212291829e-03)
+   CCPR pole 2: a=(-2.0943123032e+15,-5.6808070117e+15)  alpha=(9.89706081456255937e-01,-2.68040598909616810e-02)  beta=(6.50927079843959672e-03,1.76374186887613971e-02)
+   CCPR pole 3: a=(-8.9719396615e+14,-1.3034698093e+16)  alpha=(9.93816863517076210e-01,-6.18048415938714998e-02)  beta=(-9.05297748522337214e-03,1.80627929183797206e-02)
+CCPR (PBC, M2): np=4 effective=4 real_only=0  eps_inf=0.980198010  denE=9.86959964029478942e-01  ca=9.86297409670253478e-01  cb=5.45438270733165796e-07
+Dispersion path: CCPR multi-pole (B)  (extra psi arrays: re 25808856, im 34411808 elements per component)
+[STRUCT] material id 2: eps 2.1000000000000001
+[tb] domain 0 (planes 1..149): low CPML planes 1..96 and the TF/SF planes 111, 112 inside (CP kernel; incident-line history)
+[tb] domain 0 (planes 1..149) blocked: T=3 tile 14x26 z-chunk 30, shared 33576 B per block, runs 1..99:C 100..107:- 108..115:C 116..149:-
+[tb] automatic split: domain 2 (planes 153..429) not blocked (FDTD_PBC_TB: domain 2 (planes 153..429): 919980 Drude cells in planes 150..432 and the multi-pole dispersion path (MP) is not supported; single-pole PLRC / CCPR is)
+[tb] domain 4 (planes 433..576): high CPML planes 482..576 inside (CP kernel; psi carried through the levels)
+[tb] domain 4 (planes 433..576) blocked: T=3 tile 14x26 z-chunk 29, shared 33568 B per block, runs 433..478:- 479..576:C
+[speed2] remap JB=64  threads=8294400 (cells 8294400)
+[PBC-DFT] backend chunked K=64 (double phase and accumulators)
+[tb] probe: 7 passes of 57600 cells (small x-y grid)
+[tb] probe Hx: cells differing per candidate (sum form, update form) = (0,0)..(2,2): 1289 2810 2810 0 2088 2088 963 2640 2640 of 403200 x 1 -> (1,0)
+[tb] probe Hz: cells differing per candidate (sum form, update form) = (0,0)..(2,2): 1291 2779 2779 0 2060 2060 958 2605 2605 of 403200 x 1 -> (1,0)
+[tb] probe Hy: cells differing per candidate (sum form, update form) = (0,0)..(2,2): 1247 2726 2726 0 2054 2054 949 2587 2587 of 403200 x 1 -> (1,0)
+[tb] probe Ex: cells differing per candidate (sum form, update form) = (0,0)..(2,2): 0 38402 38402 136032 153212 153212 108591 129169 129169 of 403200 x 1 -> (0,0)
+[tb] probe Ey: cells differing per candidate (sum form, update form) = (0,0)..(2,2): 130926 157951 157951 0 50987 50987 104687 135915 135915 of 403200 x 1 -> (1,0)
+[tb] probe Ez: cells differing per candidate (sum form, update form) = (0,0)..(2,2): 133713 156365 156365 0 43372 43372 106660 132945 132945 of 403200 x 1 -> (1,0)
+[tb] probe Drude Ex: cc*psi form -1; psi update candidates (sum, dxi) = (0,0)..(2,1): -> NONE
+[tb] probe Drude Ey: cc*psi form -1; psi update candidates (sum, dxi) = (0,0)..(2,1): -> NONE
+[tb] probe Drude Ez: cc*psi form -1; psi update candidates (sum, dxi) = (0,0)..(2,1): -> NONE
+[tb] probe CPML Hx (low slab): cells differing per candidate (psi form): 0 101591 0 of 403200 -> 0
+[tb] probe CPML Hy (low slab): cells differing per candidate (psi form): 0 102032 1 of 403200 -> 0
+[tb] probe CPML Ex (low slab): cells differing per candidate (psi form, add form): 0 3151 101782 104127 1 3152 of 403200 -> 0
+[tb] probe CPML Ey (low slab): cells differing per candidate (psi form, add form): 0 3111 101479 103797 0 3111 of 403200 -> 0
+[tb] probe CPML Hx (high slab): cells differing per candidate (psi form): 0 101615 1 of 403200 -> 0
+[tb] probe CPML Hy (high slab): cells differing per candidate (psi form): 0 101363 1 of 403200 -> 0
+[tb] probe CPML Ex (high slab): cells differing per candidate (psi form, add form): 0 3317 101631 104106 0 3317 of 403200 -> 0
+[tb] probe CPML Ey (high slab): cells differing per candidate (psi form, add form): 0 3291 101782 104226 2 3293 of 403200 -> 0
+[tb] probe TF/SF: Hy (plane 111) candidates 0 2499 -> 0; Ex (plane 112) candidates 0 79401 -> 0 (of 403200 cells)
+[tb] forms = the compile-time set (FM=1 kernels)
+[tb] incident-line history for the TF/SF planes: 100003 steps
+Starting ADM periodic-cylinder real FDTD run: Nx=120 Nz=576 Ny=120 nfreq=1201 nmax=100000
+Geometry: r=1.6 um, h=0.3 um, p=7 um
+Material: n=6.000000e+17 cm^-3, eps_inf=11.68, wp=8.569993e+13 rad/s, gamma=1.887530e+13 rad/s, mu=358.389 cm^2/Vs
+Layout: k_src=112 k_ref=152 k_obj_lo=233 k_obj_hi=352 k_trn=432
+[SHUTOFF] level 1e-08: sum of E^2 over the z planes between the CPML slabs, checked every 102 steps after step 4120, 5 domain(s); nmax is the upper limit
+[tb] tile autotune (per sweep): 14x26 2.603 ms, 16x32 4.091 ms, streams 0 2.679 ms, one run 2.630 ms, streams 0 one run 2.673 ms -> tile 14x26, side streams 4, runs per variant, z-chunks 30,29
+Step 500 / 100000
+Step 1000 / 100000
+[SHUTOFF] step 1020 E2/peak 1.000e+00
+Step 1500 / 100000
+Step 2000 / 100000
+[SHUTOFF] step 2040 E2/peak 2.305e-01
+Step 2500 / 100000
+Step 3000 / 100000
+[SHUTOFF] step 3060 E2/peak 5.551e-02
+Step 3500 / 100000
+Step 4000 / 100000
+[SHUTOFF] step 4080 E2/peak 8.331e-03
+Step 4500 / 100000
+Step 5000 / 100000
+[SHUTOFF] step 5100 E2/peak 1.639e-03
+Step 5500 / 100000
+Step 6000 / 100000
+[SHUTOFF] step 6120 E2/peak 2.463e-04
+Step 6500 / 100000
+Step 7000 / 100000
+[SHUTOFF] step 7140 E2/peak 8.323e-05
+Step 7500 / 100000
+Step 8000 / 100000
+[SHUTOFF] step 8160 E2/peak 2.612e-05
+Step 8500 / 100000
+Step 9000 / 100000
+[SHUTOFF] step 9180 E2/peak 1.178e-05
+Step 9500 / 100000
+Step 10000 / 100000
+[SHUTOFF] step 10200 E2/peak 5.411e-06
+Step 10500 / 100000
+Step 11000 / 100000
+[SHUTOFF] step 11220 E2/peak 2.600e-06
+Step 11500 / 100000
+Step 12000 / 100000
+[SHUTOFF] step 12240 E2/peak 1.257e-06
+Step 12500 / 100000
+Step 13000 / 100000
+[SHUTOFF] step 13260 E2/peak 6.160e-07
+Step 13500 / 100000
+Step 14000 / 100000
+[SHUTOFF] step 14280 E2/peak 3.070e-07
+Step 14500 / 100000
+Step 15000 / 100000
+[SHUTOFF] step 15300 E2/peak 1.517e-07
+Step 15500 / 100000
+Step 16000 / 100000
+[SHUTOFF] step 16320 E2/peak 7.550e-08
+Step 16500 / 100000
+Step 17000 / 100000
+[SHUTOFF] step 17340 E2/peak 3.846e-08
+Step 17500 / 100000
+Step 18000 / 100000
+[SHUTOFF] step 18360 E2/peak 1.988e-08
+Step 18500 / 100000
+Step 19000 / 100000
+[SHUTOFF] step 19380 E2/peak 1.032e-08
+[SHUTOFF] step 19482 E2/peak 9.202e-09 -> stop
+[SHUTOFF] stopped at step 19482 of 100000: E^2 in the region fell to 9.20e-09 of its peak (level 1e-08)
+Step 19482 / 100000
+Saved spectra to $RUN
+Saved monitors to $RUN

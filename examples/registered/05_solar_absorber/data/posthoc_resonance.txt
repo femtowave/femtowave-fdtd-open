@@ -1,0 +1,2 @@
+[FAIL] POSTHOC_resonance_mesh shift_nm=10.502359 limit_nm=5 peak_change=0.007194 limit_A=0.02
+DIAGNOSTIC ONLY: original global-maximum verdict unchanged; publication convergence not established

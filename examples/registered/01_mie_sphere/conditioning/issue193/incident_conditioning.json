@@ -1,0 +1,15 @@
+{
+  "budget": 0.001,
+  "frequencies": 401,
+  "steps": 37888,
+  "abs_snc_min": 0.13354130178849463,
+  "abs_snc_max": 0.25435257511229176,
+  "kappa_max": 75.54145218413153,
+  "eps_kappa": 9.005242846504632e-06,
+  "quant_bound_rel": 1.4750101415453799e-06,
+  "quant_error_rel": 6.539098414321722e-08,
+  "gpu_error_rel": 8.815159327561728e-15,
+  "power_error_rel": 1.4178870751113681e-14,
+  "longdouble_eps": 1.0842021724855044e-19,
+  "passed": true
+}

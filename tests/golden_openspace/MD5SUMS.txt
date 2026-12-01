@@ -1,0 +1,4 @@
+7146d5124fca797fd84a7ec6641e2736  golden_openspace/dielectric_r40_g140.dat
+da97131912f5bc272068d3178c036b10  golden_openspace/drude_r40_g140_long.dat
+fe2dd4c7eb2b030a5146c85997afe155  golden_openspace/drude_r40_truncated_NEGATIVE.dat
+bfb2eb13799a3e3aa97cc58273a18277  golden_openspace/vacuum_r40_g140.dat

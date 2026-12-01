@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" width="960" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">femtowave</title>
+  <desc id="desc">A tapered electromagnetic waveform beside the femtowave wordmark.</desc>
+  <defs>
+    <linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="250" fill="#ffffff"/>
+  <path d="M44 126H378" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M44 126 C60 126 66 126 74 126 C84 126 89 111 98 111 C111 111 113 151 125 151 C138 151 143 76 155 76 C168 76 173 182 187 182 C200 182 206 50 220 50 C235 50 239 197 254 197 C267 197 274 94 286 94 C298 94 305 145 318 145 C330 145 336 119 350 119 C360 119 366 127 378 127" fill="none" stroke="url(#wave)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="414" y="115" fill="#0f172a" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="-3">femtowave</text>
+  <text x="418" y="162" fill="#334155" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500">GPU FDTD for electromagnetic simulation</text>
+  <text x="418" y="203" fill="#64748b" font-family="Georgia, Times New Roman, serif" font-size="19" font-style="italic">fast and dispersion-accurate FDTD</text>
+</svg>

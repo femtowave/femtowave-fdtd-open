@@ -1,0 +1,27 @@
+EVIDENCE_SHA 8e22ec7701360fc4cf907672038cf23a3bc28da5
+JOB EX05S1C
+NVIDIA GeForce RTX 3060, 12288 MiB
+HYGIENE_RC=0
+hygiene passed
+RUN s1_fp32 dx_nm=2.5 nx=120 ny=120
+  [OK]   S1_tmm  — s1_fp32 max_abs_error=0.000358267307 tolerance=0.01
+  [OK]   S1_cons  — s1_fp32 max_residual=9.71e-07 tolerance=0.001
+  [OK]   S1_shutoff  — s1_fp32 explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.765027
+RUN s1_fp64 dx_nm=2.5 nx=120 ny=120
+  [OK]   S1_fp64_tmm  — s1_fp64 max_abs_error=0.000369050563 tolerance=0.01
+  [OK]   S1_fp64_cons  — s1_fp64 max_residual=9.84e-07 tolerance=0.001
+  [OK]   S1_fp64_shutoff  — s1_fp64 explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.765037
+
+############ Summary (only gates this job actually ran and registered) ############
+  [OK]   S1_tmm                             s1_fp32 max_abs_error=0.000358267307 tolerance=0.01
+  [OK]   S1_cons                            s1_fp32 max_residual=9.71e-07 tolerance=0.001
+  [OK]   S1_shutoff                         s1_fp32 explicit_SHUTOFF_stopped=True
+  [OK]   S1_fp64_tmm                        s1_fp64 max_abs_error=0.000369050563 tolerance=0.01
+  [OK]   S1_fp64_cons                       s1_fp64 max_residual=9.84e-07 tolerance=0.001
+  [OK]   S1_fp64_shutoff                    s1_fp64 explicit_SHUTOFF_stopped=True
+  ----
+  green 6   red 0   no valid verdict 0
+  => All green.
+REGISTERED_RUN_RC=0

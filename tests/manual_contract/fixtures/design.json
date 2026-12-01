@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "frequencies_nm": [
+    500.0,
+    600.0
+  ],
+  "regions": [
+    {
+      "name": "contract",
+      "i": [
+        46,
+        48
+      ],
+      "k": [
+        46,
+        48
+      ],
+      "j": [
+        46,
+        48
+      ],
+      "dft_out": "design_dft.bin"
+    }
+  ]
+}

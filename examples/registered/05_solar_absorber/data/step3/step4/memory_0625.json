@@ -1,0 +1,15 @@
+{
+  "dx_nm": 0.625,
+  "nx": 480,
+  "ny": 480,
+  "nz": 2280,
+  "cells_excluding_halos": 525312000,
+  "six_fp32_fields_bytes_lower_bound": 12607488000,
+  "fields_plus_three_material_ids_bytes_lower_bound": 14183424000,
+  "fields_plus_three_material_ids_GiB_lower_bound": 13.209342956542969,
+  "gpu_total_MiB": 12288,
+  "gpu_free_at_X5C4125_start_MiB": 11192,
+  "fits_resident_gpu_memory": false,
+  "basis": "src/scene_pbc.cu uniform derive_geometry and six fields plus three uint8 material-ID allocations; excludes halos, PLRC, multi-pole ADE, CPML and monitors",
+  "action": "Do not run 0.625 nm if CV_mesh fails; insufficient resident GPU memory"
+}

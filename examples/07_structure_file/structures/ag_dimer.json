@@ -1,0 +1,9 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": { "silver": { "file": "../../../materials/Ag_SCP_M3.json" } },
+  "objects": [
+    { "name": "particle", "shape": "sphere", "material": "silver", "center": [-22, 0, 0], "radius": 20,
+      "repeat": { "count": 2, "step": [44, 0, 0] } }
+  ]
+}

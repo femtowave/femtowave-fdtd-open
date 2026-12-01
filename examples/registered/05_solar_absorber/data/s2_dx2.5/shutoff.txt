@@ -1,0 +1,22 @@
+[SHUTOFF] level 1e-08: sum of E^2 over the z planes between the CPML slabs, checked every 102 steps after step 4120, 5 domain(s); nmax is the upper limit
+[SHUTOFF] step 1020 E2/peak 1.000e+00
+[SHUTOFF] step 2040 E2/peak 2.305e-01
+[SHUTOFF] step 3060 E2/peak 5.551e-02
+[SHUTOFF] step 4080 E2/peak 8.331e-03
+[SHUTOFF] step 5100 E2/peak 1.639e-03
+[SHUTOFF] step 6120 E2/peak 2.463e-04
+[SHUTOFF] step 7140 E2/peak 8.323e-05
+[SHUTOFF] step 8160 E2/peak 2.612e-05
+[SHUTOFF] step 9180 E2/peak 1.178e-05
+[SHUTOFF] step 10200 E2/peak 5.411e-06
+[SHUTOFF] step 11220 E2/peak 2.600e-06
+[SHUTOFF] step 12240 E2/peak 1.257e-06
+[SHUTOFF] step 13260 E2/peak 6.160e-07
+[SHUTOFF] step 14280 E2/peak 3.070e-07
+[SHUTOFF] step 15300 E2/peak 1.517e-07
+[SHUTOFF] step 16320 E2/peak 7.550e-08
+[SHUTOFF] step 17340 E2/peak 3.846e-08
+[SHUTOFF] step 18360 E2/peak 1.988e-08
+[SHUTOFF] step 19380 E2/peak 1.032e-08
+[SHUTOFF] step 19482 E2/peak 9.202e-09 -> stop
+[SHUTOFF] stopped at step 19482 of 100000: E^2 in the region fell to 9.20e-09 of its peak (level 1e-08)

@@ -1,0 +1,7 @@
+# TE0 0.50 um strip at 1.55 um, 2.4 x 2.0 um cross-section; columns: lambda, then n_eff fx wall per mode
+# dx 0.04 um
+1.5500  2.412304 fx0.988 wall0.000  1.745057 fx0.054 wall0.003  1.489994 fx0.655 wall0.056
+# dx 0.02 um
+1.5500  2.447316 fx0.985 wall0.000  1.732113 fx0.038 wall0.003  1.477038 fx0.675 wall0.065
+# dx 0.01 um
+1.5500  2.400065 fx0.980 wall0.000  1.721926 fx0.045 wall0.004  1.482899 fx0.660 wall0.062

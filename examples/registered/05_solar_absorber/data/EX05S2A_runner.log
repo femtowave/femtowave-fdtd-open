@@ -1,0 +1,40 @@
+EVIDENCE_SHA a86f90e5342017157bf15df10d75cf091db3fc8a
+JOB EX05S2A
+fc908bed2e2d081251e0a91e2d264058e3d7618f7b88907e26f6edb313e28958  BINARY_SOURCE/bin/femtowave
+d4defda15f2cf07aaf688657953d477a826697c7db6155cc1bcd145cfc6ebcc2  BINARY_SOURCE/bin/femtowave_fp64
+NVIDIA GeForce RTX 3060, 12288 MiB
+HYGIENE_RC=0
+hygiene passed
+  [OK]   S1_tmm  — s1_fp32 max_abs_error=0.000358267307 tolerance=0.01
+  [OK]   S1_cons  — s1_fp32 max_residual=9.71e-07 tolerance=0.001
+  [OK]   S1_shutoff  — s1_fp32 explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.765027
+RUN s2_dx10 dx_nm=10 nx=30 ny=30
+  [OK]   S2_cons  — s2_dx10 max_residual=9.37e-07 tolerance=0.001
+  [OK]   S2_shutoff  — s2_dx10 explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.974844
+RUN s2_dx5 dx_nm=5 nx=60 ny=60
+  [OK]   S2_cons  — s2_dx5 max_residual=9.4976e-07 tolerance=0.001
+  [OK]   S2_shutoff  — s2_dx5 explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.973945
+RUN s2_dx2.5 dx_nm=2.5 nx=120 ny=120
+  [OK]   S2_cons  — s2_dx2.5 max_residual=9.7851e-07 tolerance=0.001
+  [OK]   S2_shutoff  — s2_dx2.5 explicit_SHUTOFF_stopped=True
+MEASURE peak wavelength_nm=400.000077 A=0.975771
+  [OK]   S2_mesh  — all_meshes peak_shift_nm=0 peak_change=0.001826
+
+############ Summary (only gates this job actually ran and registered) ############
+  [OK]   S1_tmm                             s1_fp32 max_abs_error=0.000358267307 tolerance=0.01
+  [OK]   S1_cons                            s1_fp32 max_residual=9.71e-07 tolerance=0.001
+  [OK]   S1_shutoff                         s1_fp32 explicit_SHUTOFF_stopped=True
+  [OK]   S2_cons                            s2_dx10 max_residual=9.37e-07 tolerance=0.001
+  [OK]   S2_shutoff                         s2_dx10 explicit_SHUTOFF_stopped=True
+  [OK]   S2_cons                            s2_dx5 max_residual=9.4976e-07 tolerance=0.001
+  [OK]   S2_shutoff                         s2_dx5 explicit_SHUTOFF_stopped=True
+  [OK]   S2_cons                            s2_dx2.5 max_residual=9.7851e-07 tolerance=0.001
+  [OK]   S2_shutoff                         s2_dx2.5 explicit_SHUTOFF_stopped=True
+  [OK]   S2_mesh                            all_meshes peak_shift_nm=0 peak_change=0.001826
+  ----
+  green 10   red 0   no valid verdict 0
+  => All green.
+REGISTERED_RUN_RC=0

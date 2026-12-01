@@ -1,0 +1,44 @@
+[
+  {
+    "peak_nm": 709.2204718634894,
+    "peak_A": 0.952174,
+    "cons": 9.850000000088954e-07,
+    "shutoff": true,
+    "dx_nm": 10.0,
+    "job": "X5C310",
+    "gpu": "NVIDIA GeForce RTX 3060"
+  },
+  {
+    "peak_nm": 782.7785892397874,
+    "peak_A": 0.970808,
+    "cons": 9.810000000110009e-07,
+    "shutoff": true,
+    "dx_nm": 5.0,
+    "job": "X5C305",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "shift_nm": 73.55811737629801,
+    "change_A": 0.01863400000000004
+  },
+  {
+    "peak_nm": 823.893111057979,
+    "peak_A": 0.98348,
+    "cons": 9.509999999712804e-07,
+    "shutoff": true,
+    "dx_nm": 2.5,
+    "job": "X5C3025",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "shift_nm": 41.11452181819163,
+    "change_A": 0.012672000000000017
+  },
+  {
+    "peak_nm": 849.255984317547,
+    "peak_A": 0.990069,
+    "cons": 9.765799999783553e-07,
+    "shutoff": true,
+    "dx_nm": 1.25,
+    "job": "X5C4125",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "shift_nm": 25.362873259568005,
+    "change_A": 0.006588999999999956
+  }
+]

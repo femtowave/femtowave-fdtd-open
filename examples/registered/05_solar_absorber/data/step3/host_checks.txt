@@ -1,0 +1,27 @@
+python examples/registered/05_solar_absorber/test_step3.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.759s
+
+OK
+EXIT_CODE=0
+
+Python compilation
+EXIT_CODE=0
+
+bash -n examples/05_solar_absorber/run.sh
+EXIT_CODE=0
+
+bash -n examples/registered/05_solar_absorber/run.sh
+EXIT_CODE=0
+
+bash -n examples/registered/05_solar_absorber/step3_point.sh
+EXIT_CODE=0
+
+[OK] HOST_document_consistency chosen_geometry baseline_preserved frozen_protocol relative_links
+
+MEASURE physical_ranges {"completed_cases": 19, "min_R": 0.0129866, "min_T": 9.98059e-09, "min_A": 0.0341498, "max_A": 0.986964}
+
+Repository hygiene (process-local python3 mapping)
+hygiene passed
+EXIT_CODE=0

@@ -1,0 +1,71 @@
+[TB] default: temporal blocking T=3, automatic split (FDTD_PBC_TB=0 turns it off)
+[STRUCT] $W  (fnv1a64 98fa525b6084b640): units nm, 2 materials, 0 layers, 3 objects, reach 259.808 nm from the centre
+[STRUCT]   material gold         file $W
+[STRUCT]   material silica       eps 2.1000000000000001
+[STRUCT]   object back_mirror    box       gold       center (0, 0, 75)  size (300, 300, 150)  reach 259.808 nm
+[STRUCT]   object spacer         box       silica     center (0, 0, -15)  size (300, 300, 30)  reach 214.243 nm
+[STRUCT]   object disk           cylinder  gold       center (0, 0, -50)  radius 60  height 40  axis z  reach 110 nm
+[STRUCT] material ids: vacuum=0 gold=1 silica=2
+[STRUCT] unit cell 300 x 300 nm, object region 300 nm; 2 of 3 objects reach the cell edge and are folded periodically
+[tb] automatic: the x-y grid 60 x 60 is narrower than two tiles (16 x 64); FDTD_PBC_TB ignored, the run is not blocked
+[mg] domains=1  split k0=[0]  Nz=[292]
+[mg] devices=1  ids=[0]  canAccessPeer=[1]  copy=d2d
+[mg] overlap=off  graph=n/a (stream loop)
+[MATJSON] $W  model=pole_residue  np=4  eps_inf=9.80198010000000286e-01
+[MATJSON]   pole 0  a=(-5.14611715861834609e+13,-3.13019138330045438e+14)  c=(1.97548481810210875e+14,2.66704136943004544e+17)
+[MATJSON]   pole 1  a=(-6.54695220626531500e+14,-3.94327384381797800e+15)  c=(2.08037996983245500e+15,1.34614009292653775e+15)
+[MATJSON]   pole 2  a=(-2.09431230323827300e+15,-5.68080701166288900e+15)  c=(2.64473174604681350e+15,7.47458801583836500e+15)
+[MATJSON]   pole 3  a=(-8.97193966148985375e+14,-1.30346980932856600e+16)  c=(-4.04220030750401900e+15,7.47736213321672000e+15)
+   CCPR pole 0: a=(-5.1461171586e+13,-3.1301913833e+14)  alpha=(9.99505098658435509e-01,-2.98250216086925731e-03)  beta=(2.83709032028204786e-03,1.27091254222488925e+00)
+   CCPR pole 1: a=(-6.5469522063e+14,-3.9432738438e+15)  alpha=(9.93078575242810624e-01,-3.73441086851660706e-02)  beta=(1.00014893547472582e-02,6.20893513955625247e-03)
+   CCPR pole 2: a=(-2.0943123032e+15,-5.6808070117e+15)  alpha=(9.78810233585762135e-01,-5.30510821388048351e-02)  beta=(1.34174187067932008e-02,3.49153090565444343e-02)
+   CCPR pole 3: a=(-8.9719396615e+14,-1.3034698093e+16)  alpha=(9.83890800396127641e-01,-1.22732434227028744e-01)  beta=(-1.69245915878815899e-02,3.65356442503786336e-02)
+CCPR (PBC, M2): np=4 effective=4 real_only=0  eps_inf=0.980198010  denE=9.98860823587882085e-01  ca=9.62631803856626500e-01  cb=1.07787936687606669e-06
+Dispersion path: CCPR multi-pole (B)  (extra psi arrays: re 3390408, im 4520544 elements per component)
+[STRUCT] material id 2: eps 2.1000000000000001
+[speed2] remap JB=64  threads=1152000 (cells 1051200)
+[PBC-DFT] backend chunked K=64 (double phase and accumulators)
+Starting ADM periodic-cylinder real FDTD run: Nx=60 Nz=292 Ny=60 nfreq=1201 nmax=100000
+Geometry: r=1.6 um, h=0.3 um, p=7 um
+Material: n=6.000000e+17 cm^-3, eps_inf=11.68, wp=8.569993e+13 rad/s, gamma=1.887530e+13 rad/s, mu=358.389 cm^2/Vs
+Layout: k_src=56 k_ref=76 k_obj_lo=117 k_obj_hi=176 k_trn=216
+[SHUTOFF] level 1e-08: sum of E^2 over the z planes between the CPML slabs, checked every 100 steps after step 2116, 1 domain(s); nmax is the upper limit
+Step 500 / 100000
+[SHUTOFF] step 1000 E2/peak 3.930e-01
+Step 1000 / 100000
+Step 1500 / 100000
+[SHUTOFF] step 2000 E2/peak 2.033e-02
+Step 2000 / 100000
+Step 2500 / 100000
+[SHUTOFF] step 3000 E2/peak 2.804e-03
+Step 3000 / 100000
+Step 3500 / 100000
+[SHUTOFF] step 4000 E2/peak 3.342e-04
+Step 4000 / 100000
+Step 4500 / 100000
+[SHUTOFF] step 5000 E2/peak 9.653e-05
+Step 5000 / 100000
+Step 5500 / 100000
+[SHUTOFF] step 6000 E2/peak 1.882e-05
+Step 6000 / 100000
+Step 6500 / 100000
+[SHUTOFF] step 7000 E2/peak 4.777e-06
+Step 7000 / 100000
+Step 7500 / 100000
+[SHUTOFF] step 8000 E2/peak 1.441e-06
+Step 8000 / 100000
+Step 8500 / 100000
+[SHUTOFF] step 9000 E2/peak 6.174e-07
+Step 9000 / 100000
+Step 9500 / 100000
+[SHUTOFF] step 10000 E2/peak 1.205e-07
+Step 10000 / 100000
+Step 10500 / 100000
+[SHUTOFF] step 11000 E2/peak 2.123e-08
+Step 11000 / 100000
+Step 11500 / 100000
+[SHUTOFF] step 12000 E2/peak 8.207e-09 -> stop
+[SHUTOFF] stopped at step 12000 of 100000: E^2 in the region fell to 8.21e-09 of its peak (level 1e-08)
+Step 12000 / 100000
+Saved spectra to $W
+Saved monitors to $W

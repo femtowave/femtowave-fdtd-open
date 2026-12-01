@@ -1,0 +1,8 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": { "silver": { "file": "../../../materials/Ag_SCP_M3.json" } },
+  "objects": [
+    { "name": "sphere", "shape": "sphere", "material": "silver", "center": [0, 0, 0], "radius": 40.0 }
+  ]
+}

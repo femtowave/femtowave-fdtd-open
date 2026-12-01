@@ -1,0 +1,44 @@
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": {
+    "d0": {
+      "drude": {
+        "eps_inf": 9.04603,
+        "omega_p_rad_s": 1.5779137936666154e+16,
+        "gamma_rad_s": 50000000000000.0
+      }
+    },
+    "d1": {
+      "drude": {
+        "eps_inf": 9.04603,
+        "omega_p_rad_s": 1.5779137936666154e+16,
+        "gamma_rad_s": 50000000000000.0
+      }
+    }
+  },
+  "objects": [
+    {
+      "name": "d0",
+      "shape": "sphere",
+      "material": "d0",
+      "center": [
+        -3,
+        0,
+        0
+      ],
+      "radius": 1
+    },
+    {
+      "name": "d1",
+      "shape": "sphere",
+      "material": "d1",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 1
+    }
+  ]
+}

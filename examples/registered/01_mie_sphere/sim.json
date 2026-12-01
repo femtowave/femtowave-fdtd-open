@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "structure": {
+    "path": "sim_sphere.json"
+  },
+  "domain": {
+    "cell_nm": [
+      9984,
+      9984,
+      9984
+    ],
+    "boundary": {
+      "x": "open",
+      "y": "open",
+      "z": "open"
+    }
+  },
+  "source": {
+    "type": "plane_wave",
+    "direction": "+z",
+    "polarization": "x",
+    "wavelength_nm": [
+      4400,
+      8000
+    ],
+    "n_freq": 401
+  },
+  "grid": {
+    "cell_nm": 64,
+    "pml_nm": 1600
+  },
+  "outputs": {
+    "cross_sections": true
+  },
+  "execution": {
+    "precision": "fp32",
+    "gpus": 1,
+    "stop": {
+      "auto_shutoff": 0.001
+    },
+    "max_steps": 150000,
+    "outdir": "sim_out"
+  },
+  "reference": {
+    "type": "mie_sphere",
+    "tolerance_ext": 0.009,
+    "tolerance_sca": 0.009
+  }
+}
