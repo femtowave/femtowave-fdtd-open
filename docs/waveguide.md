@@ -107,18 +107,8 @@ Speed: Mcell-steps/s of the time loop (printed) is reported, not gated, in this 
 
 ## Build
 
-Nothing in the existing build changes. Existing scenes are untouched: no existing kernel or scene file is edited.
-The driver `src/fdtd.cu` gets a host-only dispatch block that is compiled in only with `-DFDTD_SCENE_WITH_WG`.
-To build the scene into `bin/femtowave`, `tools/build_v1.sh` needs these additions (proposed in the PR; the build
-script is maintainer-owned):
-
-```sh
-WG32="-O3 $ARCH -std=c++17 -DFDTD_USE_FLOAT -DFDTD_SCENE_NO_MAIN -I src"
-WG64="-O3 $ARCH -std=c++17 -DFDTD_SCENE_NO_MAIN -I src"
-$CUDA/bin/nvcc $WG32 -c -o obj/wg.o   src/scene_waveguide.cu        # [1/3], next to bloch.o
-$CUDA/bin/nvcc $WG64 -c -o obj/wg64.o src/scene_waveguide.cu        # [2/3]
-# driver: add -DFDTD_SCENE_WITH_WG to the two driver compiles, and obj/wg.o (obj/wg64.o) to the two link lines
-```
+`tools/build_v1.sh` compiles the scene into `bin/femtowave` (fp32) and `bin/femtowave_fp64` with
+`-DFDTD_SCENE_WITH_WG` (objects `obj/wg.o` and `obj/wg64.o`). The other scenes are unchanged by it.
 
 Like `pbc-oblique`, it is compiled without `--use_fast_math`.
 
