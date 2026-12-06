@@ -295,18 +295,6 @@ Open `w0.50.png` and `w0.40.png` in the destination directory to compare normali
 across the monitor planes. If the waveguide plotter cannot import Matplotlib, it reports the required
 packages on stderr and exits with status 2.
 
-### Testing
-
-The commands above for Examples 2 and 3 were replayed on saved EX4M solver outputs with Python 3.14.0,
-NumPy 2.4.4 and Matplotlib 3.10.8, using a checkout with no solver build. The cylinder plot showed the
-FDTD markers and RCWA curves for R, T and A. Both waveguide plots showed the upstream trace near zero
-and the two downstream traces near one in both precision panels.
-
-| Inspected PNG | SHA-256 from this replay |
-|---|---|
-| `cylinders.png` | `5bd5dc3d3b7c97127ddf9242d6d5dd2668bd588c83cf91645c1e5685b61f6067` |
-| `w0.50.png` | `3d385a1dc7c0546690e5a805d47a1810c45094f1801c6c7c284dc11062a5389f` |
-
 ## 6. If something goes wrong
 
 | symptom | what to do |
@@ -336,6 +324,4 @@ If none of this helps, write to femtowave250@gmail.com with the command you ran 
 
 ---
 
-femtowave is free and open source (Apache-2.0); the code stays free. For professional consulting, custom features or
-large-scale computation on request, contact femtowave250@gmail.com. Comments and questions are welcome at the same
-address.
+femtowave is open source under the Apache-2.0 licence. Comments and questions are welcome at femtowave250@gmail.com.

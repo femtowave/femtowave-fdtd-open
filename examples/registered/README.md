@@ -1,12 +1,5 @@
-# Registered example runs
+# Example run records
 
-Each run folder records numerical settings, references, fixed gates and
-measured results. Tutorial entry points are listed in the
-[examples index](../../docs/examples_index.md).
+Start with the [examples index](../../docs/examples_index.md) for tutorial commands and input files. The run folders give the numerical settings, comparison tolerances and measured results.
 
-| Run | Entry points | Evidence and status |
-|---|---|---|
-| [05_solar_absorber](05_solar_absorber/) | `run.sh quick` (5 nm), `run.sh validate` (1.25 nm); `plot.py` | [Step 4 record](05_solar_absorber/STEP4_RUN.md); convergence status and prior red/VOID results retained |
-
-For Example 5, `baseline_run.sh` preserves the original Stage 1/2 gates.
-A completed single-mesh run does not establish the four-mesh CV_mesh gate.
+For the solar absorber, see the [planar reference and mesh results](05_solar_absorber/README.md). A single mesh run gives one spectrum. Compare spectra across meshes to assess convergence.

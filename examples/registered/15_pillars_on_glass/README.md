@@ -1,56 +1,37 @@
-# Example 15 — dielectric pillars on a glass substrate: T, R against RCWA
+# Dielectric pillars on glass
 
-A square array of dielectric cylinders standing on glass, lit at normal incidence from the air side. Pillar: radius
-0.12 µm, height 0.25 µm, constant ε = 6.25 (n = 2.5); period 0.40 µm; glass n = 1.45. Wavelengths 600–1000 nm. The
-shortest wavelength is longer than n_glass × period = 580 nm, so only the zeroth diffraction order propagates, in
-the air and in the glass.
+Calculate the total transmittance and reflectance of a square array of dielectric cylinders on glass at normal incidence from air. The pillars have radius 0.12 µm, height 0.25 µm and constant relative permittivity 6.25 (n = 2.5). The period is 0.40 µm and the glass index is 1.45. Over 600–1000 nm, the wavelengths exceed the glass index times the period (580 nm). Only the zeroth diffraction order propagates in air and glass.
 
-This example shows the **substrate structure path** (`--layout substrate --structure FILE`): the objects come from a
-structure file (`pillars.json`), the glass half-space from the layout (`--n-glass`). In the file, x and y are measured
-from the centre of the unit cell and z is the **height above the glass surface** (the pillar's base at z = 0, its
-centre at z = 0.125 µm). See `docs/structure_tutorial.md` for the coordinate frames of every scene.
+The periodic substrate layout takes the pillars from [pillars.json](pillars.json) and the glass half-space from the value of `--n-glass`. The structure file measures x and y from the center of the unit cell. Its z coordinate is the height above the glass surface, so the pillars start at z = 0 and their centers are at z = 0.125 µm. See the [structure tutorial](../../../docs/structure_tutorial.md) for the coordinate convention.
 
 ## Run
 
+From the repository root, preview the structure or run the three simulations and their RCWA comparison.
+
 ```sh
-examples/registered/15_pillars_on_glass/run.sh       # three runs, then the RCWA comparison; exit 0 = every gate passed
 python3 tools/structure_preview.py examples/registered/15_pillars_on_glass/pillars.json --scene pbc-substrate --n-glass 1.45 \
-    --height-um 0.25 --cell 400 400 --dx-nm 5 --slice xz:0 --slice xy:125 --out pillars_preview.png   # look first
+    --height-um 0.25 --cell 400 400 --dx-nm 5 --slice xz:0 --slice xy:125 --out pillars_preview.png
+examples/registered/15_pillars_on_glass/run.sh
 ```
 
-Runs: dx = 10 nm and dx = 5 nm with the same physical lengths (every gap in cells scales with 1/dx: PML 240 nm, glass
-monitor 300 nm below the surface) and the same simulated time (2.0 ps), and a reverse run at 5 nm with ε = 5.76. Wall time: 510 s on an RTX 3060
-(validation run 44293434105), 284 s on a V100 (HPC job PV17).
+The 10 nm and 5 nm grids use the same physical distances and 2.0 ps of simulated time. The absorbing layer is 240 nm thick and the glass monitor lies 300 nm below the surface. The third run uses the 5 nm grid and changes the pillar permittivity to 5.76 as a control. The script returns 0 when every check meets its requirement. Missing comparison data, including a required column or value, gives exit 2.
 
-## Reference
+## Reference and results
 
-`tools/rcwa2d.py` with `--n-sub 1.45`, 11 harmonics per axis (23 × 23), the normal-vector rule, evaluated at the FDTD
-wavelengths (`out/rcwa.dat`). Its substrate self-checks pass (film on glass against the exact three-medium formula,
-1.2e-15; energy conservation with the substrate, 1.6e-14; CPU, run id not recorded here). The truncation spread at 11
-harmonics for this case is not measured: C1 measures agreement with this RCWA calculation, not a 1 % bound against a
-converged reference.
+The comparison uses `tools/rcwa2d.py` with `--n-sub 1.45`, 11 harmonics per axis (23 × 23) and the normal-vector rule. The script evaluates RCWA at the FDTD wavelengths and saves it as `out/rcwa.dat`. The CPU reference checks measured 1.2e-15 against the exact three-medium formula for a film on glass and a 1.6e-14 energy-conservation residual with the substrate.
 
-## Gates (fixed before the first FDTD run of this example)
+Compare the total-flux columns `T_total` and `R_total` in `substrate_flux.dat`. Both columns give power through their monitor planes normalized to the incident flux. The error below is the largest absolute difference in either column from RCWA across the band.
 
-| gate | what | tolerance |
+| Check | Requirement | Measured |
 |---|---|---|
-| C1 | dx 5 nm: max over the band of \|T_total − T_RCWA\| and \|R_total − R_RCWA\| | ≤ 1e-2 |
-| C2 | the C1 error at 5 nm is smaller than at 10 nm | — |
-| C3 | reverse test: ε 5.76 instead of 6.25 must fail C1 | worst > 1e-2 |
+| Agreement with RCWA | 5 nm error ≤ 1e-2 | 8.027e-3 |
+| Grid refinement | 5 nm error smaller than 10 nm error | 8.027e-3 at 5 nm and 1.467e-2 at 10 nm |
+| Changed-permittivity control | Error > 1e-2 with ε = 5.76 | 4.963e-1 |
 
-`T_total` and `R_total` are the total-flux columns of `substrate_flux.dat` (power through the monitor planes,
-normalised to the incident flux). A missing column or value makes the comparison VOID (exit 2). **Registration v1 is red and stays on record** (V100, HPC job PV14): C1 43 (tolerance 0.01). Diagnosis (inference, from the incident-flux column): the run used
-the scene's default 20–40 THz source band, so almost no incident power reached 600–1000 nm (incident flux column
-`Sinc` 1e-9 – 1e-8). v2 adds `--fmin-thz 290 --fmax-thz 510`; the gates are unchanged. **Measured, registration v2 (RTX, validation run 44293434105, 510 s): every gate passed.** C1 dx 5 nm 8.027e-3
-≤ 1e-2; C2 5 nm 8.0e-3 < 10 nm 1.47e-2; C3 the reverse structure (eps 5.76) gives 4.963e-1 and fails C1 as required.
-**V100 rerun (HPC job PV17, 284 s): every gate passed with the same numbers** (C1 8.027e-3, C2 8.027e-3 < 1.467e-2,
-C3 4.963e-1).
+The first run on a Tesla V100 missed the 1e-2 limit with a worst difference of 43. Its incident-flux column `Sinc` was only 1e-9 to 1e-8. That observation points to the 20–40 THz source band, which supplies little incident power over 600–1000 nm. Repeats with `--fmin-thz 290 --fmax-thz 510` met all three requirements with the values above. The workflow took 510 s on a GeForce RTX 3060 and 284 s on a Tesla V100.
 
 ## Limits
 
-* On the Yee grid, the pillar’s curved edge is represented as a staircase. The resulting geometry error is a known limitation of the method. **Inference** — Staircasing contributes to the discrepancy from the reference. Body-fitted finite element and discontinuous Galerkin methods represent the curved surface directly. See [limitations §13](../../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid).
-  C2 checks that the difference from the RCWA reference is smaller at 5 nm than at 10 nm. Two grids leave the convergence rate and the staircase contribution unresolved.
-* One constant ε for all objects in this path (the solver refuses a dispersive material or a second ε value).
-* Normal incidence only. Objects must stand on or above the surface (0 ≤ z ≤ `--height-um`).
-
-The flags and the comparison in the run/compare scripts were checked against the solver's real options.
+- The reference uses a finite set of harmonics. Its truncation error for this structure is unmeasured, so the 1% threshold applies to agreement with the specified RCWA calculation.
+- The Yee grid staircases the curved pillar edge. Staircasing likely contributes to the discrepancy. The two grids show a reduction in error and leave the convergence rate and the size of the staircasing contribution unresolved.
+- The substrate layout supports only normal incidence and one shared constant permittivity for all objects. Every object must lie within 0 ≤ z ≤ `--height-um`.

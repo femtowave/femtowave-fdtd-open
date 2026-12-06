@@ -4,12 +4,10 @@ A structure file describes materials and geometry. The solver command describes
 the grid, illumination, run length and measurements.
 
 The finite shapes implemented for open space and default-layout pbc are sphere,
-ellipsoid, box, cylinder, polygon and via. The **new** pbc substrate structure
+ellipsoid, box, cylinder, polygon and via. The periodic substrate structure
 path uses these objects above a glass surface.
 
-The earlier proposal's `slab`, `halfspace`, `stack` objects and `"cells"` units
-are not used in this tutorial. In the new substrate path, glass comes from
-`--layout substrate --n-glass`, not a `halfspace` object.
+In the substrate layout, glass comes from `--layout substrate --n-glass`.
 
 ## Coordinate frames
 
@@ -17,7 +15,7 @@ are not used in this tutorial. In the new substrate path, glass comes from
 |---|---|
 | `openspace` | Origin at the domain centre; object offsets are measured from it. Light travels along +z and E is along x. |
 | `pbc`, default layout | x and y start at the unit-cell centre. z is measured about the object-region centre, with all objects inside `[-height/2, +height/2]`. |
-| `pbc`, substrate layout — **new** | x and y start at the unit-cell centre. z is height above glass: z=0 is the surface, positive z points towards the source, opposite solver propagation. All objects must fit inside `[0, height]`. |
+| `pbc`, substrate layout | x and y start at the unit-cell centre. z is height above glass: z=0 is the surface, positive z points towards the source, opposite solver propagation. All objects must fit inside `[0, height]`. |
 
 For open space, the positional radius is an enclosing radius about the domain
 centre, not necessarily an object's radius. Every object must fit inside that
@@ -59,7 +57,7 @@ Constant eps must be real and at least 1. Open space permits three distinct
 constant values and one dispersive material. Default pbc permits two constant
 values and one dispersive material.
 
-The **new substrate path** permits only constant eps, with at most one distinct
+The substrate layout permits only constant eps, with at most one distinct
 value among its objects. Glass is separate, using `--n-glass`. File and Drude
 materials are refused.
 
@@ -110,7 +108,7 @@ A polygon can use `"layer": "M1"` instead of `"z"`. A via can use
 space between them.
 
 The Python builder's `stack(z0, [(name, thickness), ...])` writes consecutive
-named layers. This is distinct from the proposal-only `stack` object shape.
+named layers.
 
 Any object can include:
 
@@ -202,7 +200,7 @@ python tools/structure_preview.py metasurface.json \
   --slice xy:0 --slice xz:0 --out metasurface.png
 ```
 
-## Worked file 3: pillars on glass — new
+## Worked file 3: pillars on glass
 
 `examples/registered/15_pillars_on_glass/pillars.json` contains:
 
@@ -243,7 +241,7 @@ python tools/structure_preview.py examples/registered/15_pillars_on_glass/pillar
   --slice xy:125 --slice xz:0 --slice yz:0 --out pillars.png
 ```
 
-The new substrate structure path refuses `--particles-file`, `--mirror`,
+The substrate layout refuses `--particles-file`, `--mirror`,
 `--n-particle`, `--sigma-particle`, `--radius-um`, `--dz-fine-nm` and
 multiple-device execution. Objects outside `[0, height]` are refused with
 their bounds. Objects cannot overwrite glass.
@@ -257,8 +255,7 @@ Output remains `substrate_flux.dat`, including
 ## Worked file 4: a polygon imported from GDS
 
 The importer needs gdstk. Its layer-map schema is documented at the top of
-`tools/gds_to_structure.py`; that schema is not reproduced in the supplied
-specification, so no guessed layer-map file is provided here.
+`tools/gds_to_structure.py`.
 
 Given `layout.gds` and a valid `layermap.json`:
 

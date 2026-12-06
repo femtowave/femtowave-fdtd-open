@@ -1,12 +1,13 @@
-# Incident-source conditioning (issue #193)
+# Incident-source conditioning
+
+This page explains how the open-space source pulse relates to the monitor band in the mid-infrared sphere example (case d), and why the incident spectrum is well conditioned across that band.
 
 The case-d monitor band is 4400--8000 nm, with 401 wavelengths. The tutorial
-wrapper forwards to the registered example. `src/open_flags.hpp` forwards
+wrapper forwards to the sphere example. `src/open_flags.hpp` forwards
 `--lmin-nm` / `--lmax-nm` to `FDTD_LAMBDA_MIN_NM` / `FDTD_LAMBDA_MAX_NM`.
 `Monitor::build_buffers` uses those values only for the monitor table.
-`Simulation::setup` still constructs the Gaussian-modulated sine from
-300--900 nm: omega_c=(omega_max+omega_min)/2, tau=4/(omega_max-omega_min),
-t0=4*tau. Neither this change nor the diagnostic changes that accepted pulse.
+`Simulation::setup` constructs the Gaussian-modulated sine from 300--900 nm
+using omega_c=(omega_max+omega_min)/2, tau=4/(omega_max-omega_min) and t0=4*tau.
 
 `Source::build_pulse_table` evaluates the waveform in double and narrows it to
 `real_t`. The device incident-line kernel injects that table into Hyinc[4].
@@ -18,11 +19,10 @@ in that sum. Pulse amplitudes use the solver's source units; the DFT squared
 magnitude has squared source units, and conditioning/error ratios are
 dimensionless. This is distinct from the propagated incident E/H DFTs.
 
-## Method registered before I193V1
+## How normalization was checked
 
-Gate: Measure and document normalization across the band; preserve EX1D results and separately register any changed source.
-
-Gate: Retained measurements establish valid incident normalization across the registered band under a preregistered conditioning method.
+The check measures the conditioning and numerical error of the incident
+source DFT across the monitor band for this pulse.
 
 With `FDTD_INCIDENT_DIAGNOSTICS=1`, normal open-space runs retain:
 
@@ -37,10 +37,10 @@ trigonometric phases and long-double summation, independent of GPU recursive
 phase accumulation. Exact-zero terms alone are omitted. The precision of
 long double is recorded; GPU validation requires it to exceed double.
 
-All 401 rows must be finite and cover the registered band; zero/clamped
+All 401 rows must be finite and cover the 4400–8000 nm band; zero/clamped
 normalizers and incomplete histories are rejected. The following fixed
-budgets are each 0.001, allocated to source normalization separately from
-the unchanged 0.009 EXT/SCA Mie gates:
+budgets are each 0.001. The EXT/SCA comparison against Mie has its own
+tolerances of 0.009.
 
 - eps(real_t)*kappa, where kappa=sum(abs(p))/abs(DFT(p)); a worst-case relative
   input-perturbation estimate (first order, not an error observed on the GPU).
@@ -51,16 +51,15 @@ the unchanged 0.009 EXT/SCA Mie gates:
 - GPU squared magnitude versus reference squared magnitude relative difference.
 
 The unit wstep coefficient is also checked against exp(-i*omega*dt), using
-an absolute budget of 0.001. These budgets are fixed before the run and never
-relaxed. They do not substitute for an analytic Mie or convergence check.
-The same job runs unmodified main-latest and the fix, requires identical
-case-a/d FDTD spectrum bytes, unchanged shutoff steps, and the registered
-Mie verdicts (a: 3%; d: 0.9% EXT/SCA). Main must reproduce the evidence gap:
-no retained source diagnostic. Diagnostic-off case a must retain that behavior.
-No changed source is registered or run. No wall-time acceptance is introduced.
+an absolute budget of 0.001. All budgets are fixed before the run.
+The recording check uses the same pulse throughout and requires byte-identical
+spectra and identical shutoff steps for cases a and d. Both cases must meet
+their Mie tolerances for EXT and SCA (3% for a and 0.9% for d). A build without
+diagnostic support and the case-a run with diagnostics disabled must produce
+no incident-source diagnostic files. The check sets no wall-time criterion.
 
 The finite-history check establishes conditioning of the actual discrete
-normalization in this fixture. It does not prove spatial convergence,
-continuum source fidelity, time convergence, or conditioning for other bands,
-source configurations, rerun passes, or DPW normalizers. A Gaussian-tail
-explanation alone is not evidence. I193V1 passed the registered checks; [retained measurements and raw source data](../examples/registered/01_mie_sphere/conditioning/issue193/README.md) record the results.
+normalization in this fixture. Spatial and temporal convergence, continuum
+source fidelity and conditioning for other bands, source configurations,
+rerun passes or DPW normalizers remain unverified. The measured errors and
+repeatability met the criteria. See the [measurements and raw source data](../examples/registered/01_mie_sphere/conditioning/case_d/README.md).

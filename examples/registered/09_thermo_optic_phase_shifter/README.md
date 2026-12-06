@@ -25,7 +25,7 @@ python3 examples/registered/09_thermo_optic_phase_shifter/plot.py "examples/regi
 
 This writes `phase_shifter_example.png` directly in that directory.
 
-If the plotter cannot read or parse `sweep.csv`, it reports `[FAIL] <file> <reason>` on stderr,
+If the plotter cannot read or parse `sweep.csv`, it reports the file and error on stderr,
 writes no new plot for that input, and `run.sh` exits 1.
 A failed numerical check also exits 1 after attempting to plot the CSV output. A build or
 solver output error exits 2 before plotting.
@@ -56,12 +56,12 @@ solver output error exits 2 before plotting.
 
 | check | tolerance | measured |
 |---|---|---|
-| T1 every eigen-residual | 1e-8 | 2.8e-12 |
-| T2 Hellmann–Feynman vs central difference (TE0 and TM0, every width) | 1e-5 relative | 1.2e-8 |
-| T3 perturbation integral vs central difference | 2 % | < 0.001 % (1.1e-8) |
-| T4 linearity: central difference with ±20 K vs ±1 K (W = 0.50, TE0) | 1e-3 relative | 8.5e-7 |
-| T5 grid: dx 20 vs 10 nm (W = 0.50, TE0, 2.0 × 1.2 µm domain) | 2 % | 0.097 % |
-| reverse: route 2 with the *right* eigenvector used as the left one must fail T2 | > 1e-5 | 5.3e-2 |
+| every eigen-residual | 1e-8 | 2.8e-12 |
+| Hellmann–Feynman vs central difference (TE0 and TM0, every width) | 1e-5 relative | 1.2e-8 |
+| perturbation integral vs central difference | 2 % | < 0.001 % (1.1e-8) |
+| linearity: central difference with ±20 K vs ±1 K (W = 0.50, TE0) | 1e-3 relative | 8.5e-7 |
+| grid: dx 20 vs 10 nm (W = 0.50, TE0, 2.0 × 1.2 µm domain) | 2 % | 0.097 % |
+| reverse: route 2 with the *right* eigenvector used as the left one must exceed the agreement tolerance for the eigenvalue derivative | > 1e-5 | 5.3e-2 |
 
 In the run shown here, every numerical check passed and `run.sh` exited 0.
 
@@ -71,12 +71,10 @@ proven here:* evaluated on the Yee samples with each component's own ε, that fo
 derivative of this discretisation, i.e. the same quantity as route 2. So the example has two independent routes
 (re-solving and the derivative), not three.
 
-The passing four-mode run took 3283 s (about 55 min on one CPU core). The first run's elapsed time and the raw
-logs are pending provenance. PR #22 records the passing time, gate results and registration.
+The passing four-mode run took 3283 s (about 55 min on one CPU core).
 
-**The first run (recorded).** The reported numerical checks were within tolerance, but the run was red because TM0
-was missing at W = 0.70 and 0.80 µm. The driver asked for only two modes per solve, and from W ≈ 0.70 µm TE1
-overtakes TM0. The second run asks for four with the same tolerances.
+The driver requests four modes per solve to capture TM0 where TE1 overtakes it from W ≈ 0.70 µm.
+A two-mode solve meets the reported numerical tolerances but fails the mode-coverage requirement because it misses TM0 at W = 0.70 and 0.80 µm.
 
 ## What you should see (measured)
 

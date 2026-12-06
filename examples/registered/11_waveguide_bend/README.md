@@ -27,11 +27,8 @@ python3 examples/registered/11_waveguide_bend/plot.py "examples/registered/11_wa
 This writes `bend_example.png` directly in that directory.
 
 The plotter reads the two CSVs independently. If it cannot read or parse one, it reports
-`[FAIL] <file> <reason>` on stderr, skips that panel, and continues with the other CSV.
-It saves `bend_example.png` with any readable panels and writes no new PNG when both reads fail.
-`run.sh` exits 1 after plotting finishes.
-A failed numerical check also exits 1 after attempting to plot the CSV output. A build or
-solver output error exits 2 before plotting.
+the file and error on stderr, skips that panel, and continues with the other CSV.
+It saves `bend_example.png` if at least one panel is readable. If reading a CSV fails or a numerical check fails, `run.sh` exits 1 after attempting to plot the output. A build or solver output error exits 2 before plotting.
 
 ![Example 11: junction loss against radius; TE0 of the straight guide and of the R = 5 um bend](bend_example.png)
 
@@ -53,7 +50,7 @@ straight-guide mode of ε_eq. Its n_eff refers to the centre radius R.
 η = (Σ E₁·E₂)² / (Σ|E₁|² Σ|E₂|²) over the transverse E samples, and loss = −10 log₁₀ η.
 
 The E × H power overlap is also reported for comparison. The map used here scales ε only, so the bend mode's H
-belongs to the transformed frame. The resulting E × H overlap can exceed 1, as it did in the first run below.
+belongs to the transformed frame. The resulting E × H overlap can exceed 1.
 
 **Not modelled.**
 - Radiation loss of the bend itself: this solver is real-valued, and the PEC walls stop the outward radiation.
@@ -68,29 +65,24 @@ radiation requires an open-boundary model.
 
 | check | tolerance | measured |
 |---|---|---|
-| B1 every eigen-residual | 1e-8 | 7.4e-12 |
-| B2 R = 10⁶ µm against the straight guide: \|Δn\|; \|1 − η\| | 1e-6; 1e-6 | 1.5e-13; 9.3e-14 |
-| B3 junction loss scales as R^p between R = 20 and 50 µm | p in [−2.2, −1.8] | −2.000 |
-| B4 the bend mode stays even in y (the bend keeps the up/down mirror) | 1e-8 | 3.9e-14 |
-| B5 domain 2.0 vs 3.0 µm wide at R = 5 µm: \|Δn\| | 1e-4 | 4.8e-7 |
+| every eigen-residual | 1e-8 | 7.4e-12 |
+| R = 10⁶ µm against the straight guide: \|Δn\|; \|1 − η\| | 1e-6; 1e-6 | 1.5e-13; 9.3e-14 |
+| junction loss scales as R^p between R = 20 and 50 µm | p in [−2.2, −1.8] | −2.000 |
+| the bend mode stays even in y (the bend keeps the up/down mirror) | 1e-8 | 3.9e-14 |
+| domain 2.0 vs 3.0 µm wide at R = 5 µm: \|Δn\| | 1e-4 | 4.8e-7 |
 | reverse: the overlap of the straight mode with itself shifted by one cell (10 nm) must be < 1 − 1e-6 | > 1e-6 | 1.48e-2 |
 
 In the run shown here, every numerical check passed and `run.sh` exited 0.
 
-The final launcher run took 133 s (about 2 min on one CPU core) and reproduced the earlier direct run. Elapsed
-times for the earlier runs and the raw logs are pending provenance.
-PR #20 records the passing time, gate results and registration.
+The launcher takes 133 s (about 2 min on one CPU core) in the recorded measurement and reproduces the direct solve.
 
-**The three recorded runs**
-- **Run 1** used the E × H power overlap. Every gate passed, but the offset-optimised loss came out *negative*
-  (η > 1 at R = 3 µm), which is impossible. Cause: the H-frame issue above.
-- **Run 2** used the E overlap, which is bounded by 1. The best lateral offset then came out as 0 at every radius,
-  although the bend mode clearly moves outwards. *Inference:* the E-only overlap is dominated by where the Ex
-  discontinuities at the side walls sit. A 10 nm shift alone costs 1.5 % (the reverse test above), so neither
-  estimator is fit to optimise an offset.
-- **Run 3 (this version)** reports the centred loss with both estimators and does not claim an optimal offset.
-
-Gates and tolerances were the same in all three runs.
+The example reports centred loss from both estimators. The centred and offset comparisons use the
+same numerical checks and tolerances. An offset comparison using E × H meets the numerical tolerances
+but gives an unphysical negative loss at R = 3 µm (η > 1) because H is in the transformed frame.
+The E-only overlap is bounded by 1 and peaks at zero offset for every tested radius even though the
+centroid shifts outwards. A 10 nm shift reduces the straight mode's self-overlap by 1.5 % in the reverse
+test. The E-only result suggests that the Ex discontinuities at the sidewalls dominate the overlap.
+An optimal offset remains unverified with either estimator.
 
 ## What you should see (measured)
 
@@ -103,13 +95,12 @@ Gates and tolerances were the same in all three runs.
 | 20 | 2.449425 | 0.0010 | 0.0012 | 4.2 nm |
 | 50 | 2.449149 | 0.0002 | 0.0002 | 1.7 nm |
 
-* **B3 measures a log–log slope of −2.000 between R = 20 and 50 µm** for the centred transverse E-field mismatch
+* **The radius comparison measures a log–log slope of −2.000 between R = 20 and 50 µm** for the centred transverse E-field mismatch
   (1 − η) in the 2.0 × 1.2 µm PEC domain. The table gives the per-junction losses for the five tested radii.
   Doubling the tabulated losses to estimate both junctions of a 90° bend gives about 0.09–0.11 dB at R = 3 µm and
   0.03–0.04 dB at R = 5 µm across the two estimators, before any radiation loss.
 * **The mode's outward centroid shift increases as the tested radius shrinks**, from 1.7 nm at R = 50 µm to
-  28.0 nm at R = 3 µm in this model. Run 2 tested lateral offsets with the E overlap and found its maximum at
-  zero offset for every tested radius.
+  28.0 nm at R = 3 µm in this model.
 * **n_eff at the centre radius rises** across the modeled sweep as R shrinks.
 
 ## Files

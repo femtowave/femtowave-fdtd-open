@@ -1,11 +1,11 @@
-# Simulation input contract v1
+# Simulation input (schema version 1)
 
 Use [the JSON schema](../python/femtowave/schema/sim_v1.json) to prepare a configuration.
-The wrapper uses the versioned [capability catalog](capabilities.json) when checking requested outputs and device counts.
+The wrapper uses the versioned capability catalog (`docs/capabilities.json`) when checking requested outputs and device counts.
 `validate` prints the audited solver commit and catalog SHA-256.
 `resolve` records the same catalog identity, the checked configuration and the command.
 
-## Run the registered mid-infrared sphere
+## Run the mid-infrared sphere
 
 For setup, the two case-d input files and the open-space capability rows, see the [Example 1 walkthrough](../examples/01_mie_sphere/README.md#run).
 Build with `tools/build_v1.sh` and use Python with NumPy. Start in the repository root.
@@ -23,7 +23,7 @@ Use `--solver-revision` to record the actual source commit used for the binary. 
 and native build record identify the executable and runtime settings. `--solver FILE` selects an
 alternative binary built at the precision declared in the input.
 
-The example uses the [registered case-d parameters](../examples/registered/01_mie_sphere/README.md)
+The example uses the [case-d parameters](../examples/registered/01_mie_sphere/README.md)
 and the [same sphere geometry](../examples/registered/01_mie_sphere/sim_sphere.json).
 To run a radius variation, copy `sim.json` and `sim_sphere.json` together into a new directory.
 Edit only the sphere's `radius` in the copied structure, in nm. Then run the same commands with
@@ -105,9 +105,9 @@ PY
 
 The open-space `--lmin-nm` and `--lmax-nm` flags select monitor wavelengths. Its Gaussian
 pulse keeps the nominal wavelength parameters defined in
-[`src/scene_openspace.cu`](../src/scene_openspace.cu#L10204). The normal-periodic scene sets its
+[`src/scene_openspace.cu`](../src/scene_openspace.cu). The normal-periodic scene sets its
 Gaussian pulse and monitors from the frequency band. The waveguide scene samples the fixed
-relative frequencies listed in [`src/scene_waveguide.cu`](../src/scene_waveguide.cu#L315).
+relative frequencies listed in [`src/scene_waveguide.cu`](../src/scene_waveguide.cu).
 
 A dispersive material must be a file referenced by the structure JSON. Add a `valid_nm`
 array using the fit's documented lower and upper wavelength bounds. The interval must cover

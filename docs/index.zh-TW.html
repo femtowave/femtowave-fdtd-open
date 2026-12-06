@@ -27,7 +27,7 @@
       <h1 id="hero-title">用 GPU FDTD 產生機器學習訓練資料</h1>
       <p class="benchmark" id="performance"><strong>目標：</strong>在 RTX 3060 或 3070 等主流 GPU 上，每次模擬約一分鐘——透過非均勻網格、自動停止、高度最佳化的 temporal blocking 與原生 CUDA。</p>
       <p class="status"><strong>v0（目前）：</strong>主要功能為 open space 散射；週期、斜入射、波導 scene 為預覽版。<strong>v1（預計 2027 年 1 月）：</strong>上述 scene 正式版，加上 temporal blocking。</p>
-      <p class="physics">已對照解析解驗證：Mie 散射、薄膜 TMM 與網格收斂。<a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">驗證說明</a></p>
+      <p class="physics">已對照解析解驗證：Mie 散射與薄膜 TMM，並做網格加密研究。<a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">驗證說明</a></p>
       <div class="actions">
         <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">安裝 femtowave</a>
         <a class="button" href="https://github.com/femtowave/femtowave-fdtd-open">前往 GitHub</a>
@@ -35,7 +35,7 @@
     </div>
     <figure>
       <img src="assets/hero_fdtd.png" alt="通過介電球球心的截面電場振幅。入射波沿 z 正向傳播，電場在球體下游表面增強。">
-      <figcaption>正規化的介電球截面電場振幅。 <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/assets/FIGURES_PROVENANCE.md">圖表來源</a></figcaption>
+      <figcaption>正規化的介電球截面電場振幅。 <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md#how-to-read-the-landing-page-figure">關於此圖</a></figcaption>
     </figure>
   </div>
 </section>

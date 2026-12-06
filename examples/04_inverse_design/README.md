@@ -1,131 +1,111 @@
 # Example 4 — Adjoint inverse design in open space
 
-## What you will build
+Find the uniform relative permittivity of a dielectric box that sends the most forward power through a small patch behind it. The run saves every tested design's fields and compares the result with a reference sweep.
 
-```text
-Runnable case D (schematic; not to scale)
-Plane wave (+z) --> uniform dielectric box --> one target patch
+The measured quick run took 393 s on a GeForce RTX 3060.
+
+## Input
+
+This example has no `sim.json`. The input is the block of constants near the top of `examples/04_inverse_design/case_d.py`; the objective wavelength (500 nm) is set in its `case()` function. These are the lines to edit for a different box, patch or material range. The default search starts at approximately 3.4352. To change just the start, pass `--start` as shown in [Change something](#change-something).
+
+```python
+NMAX_FWD, NMAX_ADJ = 12000, 6000
+ARGS = [NMAX_FWD, 4, 100, 50, 20.0, 12.0, 4.0]
+DES_D = fd.Box(20, 81, 17, 74, 20, 81)
+SLAB_D = fd.Box(40, 61, 84, 85, 40, 61)
+PATCH = fx.Patch(k=0, i0=0, i1=20, j0=0, j1=20, normal=1.0)
+BOUNDS = (1.0, 4.0)
 ```
 
-| Case D input | Runnable geometry |
-|---|---|
-| Objective wavelength | 500 nm |
-| Grid | 100 cells per axis, 4 nm spacing |
-| Design region | 62 × 58 × 62 cells in x, z, y order; `DES_D = fd.Box(20, 81, 17, 74, 20, 81)` |
-| Relative permittivity | One uniform scalar, `BOUNDS = (1.0, 4.0)` |
-| Target | One patch of 21 × 21 field samples; `SLAB_D = fd.Box(40, 61, 84, 85, 40, 61)` |
+| Field | Meaning |
+| --- | --- |
+| `NMAX_FWD`, `NMAX_ADJ` | Fixed step counts for the forward and adjoint solves. |
+| `ARGS` | Solver settings, including a grid of 100 cells per axis at 4 nm spacing. |
+| `DES_D`, `SLAB_D` | Design box and field monitor slab: inclusive, one-based global indices in x, z, y order (`i0, i1, k0, k1, j0, j1`). `DES_D` is 62 × 58 × 62 cells. |
+| `PATCH` | Target: zero-based `i`, `k`, `j` offsets from the lower corner of `SLAB_D`, giving 21 × 21 flux samples at global x, y 40–60. Power along +z counts positive. |
+| `BOUNDS` | Inclusive bounds on the single, dimensionless relative permittivity `s`. |
 
-Illuminate a lossless dielectric box in vacuum with a plane wave. Use adjoint optimisation to choose the uniform permittivity that maximises forward power through a small patch behind the box. The runnable example uses case D.
+## Run
 
-## 1. Choose the scene
-
-Use the open-space design scene for the isolated box. The driver configures the solver’s `--design` path through `adj.Case`.
-
-## 2. Draw the geometry
-
-Case D is a lossless dielectric box in vacuum, about 0.5 λ across and 0.46 λ thick. In `case_d.py`, `fd.Box(i0, i1, k0, k1, j0, j1)` takes inclusive, one-based global solver indices. The index pairs follow x, z, y order, with `i` along x, `k` along z and `j` along y. `DES_D = fd.Box(20, 81, 17, 74, 20, 81)` spans x indices 20–81, z indices 17–74 and y indices 20–81 on the 4 nm grid. Each permittivity array has shape `(ni, nk, nj)` in C order, with y varying fastest.
-
-The design variable `s` is the uniform relative permittivity of the box. `unif(s)` fills each of the three permittivity component arrays with that value. `BOUNDS = (1.0, 4.0)` constrains the optimiser, and `s = 1` makes the box vacuum for the reference run.
-
-## 3. Set the boundaries
-
-The open-space scene uses absorbing CPML on every face. Keep the case D grid and boundary settings together in `ARGS` when reproducing the run. The CPML thickness and clearances are the open-space scene defaults for this grid (see `ARGS` in `case_d.py` and the scene section of the [manual](../../docs/manual.md)). If you resize the scene, check that the design box and target patch fit inside the physical domain with room for the source and absorbing layers.
-
-## 4. Set the source
-
-The forward run illuminates the box with a plane-wave pulse travelling along +z. The fixed source band is 300–900 nm. The polarisation and injection plane are the scene defaults (see the [manual](../../docs/manual.md)).
-
-The adjoint run uses a source at the target patch. Its excitation depends on the flux objective and the forward fields. The driver sets `adjoint_window_scale=4.0` and enables adjoint normalisation for the optimisation loop.
-
-## 5. Set the frequencies and objective
-
-The `adj.Case` wavelength list is `[500.0]`, so case D evaluates the objective at 500 nm. It integrates the +z Poynting flux through a patch of 21 × 21 field samples, about 0.08 µm square, placed 0.08 λ behind the box.
-
-The driver first measures the patch power with the box empty. It then gives `fx.FluxObjective` the reciprocal of that power as a weight. This makes `J` the dimensionless ratio of the current patch power to the empty-box patch power.
-
-## 6. Set the monitors
-
-`SLAB_D = fd.Box(40, 61, 84, 85, 40, 61)` spans global x and y indices 40–61 and z indices 84–85. Each region DFT field array has shape `(ni, nk, nj, K)` in C order, with wavelength as the last axis.
-
-`PATCH = fx.Patch(k=0, i0=0, i1=20, j0=0, j1=20, normal=1.0)` uses zero-based offsets from the lower bounds of `SLAB_D`: add `SLAB_D.i0`, `SLAB_D.k0` and `SLAB_D.j0` to the local `i`, `k` and `j` indices, respectively, to get the global indices. Local `k=0` selects the magnetic-field plane halfway between the electric-field planes at global z indices 84 and 85. The inclusive local `i` and `j` ranges 0–20 select global x and y indices 40–60, giving 21 × 21 flux samples. The slab includes index 61 along x and y to supply the neighbouring `Ez` samples for the curl. With `normal=1.0`, flux toward +z counts positive.
-
-The region DFTs accumulate the fields at the requested wavelength during the run. The target-region fields supply the patch flux and the data for the adjoint source. The forward and adjoint fields in the design region supply the cellwise permittivity derivatives. Because the same `s` fills every cell and component, `fun_grad` sums those derivatives to obtain `dJ/ds` for the bounded L-BFGS-B optimiser.
-
-## 7. Run
-
-Follow the [installation guide](../../docs/install.md) and build `bin/femtowave_fp64` with `tools/build_v1.sh`. Install the optimiser dependencies listed in the installation guide. From the project root, run:
-
-```sh
-examples/04_inverse_design/run.sh
-```
-
-The script prints `Results:` with the path to a fresh `case_d.XXXXXXXX` directory under `examples/04_inverse_design/out/`. Set `OUT` to put that directory elsewhere. The driver saves the empty-box reference under `vacuum/s1/` and each optimisation evaluation under `loop/`, in paired `it…_fwd` and `it…_adj` directories. Each solve saves region field DFTs (`design_dft.bin` and `probe_dft.bin`), a solver log (`run/log.txt`) and decay samples (`run/probe_timeseries.csv`). The console prints the scalar objective, gradient and optimiser summary. Run this block in Bash to save the output and retain the script's exit status.
+Use Bash from the repository root with Python, NumPy, SciPy and `bin/femtowave_fp64` built with `tools/build_v1.sh`. [Installation guide](../../docs/install.md)
 
 ```sh
 set -o pipefail
 examples/04_inverse_design/run.sh 2>&1 | tee case_d.log
 ```
 
-With `pipefail`, the pipeline preserves a nonzero script exit status when `tee` succeeds.
+| Look for | What it tells you |
+| --- | --- |
+| `Results:` | Path to a fresh `case_d.XXXXXXXX` directory. |
+| `vacuum patch power` | Empty-box spectral patch power, electric-field decay ratio and solve time. |
+| `pair` | One forward and adjoint evaluation. Shows `s`, normalised patch power `J`, signed slope `dJ/ds`, timings and decay ratios. |
+| `start`, `reference`, `wall` | Starting value `s0`, final `s` and `J`, pair count and optimiser status; the comparison with the reference sweep; total and per-solve elapsed time in seconds. |
 
-Each evaluation runs a forward solve, then an adjoint solve, and returns `J` and `dJ/ds` to the optimiser. Case D uses fixed lengths of 12000 forward steps and 6000 adjoint steps. The fixed lengths give the DFTs a known integration interval. The driver reports the ratio of the final sampled `sumE2` to its sampled peak using `probe_timeseries.csv`. This ratio tracks the electric field. A total electromagnetic energy budget also requires the magnetic field. The optimiser stops according to its own criteria or at the budget of 30 forward/adjoint pairs.
+On an RTX 3060 with the current code the first lines read:
 
-The pixel-design entry point is:
-
-```sh
-examples/04_inverse_design/run.sh validate
+```
+   vacuum patch power 1.999159717e-08, decay 5.556e-21, 24.3 s
+   pair  1: s 3.435201  J 3.261762448  dJ/ds -2.069154e-01  (forward 24.2 s, adjoint 12.6 s; decay 1.3e-10 / 3.2e-12)
 ```
 
-This command is reserved for the pixel design and currently exits before launching a simulation.
+The script exits 0 when the result is within tolerance, 1 when it is outside, and 2 when a solve did not decay, when Python, NumPy, SciPy or `bin/femtowave_fp64` is missing (it prints a line saying which; if the message contains `executable unavailable`, build `bin/femtowave_fp64` per the installation guide), or when the driver handled a runtime error. `set -o pipefail` keeps that exit code through `tee`.
 
-## 8. Read the output
+## Results
 
-- `vacuum patch power` gives the reference patch flux from the running DFT (an unnormalised spectral value that only sets the scale of the dimensionless ratio `J`), the final/peak `sumE2` electric-field squared-norm ratio and the elapsed time for the empty-box solve.
-- Each `pair` line gives the current permittivity `s`, the normalised patch power `J`, the signed derivative `dJ/ds`, and the forward and adjoint timings and final/peak `sumE2` electric-field squared-norm ratios. Follow `J` across the lines to see how the optimiser updates the design.
-- `start` summarises the initial and final parameters, the final objective, the pair count and the optimiser status. `reference` compares that endpoint with the sweep using absolute error in `s` and relative error in `J`. `wall` gives the total elapsed time and the time spent on the vacuum solve and each pair.
+Use the directory printed after `Results:`. It is under `examples/04_inverse_design/out/` by default. Set `OUT` to use a different parent directory. The empty-box solve is in `vacuum/s1/`. For evaluation `N`, look in `loop/itN_fwd/` and `loop/itN_adj/`.
 
-In job M04Q, the two RTX 3060 runs took 393 s and 392 s. The vacuum run took 24.8 s, followed by 10 pairs at 36.3–38.6 s each, with about 25 s forward and about 12 s adjoint per pair. From the default start `s₀ ≈ 3.4352`, `J` rose from 3.2618 to 3.326053527. Both runs ended at `s = 3.026563` with `J = 3.326053527`. Compared with the reference, the reported absolute difference in `s` was 5.24e-04 and the relative difference in `J` was 5.68e-08.
+| File | What it holds |
+| --- | --- |
+| `design.json`, `eps.bin` | Solver input and three relative-permittivity arrays for that solve. Match the final `s` and `J` on the `start` line to the `pair` line with the same values to find its design. Read the arrays with `femtowave.design.read_eps_map`. |
+| `design_dft.bin`, `probe_dft.bin` | Both solve directories hold `design.json`, `eps.bin`, `design_dft.bin` and `probe_dft.bin` beside `run/`; the adjoint directory also holds `src.bin`. From the repository root, put `python/` on `PYTHONPATH` to import the readers. Complex electric-field maps at 500 nm for the design and probe regions. Read them with `femtowave.design.read_region`. Arrays use x, z, y, wavelength order and hold raw DFT amplitudes. |
+| `run/log.txt`, `run/probe_timeseries.csv` | Solver messages and sampled field diagnostics. The driver divides the last sampled `sumE2` by its sampled peak to report decay. |
+| `case_d.log` | Console log saved by the command above. Read the `pair` lines in order for the objective history. These include trial evaluations. |
 
-The measured patch power was about 3.3× the empty-box value in M04Q. Inference: the finite dielectric block redistributes transmitted light towards the axis. Patch power by itself leaves the location of the intensity maximum undetermined.
+![Central cross-section of the Case D geometry and normalised patch power by evaluation](../../docs/assets/ex4_thumb.png)
 
-## 9. Make it yours
+The recorded objective rose from 3.2618 to 3.326053527. The best design sends about 3.3 times the empty-box power through the patch. To plot this run's own objective history: `awk '$1 == "pair" {gsub(/:/,"",$2); print $2,$6}' case_d.log` gives evaluation and `J` pairs.
 
-For a first variation, try a different starting permittivity within the same bounds. Keep `quick` before `--start` so the wrapper forwards the option to `case_d.py`.
+### Is it right?
+
+Read the `start` and `reference` lines in `case_d.log`. The default run reported `s = 3.026563` and `J = 3.326053527`. The 61-point fp64 reference sweep gave `s* = 3.027087` and `J* = 3.326053338`.
+
+| Metric | Tolerance | Recorded value |
+| --- | ---: | ---: |
+| Absolute difference in `s` | 0.02 | 5.24e-04 |
+| Relative difference in `J` | 1e-3 | 5.68e-08 |
+| Forward/adjoint pairs | At most 30 | 10 |
+
+Check that the decay ratio on the `vacuum patch power` line and both ratios on every `pair` line are at or below 1e-8 (sampled electric field). When every solve decayed and all three numerical comparisons are within tolerance, the final line names `Example 4 quick setting` with its result and the script exits 0. The optimiser status is reported for context.
+
+## Change something
+
+Try a different starting permittivity. Keep `quick` before `--start` so the wrapper forwards it to the driver.
 
 ```sh
 examples/04_inverse_design/run.sh quick --start 4.0
 ```
 
-The recorded run from `--start 4.0` stopped after one evaluation. See the measured endpoint and slope in [Limits](#limits).
+| Field | What to change |
+| --- | --- |
+| `--start` | Choose a value from 1.0 to 4.0. The start can affect the result. [Limits](#limits) |
+| `PATCH`, `SLAB_D` | Move or resize the target. Keep the patch and its neighbouring field samples inside the slab, and use the same patch for the empty-box and design solves. |
+| `DES_D`, `BOUNDS` | Change the uniform box or the allowed material range. Check the clearances and choose a compatible start. Use a new reference for the changed problem. |
 
-- **Change the objective.** To measure flux through a different window, edit `PATCH` and expand or move `SLAB_D` as needed to cover the selected samples. Use the same patch for the empty-box reference and the optimisation loop. For a different observable, update both the forward measurement and its adjoint excitation, then check the resulting gradient against central finite differences. Inference: changing only the reported forward quantity can leave the optimiser following the derivative of the old objective.
-- **Change the design region.** Edit `DES_D`, then check that `SLAB_D` and `PATCH` still sit downstream where you want to collect power. Update `ARGS` if the new layout needs a different grid. `unif(s)` already takes its array shape from `DES_D`. To assign a variable to each cell, replace `unif(s)` and the scalar gradient sum with a mapping from optimiser variables to the permittivity arrays and return the corresponding gradient components.
-- **Change the material range.** Edit `BOUNDS` and choose a compatible `--start`. If you change the permittivity mapping in `unif`, apply its chain rule when forming the optimiser gradient. Keep the empty-box reference at `s = 1` if the quantity you want is gain over vacuum. Give a changed problem its own reference and stopping checks, since `S_STAR` and `J_STAR` belong to case D.
+For a different objective, update its measurement and adjoint excitation together. Check the new gradient against central finite differences.
 
-Use wavelengths within the fixed 300–900 nm source band. In an earlier out-of-band setup, the calculated source amplitude at the target was 5.2e-22 of the band-centre amplitude and the largest measured final-to-peak field-square ratio was 2.2e-7. Inspect the objective and final-to-peak `sumE2` when choosing run lengths.
+## The model and the physics
 
-The pixel design is a separate problem. It uses a box 3 λ across, or 1350 nm. At thickness 1 λ, it has 820 125 cells on a 135 × 45 × 135 grid with 10 nm spacing. The 140 nm patch rewards power near the axis. For the target at 1.4 λ, or 630 nm, the geometry gives NA ≈ 0.73 and an estimated diffraction-limited spot radius of about 375 nm. The phase-lens witnesses are starting points for comparing forward fields. The quick driver only varies a uniform scalar, and `run.sh validate` is reserved for the pixel design.
+A plane-wave pulse with electric field along x travels along +z toward a lossless dielectric box in vacuum. The open-space scene uses convolutional perfectly matched layers (CPML) on all faces. The pulse uses the fixed 300–900 nm source band. Case D samples the fields at 500 nm. [Manual](../../docs/manual.md), [Open-space adjoint capabilities](../../docs/capabilities.md#open-space-adjoint)
 
-The geometry diagram shows the earlier per-cell setup. The intensity maps show the empty box and two phase-lens designs from the recorded forward runs.
+The target lies behind the box. In `PATCH`, `k=0` selects the magnetic-field plane halfway between the electric-field planes at global z indices 84 and 85. The slab includes neighbouring electric-field samples for the curl used in the flux calculation. The driver integrates the forward component of the Poynting flux over the patch. It divides that power by the power through the same patch with `s = 1`, making `J` dimensionless.
 
-![Historical per-cell design geometry](figures/geometry.png)
+The adjoint source uses the forward fields at the patch and the flux objective. The driver enables adjoint normalisation and uses `adjoint_window_scale=4.0`. The forward and adjoint fields in the box give the permittivity derivatives. Since the same `s` fills every cell and component, the driver sums those derivatives to get the slope for the bounded L-BFGS-B search.
 
-![Intensity maps for the empty box and the analytic phase-lens witnesses](figures/field_maps.png)
+<a id="limits"></a>
 
-Job X15 used fp64, v6 geometry and 24000 steps at 450 nm. With intensity normalised to the empty-box value of 1, the two witness designs for 1.4 λ and 2.2 λ gave peak target-plane intensities of 16.3 and 8.4. Their brightest points reached 19.7 and 10.0 at 420 nm and 590 nm behind the box, respectively. Their target planes were at 630 nm and 990 nm.
+## Limits and notes
 
-Earlier per-cell runs measured finite-difference gradient errors of 1.3e-8 to 4.2e-6 and 1.4e-5 in a separate comparison. The measured gain over the start was 2.29 % (rounded to 2.3 % in the run history). With ε up to 16, the best sampled uniform design was 3.4 % above the half-density slab.
-
-Jobs X3s0/X3s1 ran 48 forward solves on a V100. The best phase-lens design reached `J/J_empty = 14.65`. The uniform slab gave 3.6 to 6.5 times the empty-box patch power across the tested configurations. At `N = 24000`, the uniform `ρ = 0.5` slab gave final-to-peak field-square ratios of 1.4e-7 to 5.3e-7. Jobs X26/X27 ran 48 fp32 solves at `N = 48000`. The 1 λ half slab gave a ratio of 1.33e-8. A lens design in the 0.75 λ configurations reached 1.2e-6. The recorded fp32 and earlier fp64 values of `J` agreed at 1.0443e-7.
-
-## Reference comparison
-
-The driver stores `s* = 3.027087` and `J* = 3.326053338` as `S_STAR` and `J_STAR` in `case_d.py`. They come from a 61-point fp64 sweep on a Tesla V100 (job X5). The recorded replay EX4R ended at `s = 3.026562879` and `J = 3.326053527`.
-
-## Limits
-
-- Case D runs one search from the supplied start. In fp64, the default start `s0 = 3.4352` reached `s = 3.026563`, `J = 3.326053527` in 10 pairs. `quick --start 4.0` evaluated only `s = 4.000000`, returned `J = 3.222706630` after one pair. The sweep summary gives `J = 3.213068459`, `3.214378466`, `3.217568506` and `3.222706630` at `s = 3.85`, `3.90`, `3.95` and `4.00`, respectively. At `s = 4.0`, the adjoint slope was `dJ/ds = +0.1226961` and the one-sided finite-difference slope was `+0.1226902`. The positive slope means a small feasible move toward lower permittivity decreases the objective. This explains the local stop even though the interior reference has a higher objective (I180V2A, RTX 3060).
-- `J` measures +z power through one small patch at 500 nm relative to the empty-box power through the same patch. Focal position, spot size and total transmitted power require separate measurements.
-- Use the documented fp64 grid, source, material range, monitor and step counts to reproduce the case D endpoint comparison.
-
-[Case D replay record](../../docs/assets/FIGURES_PROVENANCE.md)
+- The search starts from one value. From `--start 4.0`, the recorded run used one pair and returned `J = 3.222706630`. At that bound, the positive slope means a small move toward lower permittivity lowers the objective, even though the sweep found a higher value in the interior.
+- Patch power alone leaves focal position, spot size and total transmitted power undetermined. The sampled `sumE2` ratio measures electric-field decay. Energy conservation and convergence with grid spacing or run length require separate checks. [Limitations](../../docs/limitations.md)
+- Reproduce the reference with the documented fp64 grid, source, bounds, target and step counts. Use monitor wavelengths within the fixed source band.
+- The [per-cell geometry](figures/geometry.png) and [phase-lens field maps](figures/field_maps.png) show earlier forward runs at 450 nm. Their target-plane intensity peaks were 16.3 and 8.4 times the empty-box intensity for the two lenses. The runnable example varies a uniform scalar. The reserved `validate` mode exits before launching the per-cell simulation.

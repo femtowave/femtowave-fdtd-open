@@ -1,49 +1,70 @@
 # Example page template
 
-## What you will build
+A tutorial page states the simulation input first and explains the physics last, so a
+reader can run the example before reading about it. Example 1
+(`examples/01_mie_sphere/README.md`) is the worked instance of this template; follow its
+wording where this page is silent.
 
-Show one picture and use one sentence to name the geometry, illumination and result the reader will produce, using the scene selected by `--scene`.
+Use these seven headings, in this order, with `Is it right?` nested under `Results`:
+`Input`, `Run`, `Results`, `Is it right?`, `Change something`, `The model and the physics`,
+`Limits and notes`.
 
-## Choose the scene
+Keep the first screenful readable: no paragraph longer than four lines, and the input
+itself above any prose about it.
 
-Ask “Does the structure repeat across the illuminated plane?” and “Do I need cross-sections for a finite object or reflection and transmission for a repeating cell?” to choose `--scene openspace` for the finite object or `--scene pbc` for the repeating cell at normal incidence.
+## Input
 
-## Draw the geometry
-
-Show how to select the built-in geometry with `--object` or the periodic cylinder dimensions with `--radius-um` and `--height-um`, or draw custom shapes with `--structure` and the `femtowave_structure`, `units`, `materials`, `objects` and shape-specific keys, then state the coordinate origin and explain how `--radius-nm`, `--grid-n` and `--dx-nm` leave room for the open-space boxes and absorbing layers or how `--period-um`, `--height-um` and the grid spacings fit the periodic cell and object region.
-
-## Set the boundaries
-
-Identify the absorbing faces and periodic sides, give the example’s CPML thickness and object-to-monitor and monitor-to-PML clearances where documented, and explain how `--pml-nm` or `--pml-cells` sets open-space thickness and how `--pml-thickness`, `--src-from-pml`, `--src-to-mon` and `--mon-to-obj` set the periodic layout in cells.
-
-## Set the source
-
-Identify the plane-wave injection at a TF/SF box or source plane, or the mode source where applicable, state the propagation direction, polarisation and pulse band, and identify which settings are built into the scene or controlled by documented options such as `--fmin-thz` and `--fmax-thz`.
-
-## Set the frequencies
-
-Give the output endpoints and sample count using `--lmin-nm`, `--lmax-nm` and `--nfreq` for open space or `--fmin-thz`, `--fmax-thz` and `--nfreq` for periodic runs, and explain that closer output samples help trace a narrow peak while resolving it also requires a long enough time signal.
-
-## Set the monitors
-
-Locate the flux box, reflection and transmission planes, or mode monitors, state whether they yield particle efficiencies, reflected and transmitted power fractions, or mode amplitudes and power, and name the documented controls that place them, such as `--radius-nm` or the periodic gap flags.
+Show the simulation JSON the example actually runs, as a fenced block, before any prose.
+Where the example uses a separate structure description, show that file too and label each
+block with its file name. Both blocks must match the checked-in files by value. Then give a
+table of the fields a reader is likely to change, each with its unit and its effect, and
+link the [simulation input contract](sim_input.md) and the
+[structure format](structure_file.md) for the rest. Where a field is only a lookup label
+rather than a physical material, say so next to it. Give the coordinate origin for the
+scene, and give each length in cells as well as in nanometres where the reader has to keep
+the two consistent.
 
 ## Run
 
-Give one copyable command, say what the console prints and where the log goes, and explain the stop conditions using the applicable `--nmax`, `--time-fs`, `--auto-shutoff` or `--auto-stop-enabled` settings.
+Give commands a reader can paste without editing, from the root of a Git clone, naming the
+prerequisites once: Bash, the Python environment and a solver built from the checked-out
+revision. Spell the script path in full (`bash examples/NN_name/run.sh a`), never a
+shorthand. Then give a table with one row per step and what to look for in each: the
+status fields, the expected warnings, roughly how long the step takes and on which GPU, and
+the exit codes a reader may hit with what to do about each.
 
-## Read the results
+## Results
 
-Name the actual output files and columns, show a copyable plot command and the resulting figure, and mention output controls such as `--output-dir` only where they apply.
+Name the output directory, the files in it and the columns of each file, with units. Give
+the recorded values with the simulation settings and hardware used to measure them. Show the plot
+command and the figure. Where a figure comes from an archived run rather than the command
+above it, describe the settings used for that figure in its caption.
 
-## Make it yours
+### Is it right?
 
-Give three concrete variations with exact flag replacements or JSON edits, including any linked settings that must change together.
+State the reference, the metric and the acceptance tolerance fixed before the run,
+then the measured value. Report an unsuccessful check as unsuccessful, with what was
+expected and what came out; never restate a tolerance more loosely than originally specified.
+Where a check is a repeatability diagnostic rather than a comparison against a reference,
+say that it has no tolerance. Where a negative control is part of the example, describe its
+outcome as the expected outcome of that control. Say when a GPU measurement is pending. Link to the published measurements where available.
 
-## Verified
+## Change something
 
-Use one short paragraph to give the reference, measured discrepancy and details link for the stated run settings, with `TODO(gpu)` for pending measurements.
+Give three concrete variations with the exact field or flag replacements, including any
+settings that must change together. Keep each variation to one that the reader can run from
+the page as it stands.
 
-## Limits
+## The model and the physics
 
-Use at most three bullets to state the limitations that affect reuse and name the relevant flags or JSON keys where applicable.
+Explain the mechanism in a few lines: what the scene does, what the material model
+represents and what the monitors measure. State the assumption each rests on and the
+condition under which it holds. Separate what was measured from what is inferred.
+
+## Limits and notes
+
+State the limitations that affect reuse: what the grid does to the geometry, what the stop
+rule leaves unquantified, what the reference does not cover, and which convergence items
+are open. Link the [limitations record](limitations.md) and the example measurements
+for the measurements behind each one. Name the field or flag a reader would change to test
+a limit.

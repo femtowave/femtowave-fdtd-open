@@ -2,15 +2,12 @@
 
 # femtowave reference: every option, scene detail and fast path
 
-This is the complete reference. For the basics -- how a run is put together and how to use the JSON
-interface -- read [`manual.md`](manual.md) first. This page is for running femtowave, not for developing it. It is written against the current tree; anything
-marked **(planned)** does not exist yet and says so. Every example in it is also a test: the command lines are the
-ones the verification jobs run.
+For a walkthrough of the simulation workflow and JSON inputs, see the [user manual](manual.md).
 
 1. [What femtowave computes](#1-what-femtowave-computes)
 2. [Build](#2-build)
 3. [Your first run](#3-your-first-run)
-4. [The three scenes](#4-the-three-scenes)
+4. [Scenes](#4-scenes)
 5. [Describing a structure](#5-describing-a-structure)
 6. [Materials](#6-materials)
 7. [Incidence: direction and polarisation](#7-incidence-direction-and-polarisation)
@@ -25,13 +22,14 @@ ones the verification jobs run.
 ## 1. What femtowave computes
 
 femtowave solves Maxwell's equations in the time domain (FDTD, Yee grid) on one NVIDIA GPU -- or on several GPUs of one
-node, as slabs of one grid ([section 10](#10-speed-and-memory)) -- and turns the time signals into spectra. It answers two kinds of question:
+node, as slabs of one grid ([section 10](#10-speed-and-memory)) -- and turns the time signals into spectra. Choose a scene for your geometry:
 
 * **An isolated object in free space** (a nanoparticle, a particle on nothing): extinction, scattering and absorption
   cross-sections, and the far-field pattern. → `--scene openspace`
 * **A structure that repeats in a plane** (a film, a grating, a particle array, particles on glass): reflection,
   transmission and absorption. → `--scene pbc` (normal incidence, dispersive materials) or `--scene pbc-oblique`
   (oblique incidence, real dielectrics).
+* **A guided mode in a waveguide** (such as a silicon strip): forward and backward modal amplitudes and plane power. → `--scene waveguide`
 
 It is not a general-purpose modelling tool yet: the shapes each scene can build are listed in
 [section 5](#5-describing-a-structure), and [`limitations.md`](limitations.md) lists what is known to be wrong or
@@ -53,14 +51,14 @@ CUDA=/usr/local/cuda-12.6 ARCH=-arch=sm_86 tools/build_v1.sh   # another CUDA in
 | `bin/femtowave_fp64` | fp64 | a higher-precision reference run |
 | `bin/femtowave_fp64_open` | fp64, open space only | the acceptance tools; you will not normally need it |
 
-See the [validation register](validation.md#against-independent-analytic--semi-analytic-references) for
-configuration-specific fp32 and fp64 accuracy results. For the periodic Drude slab, jobs 406 and 407 record
+See the [validation results](validation.md#against-independent-analytic--semi-analytic-references) for
+configuration-specific fp32 and fp64 accuracy results. For the periodic Drude slab, two build comparisons record
 a failed cross-precision transmission check.
 
 **Open-space E update in the fp32 build.** The default build uses float for nondispersive
 E updates and prints an `[EF32]` line. To use double for those updates on fp32 fields,
 add `-DFDTD_OPEN_E64` to the fp32 build flags. The two builds give different fp32 results.
-Run 43094469944 reported per-step speed gains of 13.4 % / 14.9 % / 16.9 %
+The launch comparison measured per-step speed gains of 13.4 % / 14.9 % / 16.9 %
 for float updates against double updates for gridN 200 / 272 / 340, respectively. The run used 1000 steps
 on an RTX 3060 with `FDTD_OPEN_FUSED=3`.
 
@@ -72,25 +70,27 @@ The quickest complete run is a glass-like sphere (n = 1.5, radius 40 nm) compare
 examples/registered/01_mie_sphere/run.sh a
 ```
 
-The command uses the default automatic shutoff. In the recorded EX4M and EX1B runs, case a stopped
+The command uses the default automatic shutoff. In both recorded runs, case a stopped
 at step 7168 of the `--nmax 30000` upper limit.
-See the [registered results](../examples/registered/01_mie_sphere/README.md#tolerances-and-recorded-results).
+See the [measured results](../examples/registered/01_mie_sphere/README.md#tolerances-and-recorded-results).
 
 ```
 == a) dielectric sphere, eps = 2.25 (n = 1.5), r = 40 nm, --nmax 30000 (upper limit; the automatic shutoff may stop earlier)
   [SHUTOFF] stopped at step 7168 of 30000: E^2 in the region fell to 1.07e-08 of its peak (level 1e-06)
 nfreq 50  max|dEXT|/max(Qext) = 0.0318 %  max|dSCA|/max(Qsca) = 0.0233 %  EXT peak: FDTD 300.00 nm, Mie 300.00 nm
-[OK] Example 1 case a: max|dQ_ext| 0.0318 % and max|dQ_sca| 0.0233 % within the registered 3 %
+[OK] Example 1 case a: max|dQ_ext| 0.0318 % and max|dQ_sca| 0.0233 % within the 3 % tolerance
 ```
 
 The `[SHUTOFF]` summary reports how the time stepping ended. The final comparison verdict reports whether each
 of the extinction and scattering discrepancies met its own 3 % bound. The script can also write the optional
 plot to `examples/registered/01_mie_sphere/out/mie_example.png`. A skipped plot does not affect the verdict.
 
-With `--auto-shutoff 0`, EX1B ran all 30 000 steps and recorded 0.0225 % extinction and 0.0214 % scattering
-discrepancies. Chapter 11 walks through this and the thin-film example in detail.
+With `--auto-shutoff 0`, the fixed-length case ran all 30 000 steps and recorded 0.0225 % extinction and 0.0214 % scattering
+discrepancies. The [examples index](examples_index.md) links to the sphere and thin-film run instructions.
 
-## 4. The three scenes
+<a id="4-the-three-scenes"></a>
+
+## 4. Scenes
 
 `femtowave --scene <name> [--direction ±x|±y|±z] [--polarization x|y|z] <arguments>`. An unknown scene name exits with
 an error rather than guessing.
@@ -104,18 +104,16 @@ supported axis-dependent inputs from user coordinates to solver coordinates. It 
 to solver +z and, for `pbc` and `openspace`, the electric-field axis to solver x. It relabels the `pbc`
 substrate intensity map in user coordinates.
 
-In job 431b,
-the open-space +z run was compared with a −z run using the previous solver with the same symmetric TF/SF
-and flux boxes. The recorded agreement was within 1e-14 of peak Qext, including the far-field comparison.
+An earlier axis comparison matched the open-space +z run against a −z run with the same symmetric TF/SF and flux boxes. Agreement was within 1e-14 of peak Qext, including the far field.
 
 | scene | geometry | boundaries | source | measures | arguments |
 |---|---|---|---|---|---|
 | `openspace` | one object in vacuum | CPML on all six faces | TF/SF plane wave, normal or oblique | EXT, SCA, ABS cross-sections; far field | positional: `nmax scene gridN nfreq radius_nm [core_radius_nm] [dx_nm]` |
 | `pbc` | one unit cell of a periodic structure | periodic in x, y; CPML in z | plane wave along +z | R, T, A; optional field map | flags (`--name value`) |
 | `pbc-oblique` | one unit cell | Bloch-periodic in x, y; CPML in z | current sheet with a fixed in-plane wavevector, s or p | plane-integrated R/T, retained diffraction orders or specular-only R/T (see [monitors](pbc_oblique.md#monitors)) | flags, cell units ([`pbc_oblique.md`](pbc_oblique.md)) |
+| `waveguide` | straight dielectric strip | CPML on all six faces | guided mode along +z | plane power flux and forward/backward modal amplitudes | flags ([waveguide guide](waveguide.md)) |
 
-The first two share their headers and material reader; `pbc-oblique` is a separate, smaller solver linked into the
-same program (it has its own input conventions, so read its page).
+The open-space and normal-incidence periodic scenes share a material reader. The oblique and waveguide guides describe their input conventions.
 
 ## 5. Describing a structure
 
@@ -133,14 +131,13 @@ this section.
 | 4 | nothing (vacuum run: every result should be near zero; a quick check of the setup) |
 | 5 | the objects of a structure file: `--structure FILE` (spheres, ellipsoids, boxes, cylinders along x, y or z, repeated copies; several materials). `radius_nm` is then the enclosing radius and the reference area pi radius_nm^2 of the cross-sections. Format and limits: [`structure_file.md`](structure_file.md) |
 
-The object sits at the centre of a cubic box of `gridN` cells of `dx_nm` (default 1 nm). The dielectric's ε = 2.25 is
-fixed in this scene today.
+The object sits at the centre of a cubic box of `gridN` cells of `dx_nm` (default 1 nm). The built-in dielectric sphere has fixed ε = 2.25.
 
 #### open space: a graded grid (fine cells around the sphere)
 
 The sphere needs fine cells; the vacuum around it, out to the PML, does not. With `FDTD_NU_FINE_NM` set, x, y and z are
 graded alike: fine cells on a cube around the sphere, geometric ramps, and the positional `dx_nm` everywhere else.
-`gridN` keeps its meaning (cells per axis, now even); the extra cells of the uniform part simply cover more physical
+`gridN` gives the even cell count per axis; the extra cells of the uniform part simply cover more physical
 distance.
 
 | environment variable | meaning | default |
@@ -173,7 +170,7 @@ python3 tools/graded_open.py layout 158 3 1 40 --steps 30000     # cells, distan
 ```
 
 Supported on a graded grid: the three sphere scenes and vacuum, both DFT backends, `FDTD_QSCA2` and `FDTD_FARFIELD`
-(face widths and node positions per sample), `FDTD_GRAPH`, `FDTD_RERUN_AT`, `FDTD_REPEAT`, `FDTD_PML_CELLS` (or `FDTD_PML_NM`, a depth in nm), `FDTD_SUBPIXEL=1` (dielectric sphere only, see CHANGELOG),
+(face widths and node positions per sample), `FDTD_GRAPH`, `FDTD_RERUN_AT`, `FDTD_REPEAT`, `FDTD_PML_CELLS` (or `FDTD_PML_NM`, a depth in nm), `FDTD_SUBPIXEL=1` (dielectric sphere only),
 `FDTD_COURANT`, a non-default `--direction` / `--polarization` (the graded cube is symmetric, so the core run is the
 same), the geometry audit. Refused with a message: the symmetry planes `FDTD_SYM_X` / `FDTD_SYM_Y`, oblique incidence
 (`FDTD_INCIDENT_DIR`), the volume monitor `FDTD_VOLMON`, an odd `gridN`, a pad below 7. Accuracy, cost and what the
@@ -238,16 +235,11 @@ overlap. See the [structure tutorial](structure_tutorial.md#every-supported-shap
 |---|---|---|---|
 | `openspace` | [scene code 5 and `--structure FILE`](structure_file.md#implemented-now-open-space) | sphere, ellipsoid, box, cylinder along x, y or z, polygon extruded along z, via, `repeat`; named layers; GDS import with `tools/gds_to_structure.py` | one dispersive and three constant-eps materials per run; default direction and polarisation; no symmetry planes, `FDTD_SUBPIXEL` or `FDTD_PASSIVE_HARMONIC` |
 | `pbc`, default layout | [`--structure FILE` with `--height-um`](structure_file.md#implemented-now-pbc) | the same reader; objects inside the object region (`--height-um`), folded across the cell edges | uniform or graded z; named layers on graded z anchor to Yee zH planes by default; one dispersive and two constant-eps materials; default direction and polarisation; refuses `--mirror`, `--radius-um` and the geometry audit |
-| `pbc --layout substrate` | [`--structure FILE` with `--height-um` and `--n-glass` for the substrate index](structure_tutorial.md#worked-file-3-pillars-on-glass--new) | the same reader; objects standing on the glass, z = height above the surface (0 ≤ z ≤ `--height-um`), folded across the cell edges | one constant ε for all objects; one device; default direction and polarisation; refuses `--particles-file`, `--mirror`, `--n-particle`, `--sigma-particle`, `--radius-um`, `--dz-fine-nm` and the geometry audit |
-| `pbc-oblique` | [`--layer` and `--sphere` flags](#pbc-oblique) | planar layers and spheres in cell units | structure-file import is proposed |
+| `pbc --layout substrate` | [`--structure FILE` with `--height-um` and `--n-glass` for the substrate index](structure_tutorial.md#worked-file-3-pillars-on-glass) | the same reader; objects standing on the glass, z = height above the surface (0 ≤ z ≤ `--height-um`), folded across the cell edges | one constant ε for all objects; one device; default direction and polarisation; refuses `--particles-file`, `--mirror`, `--n-particle`, `--sigma-particle`, `--radius-um`, `--dz-fine-nm` and the geometry audit |
+| `pbc-oblique` | [`--layer` and `--sphere` flags](#pbc-oblique) | planar layers and spheres in cell units | requires geometry flags |
 
 Use the [host preview](structure_file.md#preview-a-structure-file) to inspect cell-centre shape slices before
 running the solver. Solver material maps use the Yee positions of each electric-field component.
-
-The [historical design proposal](structure_file.md#historical-design-proposal) includes `--dump-geometry` for
-solver material maps. Cones, truncated cones, shape rotation and voxel import are also planned. The historical
-acceptance requirement calls for **bit-identical** results when the same structure is specified with geometry
-flags and with a file.
 
 ## 6. Materials
 
@@ -323,8 +315,7 @@ factor, no normalisation, phase advanced by products in the working precision), 
 | `yz_field_Hy.csv` | Hy | co-polarised H | (I, j − ½, k) with a fixed run length; (I, j − ½, k − ½), the mean of k − 1 and k, with auto-stop |
 
 (Positions in the offsets of the geometry audit, `"yee"` in `src/scene_pbc.cu`.) Ex and Hy are the co-polarised pair;
-Ey is the original cross-polarised map, kept under its old name. `yz_field_Ex.csv` is new; the other two files
-and the first six lines of `yz_field_meta.txt` are unchanged, and the meta file now also lists the components.
+Ey is the cross-polarised component. `yz_field_meta.txt` lists the components.
 
 ## 9. Is my result right?
 
@@ -335,11 +326,11 @@ FDTD always produces *a* spectrum. Whether it is the right one is a separate que
    sphere spectra, `tools/mie_band_metrics.py` compares both against the same-material Mie result; its default profile
    is RMS-only (peak heights and FWHMs are printed, not judged). `--profile resonance` with `--max-peak-error-ratio`
    and `--max-fwhm-error-ratio` (optional absolute `--max-peak-error`, `--max-fwhm-error`) also requires EXT and SCA
-   peak height and width to move toward Mie; an unmeasurable width gives CANNOT JUDGE (exit 2, FAIL is exit 1). A
+   peak height and width to move toward Mie; an unmeasurable width gives exit 2 (unable to evaluate); a missed tolerance gives exit 1. A
    sampled peak and width depend on the wavelength spacing: check that they no longer change when the spacing near
    the resonance is halved, for the simulation and the reference alike.
 2. **Halve the cell.** For a smooth structure the error should drop by about 4 (the scheme is second order). If it
-   does not, the result is not converged, whatever it looks like.
+   does not, the result has yet to reach convergence even if the spectrum looks smooth.
 3. **Run longer.** Resonances ring. If doubling the steps changes the spectrum, the first run was too short. Diffracting
    periodic structures can need 10⁵–10⁶ steps ([`limitations.md`](limitations.md) §17).
 4. **Lossless check.** With no absorbing material, R + T = 1 (pbc-oblique) or ABS ≈ 0 (open space) — but in `pbc`,
@@ -349,10 +340,7 @@ FDTD always produces *a* spectrum. Whether it is the right one is a separate que
 
 ## 10. Speed and memory
 
-The production binary runs the periodic scene at about 3600 million cell-updates per second on an RTX 3060 (40.7 M
-cells), and the open-space scene at about 1970 (dielectric) and 1490 (Drude) (job 405). The table in the README gives the measured
-numbers and how they were measured. The open-space DFT buffers are sized automatically to a quarter of the free GPU
-memory. (A per-cell memory figure for each scene is **(planned)**: it has not been measured, so it is not quoted.)
+See the [README performance table](../README.md) for current measured throughput and test conditions. The open-space DFT buffers are sized automatically to a quarter of the free GPU memory. Per-cell memory use has not been measured for every scene.
 
 ### Domain decomposition and several GPUs
 
@@ -399,17 +387,17 @@ FDTD_OPEN_DEVICES=3 FDTD_OPEN_SPLIT=45,95 bin/femtowave --scene openspace 2000 1
   and any device): use a node whose GPUs are peers (PCIe switch or NVLink).
 * **The result does not depend on the decomposition.** `N` devices, `N` slabs on one GPU and one domain write
   bit-identical output files (every spectrum, monitor and map; `build_info.txt` and the diagnostic
-  `probe_timeseries.csv` excepted). This is a verified gate, not a tolerance: on V100 nodes it held for 1, 2, 3 (unequal
+  `probe_timeseries.csv` excepted). This is a verified byte-for-byte match: on V100 nodes it held for 1, 2, 3 (unequal
   split) and 4 slabs/devices in every scene case of the acceptance jobs, with overlap on and off, both copy calls, the
   per-step slice copy, the CUDA-graph paths and the fp64 acceptance tiers. One caveat for the open-space chunked DFT:
   the chunk length T is sized from the free memory of device 0, so several slabs on **one** GPU could pick a smaller T
   than one domain on a grid where the buffers are near the quarter-of-memory rule; pin it with `FDTD_C32_T` when
   comparing such runs.
-* **Measured multi-device scaling.** In [MG2a](performance_record.md#mg2a), the 500-step fp32 periodic case
+* **Earlier multi-device measurements.** In [the multi-GPU timing record](performance_record.md), the 500-step fp32 periodic case
   (350 × 350 × 332 cells in x × y × z order, 500 monitor frequencies) measured H+E kernel speedups of
   1.88× on two devices and 3.23× on four, relative to one device. The four-device whole loop measured
   3.18× and 24.1 GCUPS. On the 96 M-cell grid with 15 nm spacing, the H+E speedups were 1.92× and 3.30×.
-  [MG2a and open-space jobs MG3a/MG3b](technical_notes.md#domain-decomposition-and-multi-gpu-docs-108-110-113-jobs-mg1a-c-mg1o-o4-mg2a-b-mg3a-b)
+  [The periodic and open-space timings](technical_notes.md#domain-decomposition-and-multi-gpu)
   list the kernel and whole-run comparisons, including graph launches on the smaller open-space grid.
 * **What the run prints.** `[mg] domains=N  split ...` (the planes chosen), `[mg] devices=N  ids=[..]
   canAccessPeer=[..]  copy=peer|uva|d2d`, `[mg] overlap=on|off  graph=...` (open space adds `scopy=` and a line on
@@ -417,24 +405,24 @@ FDTD_OPEN_DEVICES=3 FDTD_OPEN_SPLIT=45,95 bin/femtowave --scene openspace 2000 1
   `mg_devices: N overlap|no-overlap`.
 * The periodic-kernel build flags `-DFDTD_PBC_HOIST_H -DFDTD_PBC_STCS -DFDTD_PBC_MATPACK` are independent of the
   decomposition. They are the default when `tools/build_v1.sh` targets `sm_70` (Tesla V100: bit-identical and 6 % faster
-  on the periodic step, jobs S1b / MG1c / MG6). For `sm_86` (RTX 3060) the default is `-DFDTD_PBC_HOIST_H` alone
-  (bit-identical, 5.4 % faster there; the other two do not help on that card, jobs 454 / 455); other architectures stay
-  off until their own speed gate has been measured. `FDTD_PBC_EXTRA` overrides either way, and `build_info.txt` records
+  on the periodic step). For `sm_86` (RTX 3060) the default is `-DFDTD_PBC_HOIST_H` alone
+  (bit-identical, 5.4 % faster there; the other two do not help on that card); other architectures stay
+  off until their own performance check has been measured. `FDTD_PBC_EXTRA` overrides either way, and `build_info.txt` records
   the flags as `pbc_kernel_flags:`.
 * **CPML-specialized launches (periodic scene, one GPU).** Each half step can be issued as three launches (low CPML,
   interior without CPML code, high CPML); every plane is still updated once with the same expressions, so the output
   files are byte-identical. `FDTD_PBC_SPLIT_CPML=1` forces it (refused with several GPUs or slabs, and with
   `-DFDTD_PBC_FASTDIV` without `-DFDTD_PBC_REMAP`), `=0` turns it off. Unset, it follows the build: on for a one-GPU,
   one-slab run when the build defines `-DFDTD_PBC_SPLIT_CPML_DEFAULT`, which `tools/build_v1.sh` does for `sm_70` only
-  (Tesla V100, long same-node runs L32: median whole-run time 6.7 % lower at dx 40 nm and 7.6 % at dx 20 nm, 6 of 6
-  paired wins). The RTX 3060 showed no gain (job 469), so `sm_86` keeps it off; the fp64 build does not use the flag.
+  (Tesla V100, long runs on the same node: median whole-run time 6.7 % lower at dx 40 nm and 7.6 % at dx 20 nm, 6 of 6
+  paired wins). The RTX 3060 showed no gain, so `sm_86` keeps it off; the fp64 build does not use the flag.
   `build_info.txt` records `split_cpml: 0|1` and where the choice came from.
 
-### Open-build execution controls
+### Execution controls in v0
 
 For `pbc` and `openspace`:
 
-> The open build has no time blocking; setting FDTD_PBC_TB or FDTD_OPEN_TB to a nonzero value stops the run with an error.
+> In v0, a nonzero value for FDTD_PBC_TB or FDTD_OPEN_TB stops the run with an error because temporal blocking is unavailable.
 
 In the periodic scene:
 
@@ -470,15 +458,15 @@ In open space:
 
 ## 11. Examples
 
-| # | example | scene | reference |
-|---|---|---|---|---|
-| 1 | [Mie scattering from a sphere](../examples/registered/01_mie_sphere/README.md): dielectric, Drude, silver from a file | `openspace` | Mie (`tools/mie.py`) |
-| 2 | [Thin film R / T / A](../examples/registered/02_thin_film_RTA/README.md): absorbing film at normal incidence, lossless film at 0° and 30° (s, p) | `pbc`, `pbc-oblique` | TMM (`tools/tmm.py`, `tools/o4gate.py`) |
-| 3 | [Quarter-wave Bragg mirror](../examples/registered/03_bragg_mirror/README.md): 8 pairs n_H 2.0 / n_L 1.5, lossless, normal incidence; the stop band against the exact discrete TMM | `pbc-oblique` | discrete TMM (`tools/o4gate.py dtmm`) |
-| 9 | [Thermo-optic phase shifter](../examples/registered/09_thermo_optic_phase_shifter/README.md): dn_eff/dT of TE0 / TM0 against width and the π-phase budget L_π·ΔT_π | host mode solver (`src/mode_solver.hpp`), no GPU | re-solved derivative vs the exact discrete eigenvalue derivative; linearity; grid |
-| 11 | [Waveguide bend](../examples/registered/11_waveguide_bend/README.md): bend mode by conformal transformation, straight-to-bend junction loss against radius (radiation not modelled) | host mode solver (`src/mode_solver.hpp`), no GPU | straight limit R → ∞, R⁻² law, y parity, domain size |
+| Simulation | Scene | Reference |
+|---|---|---|
+| [Mie scattering from a sphere](../examples/registered/01_mie_sphere/README.md): dielectric, Drude, silver from a file | `openspace` | Mie (`tools/mie.py`) |
+| [Thin film R / T / A](../examples/registered/02_thin_film_RTA/README.md): absorbing film at normal incidence, lossless film at 0° and 30° (s, p) | `pbc`, `pbc-oblique` | TMM (`tools/tmm.py`, `tools/o4gate.py`) |
+| [Quarter-wave Bragg mirror](../examples/registered/03_bragg_mirror/README.md): 8 pairs n_H 2.0 / n_L 1.5, lossless, normal incidence; the stop band against the exact discrete TMM | `pbc-oblique` | discrete TMM (`tools/o4gate.py dtmm`) |
+| [Thermo-optic phase shifter](../examples/registered/09_thermo_optic_phase_shifter/README.md): dn_eff/dT of TE0 / TM0 against width and the π-phase budget L_π·ΔT_π | host mode solver (`src/mode_solver.hpp`), no GPU | re-solved derivative vs the exact discrete eigenvalue derivative; linearity; grid |
+| [Waveguide bend](../examples/registered/11_waveguide_bend/README.md): bend mode by conformal transformation, straight-to-bend junction loss against radius (radiation not modelled) | host mode solver (`src/mode_solver.hpp`), no GPU | straight limit R → ∞, R⁻² law, y parity, domain size |
 
-The Bragg mirror passed the registered fp32 and fp64 discrete transfer-matrix comparisons in [job 456](../examples/registered/03_bragg_mirror/README.md).
+The Bragg mirror met the tolerances for the fp32 and fp64 [discrete transfer-matrix comparisons](../examples/registered/03_bragg_mirror/README.md).
 
 Each example is a folder with `README.md` (what it shows and what numbers to expect), `run.sh` (the exact commands;
 exit code 0 means every comparison was within its tolerance) and `plot.py`.

@@ -42,25 +42,25 @@ the origin depends on the scene (section 5.5). For oblique incidence, see [`pbc_
 
 ### Feature progress
 
-Progress applies to the feature scope shown. “Done” means that implementation has merged. The periodic, oblique and waveguide scenes are previews in v0, with full releases planned for v1.
+Progress applies to the feature scope shown. The v1 column shows progress in the development code: “implemented” or “in progress”. The periodic, oblique and waveguide scenes are previews in v0, with full releases planned for v1.
 
 | Feature | v0 (current) | v1 progress |
 |:--|:--|:--|
-| Open-space scattering (`openspace`) | Main function | done |
-| Normal-incidence periodic (`pbc`) | Preview for reflection and transmission | done |
-| Oblique periodic with Bloch boundaries (`pbc-oblique`) | Preview with fixed in-plane wavevector | done |
+| Open-space scattering (`openspace`) | Main function | implemented |
+| Normal-incidence periodic (`pbc`) | Preview for reflection and transmission | implemented |
+| Oblique periodic with Bloch boundaries (`pbc-oblique`) | Preview with fixed in-plane wavevector | implemented |
 | Oblique incidence in the shared `pbc` scene | Use `pbc-oblique` | in progress |
-| Straight strip waveguide (`waveguide`) | Preview with mode launch and projection | done |
-| Graded (non-uniform) grid | Open-space grading and periodic z grading | done |
+| Straight strip waveguide (`waveguide`) | Preview with mode launch and projection | implemented |
+| Graded (non-uniform) grid | Open-space grading and periodic z grading | implemented |
 | Lateral grading in `pbc` | Uniform x and y spacing | in progress |
-| Automatic shutoff | Open-space field decay and normal-incidence periodic R/T and field decay | done |
+| Automatic shutoff | Open-space field decay and normal-incidence periodic R/T and field decay | implemented |
 | Temporal blocking | v1 feature (not in this repository) | measured for normal-incidence periodic and open space (README performance table); oblique and waveguide planned |
-| Multi-GPU | Same-node support for open space and selected normal-incidence periodic runs | done |
-| Dispersive materials (Drude/PLRC) | Drude in open space and normal-incidence periodic. PLRC in normal-incidence periodic | done |
-| Mirror symmetry | Open-space PEC/PMC and selected normal-incidence periodic quarter cells | done |
-| Structure files / JSON runs | Coverage varies by scene | done |
-| Resolved geometry and material summaries for structure-file runs | Existing scene logs and run manifests | validated, awaiting merge |
-| Monitors (flux, field, NTFF, modal) | Scene-specific flux and field outputs, opt-in open-space NTFF and waveguide modal monitors | done |
+| Multi-GPU | Same-node support for open space and selected normal-incidence periodic runs | implemented |
+| Dispersive materials (Drude/PLRC) | Drude in open space and normal-incidence periodic. PLRC in normal-incidence periodic | implemented |
+| Mirror symmetry | Open-space PEC/PMC and selected normal-incidence periodic quarter cells | implemented |
+| Structure files / JSON runs | Coverage varies by scene | implemented |
+| Resolved geometry and material summaries for structure-file runs | Existing scene logs and run manifests | in progress |
+| Monitors (flux, field, NTFF, modal) | Scene-specific flux and field outputs, opt-in open-space NTFF and waveguide modal monitors | implemented |
 | Standing physics regression check | Individual physics checks | in progress |
 
 ## 2. Build and check the installation
@@ -167,7 +167,7 @@ positional values cannot be mixed in one command.
 
 The output band sets the monitor wavelengths. Check incident support at those wavelengths using the injected-pulse
 DFT before interpreting incident-normalised results, especially outside the nominal 300–900 nm pulse interval.
-See the [conditioning procedure](incident_conditioning.md) and [case-d evidence](../examples/registered/01_mie_sphere/conditioning/issue193/README.md).
+See the [conditioning procedure](incident_conditioning.md) and [case-d evidence](../examples/registered/01_mie_sphere/conditioning/case_d/README.md).
 
 ### 4.2 Periodic structure, normal incidence (`--scene pbc`)
 
@@ -201,12 +201,12 @@ bin/femtowave --scene pbc --structure $STRUCT --period-um $PERIOD_UM --height-um
 | source and band | `--fmin-thz`, `--fmax-thz` | 20–40 THz (wavelengths 7.5–15 µm); the pulse is centred on the band |
 | output frequencies | `--nfreq` | 500, evenly spaced in frequency from fmin to fmax |
 | run length | `--nmax`, `--auto-stop-enabled`, `--nmin-auto` | **automatic stop** (on by default): after a minimum length, every 100 steps the run computes R and T and stops when the largest relative change of R or T since the previous check (over frequencies whose incident flux is at least 1e-6 of the strongest one) is below 5e-4 **and** the field at the monitors has fallen below 1e-5 of its peak, 5 checks in a row (`--check-every`, `--spec-tol`, `--field-tol`, `--stable-required`). `--nmax` is the upper limit; without it the limit is max(4000, 12 τ/dt + 4 Nz + 2 P + 400) steps and the minimum length max(1800, 8 τ/dt + 2 Nz + 2 P + 200), with τ = 4 / (ω_max − ω_min) the pulse time constant, Nz the cells along z (on a graded z axis, the z length divided by the smallest dz, rounded up) and P the absorbing cells. `--auto-stop-enabled 0` runs exactly `--nmax` steps. The [automatic shutoff](autostop.md#8-the-automatic-shutoff---auto-shutoff-on-by-default) (`--auto-shutoff LEVEL`, default 1e-6) runs alongside: the run also stops when the sum of squared E samples in the region enclosed by the absorbing layers, divided by its sampled peak, falls to the level; whichever triggers first stops the run |
-| structure | `--structure FILE` | the built-in object: a doped-silicon cylinder (radius 1.6 µm, height 2.4 µm, 6e17 cm⁻³) in a 7 µm cell (registered example `14_doped_si_cylinders`) |
+| structure | `--structure FILE` | the built-in object: a doped-silicon cylinder (radius 1.6 µm, height 2.4 µm, 6e17 cm⁻³) in a 7 µm cell (example `14_doped_si_cylinders`) |
 | output | `--output-dir`, `--case-name` | `output/adm_case/` |
 
 ### 4.3 Objects on a glass substrate (`--scene pbc --layout substrate`)
 
-Use the settings in 4.2, plus the glass settings and output wavelengths for the substrate flux below. Registered example `15_pillars_on_glass`
+Use the settings in 4.2, plus the glass settings and output wavelengths for the substrate flux below. Example `15_pillars_on_glass`
 provides a complete, checked command (section 8.3).
 
 | setting | how | if you leave it out |
@@ -221,7 +221,7 @@ provides a complete, checked command (section 8.3).
 | substrate field-map wavelength (`--layout substrate`) | `--map-lambda-nm` | target 550 nm; the map uses the output wavelength nearest this target |
 
 **Set both the source band and the output wavelengths.** The source band (`--fmin-thz`, `--fmax-thz`) must cover the
-output wavelengths: for 600–1000 nm (300–500 THz), registered example `15_pillars_on_glass` uses 290–510 THz. The defaults (20–40 THz source,
+output wavelengths: for 600–1000 nm (300–500 THz), example `15_pillars_on_glass` uses 290–510 THz. The defaults (20–40 THz source,
 350–1100 nm output) do not cover each other.
 
 ### 4.4 Before a long run
@@ -350,7 +350,7 @@ to check declared faces on that axis and report a layer and its boundary coordin
 fails. Uniform axes and files without named layers keep their earlier default layout. The substrate
 layout requires uniform z.
 
-The full format, including the planned shapes, is in [`structure_file.md`](structure_file.md). For a step-by-step
+The full format is in [`structure_file.md`](structure_file.md). For a step-by-step
 drawing tutorial, see [`structure_tutorial.md`](structure_tutorial.md).
 
 ## 6. Material files (JSON)
@@ -446,7 +446,7 @@ the objects, so GRIDN must leave room for them and for the absorbing layers.
 ### 8.2 Periodic structure, default layout
 
 This is a command template, not a complete runnable example. The trailing `...` marks omitted flags; do not type it.
-For a complete command, use the template in section 4.2 or a `pbc` example (tutorial 02, registered `14_doped_si_cylinders`, `15_pillars_on_glass`). The command below illustrates
+For a complete command, use the template in section 4.2 or a `pbc` example (tutorial 02, `14_doped_si_cylinders`, `15_pillars_on_glass`). The command below illustrates
 the grid and object-region settings:
 
 ```sh
@@ -460,7 +460,7 @@ the [reference](reference.md) section 5 and in the `pbc` examples (02, 14, 15).
 
 ### 8.3 Objects on a glass substrate
 
-From registered example `15_pillars_on_glass` (dielectric pillars on glass, checked against an independent RCWA calculation):
+From example `15_pillars_on_glass` (dielectric pillars on glass, checked against an independent RCWA calculation):
 
 ```sh
 bin/femtowave --scene pbc --layout substrate --structure examples/registered/15_pillars_on_glass/pillars.json \
@@ -531,12 +531,11 @@ instead of `steps`, `precision="fp64"` and `env={...}` for further `FDTD_*` opti
 shell. The `OpenSpace` API is scene-specific. The [JSON wrapper](sim_input.md) supports normal-incidence `pbc`
 within its capability catalog. For `pbc-oblique`, use the [native oblique command](pbc_oblique.md).
 
-**Open space, `--design FILE` (opt-in; [`inverse_design_m1.md`](inverse_design_m1.md)).** Regions of the grid whose
-Ex, Ez, Ey are DFT'd at a few design wavelengths and written to binary files (`FWDFTREG`), an optional eps map that
-makes every sample of one region a design sample with its own permittivity, and an optional list of current sources
-driven so that their DFT at the design wavelengths is prescribed (the adjoint run; `"plane_wave": false` turns the
-incident wave off). Index boxes, file formats and the refusals are in the design note; `python/femtowave/design.py`
-writes the inputs and reads the outputs:
+**Open space, `--design FILE` (opt-in).** A design file selects grid regions whose Ex, Ez and Ey are transformed at a
+few design wavelengths and written to binary files (`FWDFTREG`). It can also give an eps map that makes every sample
+of one region a design sample with its own permittivity, and a list of current sources driven so that their DFT at
+the design wavelengths is prescribed (the adjoint run; `"plane_wave": false` turns the incident wave off).
+`python/femtowave/design.py` writes the inputs and reads the outputs:
 
 ```python
 import femtowave.design as fd
@@ -548,7 +547,7 @@ d.write("run/design.json")
 r = fd.read_region("run/design_dft.bin")                         # r.ex[ni, nk, nj, K], r.lambda_nm, r.nsteps_run
 ```
 
-Without `--design` nothing changes: the launch sequence of a run is unchanged.
+Runs without `--design` are not affected.
 
 ## 10. Outputs
 
@@ -556,7 +555,7 @@ Without `--design` nothing changes: the launch sequence of a run is unchanged.
 |---|---|---|
 | `openspace` | `fdtd_spectra*.dat` in the working directory | `lambda_nm EXT ABS SCA`, efficiencies (cross-section / π RADIUS_NM²) |
 | `pbc` | `output/<case>/…spectra….dat`, or under `--output-dir` | `freq_THz R T A` and the complex r, t with their phases |
-| `pbc --layout substrate` | `substrate_flux.dat` under `--output-dir` | the flux spectra of the substrate layout (registered example `15_pillars_on_glass` reads it) |
+| `pbc --layout substrate` | `substrate_flux.dat` under `--output-dir` | the flux spectra of the substrate layout (example `15_pillars_on_glass` reads it) |
 | `pbc-oblique` | the `--out` file | `omega lambda_cells lambda_nm theta_vac_deg R T R+T S_inc` ([column definitions](pbc_oblique.md#units-and-flags)) |
 | `waveguide` | `waveguide.dat` (or `--out`) | incident rows give relative frequency and source amplitude. Plane rows give monitor index, relative frequency, power flux and complex forward/backward amplitudes ([waveguide outputs](waveguide.md)) |
 
@@ -581,7 +580,7 @@ accuracy.
    shutoff level; `nmax reached … not decayed` means it had not, and the spectrum is truncated. Then lower the level
    (`--auto-shutoff 1e-7`) or double `nmax`: if the spectrum changes, the first run was too short. Sharp resonances
    and diffracting periodic structures need long runs, and the level guarantees the field, not the spectrum
-   ([autostop.md, 8.2](autostop.md#82-what-the-level-does-and-does-not-guarantee)).
+   ([what the shutoff level guarantees](autostop.md#82-what-the-level-does-and-does-not-guarantee)).
 4. **Check the materials** with `tools/check_material_json.py`, and the geometry with the preview (section 7).
 
 ## 12. Common errors
@@ -603,7 +602,7 @@ More symptoms are listed in the [reference](reference.md) section 12.
 | you want | read |
 |---|---|
 | every flag and environment variable, graded grids, incidence direction, symmetry planes, several GPUs, speed | [`reference.md`](reference.md) |
-| the complete structure-file format and its planned extensions | [`structure_file.md`](structure_file.md), [`structure_tutorial.md`](structure_tutorial.md) |
+| the complete structure-file format | [`structure_file.md`](structure_file.md), [`structure_tutorial.md`](structure_tutorial.md) |
 | the material fits and the sign convention | [`materials.md`](materials.md) |
 | worked examples with their references and tolerances | Examples 1–4: [sphere](../examples/01_mie_sphere/README.md), [periodic cylinders](../examples/02_periodic_cylinders/README.md), [waveguide](../examples/03_si_waveguide/README.md), [inverse design](../examples/04_inverse_design/README.md); all others in [`examples/`](../examples/) |
 | how the solver works | [`methodology.md`](methodology.md), [`technical_notes.md`](technical_notes.md) |

@@ -1,12 +1,6 @@
-# Solar absorber: registered validation
+# Solar absorber: planar reference and mesh sensitivity
 
-The graded Stage 2 sweep (10, 5, 2.5 and 1.25 nm) was repeated with the named-layer input under the
-interface-anchoring default (validation runs 45932250966, 45940769366, 45946403617 and 45957807455).
-Every compared output (spectra, complex monitors and z axis) was byte-identical to main's output in the same job, so the results below stand unchanged.
-G1 (5 nm, run 45940769366) is red again. G2 is red again: the unchanged Stage 2 judge, applied to the four runs'
-logged peaks and their common z-axis hash, gives halving shifts of 23.594, 8.314 and 6.360 nm (limit 5 nm).
-
-Rulings R2 and R3 fix the baseline geometry and reference. In increasing z, light meets
+In increasing z, light meets
 an optional gold disk (-70 to -30 nm), silica (-30 to 0 nm, eps = 2.10), then
 the gold mirror (0 to 150 nm). The square period is 300 nm. The normal-incidence
 source travels along +z with E along x; no symmetry planes are used.
@@ -18,23 +12,20 @@ from the air side. `reference.py` calls `tools/tmm_oblique.py` at zero angle
 with `materials/Au_JC1972_4P.json` and constant silica eps = 2.10.
 The periodic structure-file scene accepts one dispersive material.
 
-## Gates fixed before the run
+## Baseline checks and tolerances
 
-The complete registration and numerical settings are in the `baseline_run.sh` header.
-No gate threshold is changed from the assignment.
+The `baseline_run.sh` header gives the complete numerical settings.
 
-| Gate | Measurement and threshold |
+| Check | Measurement and threshold |
 |---|---|
-| S1_tmm | Every one of 1201 frequencies across 400--1000 nm: absolute absorption difference <= 0.01, fp32 at 2.5 nm cells |
-| S1_cons | Maximum absolute (1-R-T-A) <= 1e-3 |
-| S1_shutoff | Explicit `[SHUTOFF] stopped at step` result |
-| S2_cons | Maximum absolute (1-R-T-A) <= 1e-3 in every 10, 5, 2.5 nm run |
-| S2_mesh | All three meshes; 5 vs 2.5 nm global sampled peak shift <= 5 nm and absolute peak absorption change <= 0.02 |
-| S2_shutoff | Explicit `[SHUTOFF] stopped at step` result in every mesh run |
+| Planar absorptance against TMM | Every one of 1201 frequencies across 400--1000 nm: absolute absorption difference <= 0.01, fp32 at 2.5 nm cells |
+| Planar output consistency | Maximum absolute (1-R-T-A) <= 1e-3 |
+| Planar field shutoff | Explicit `[SHUTOFF] stopped at step` result |
+| Disk output consistency | Maximum absolute (1-R-T-A) <= 1e-3 in every 10, 5, 2.5 nm run |
+| Disk band-maximum refinement | All three meshes; 5 vs 2.5 nm global sampled peak shift <= 5 nm and absolute peak absorption change <= 0.02 |
+| Disk field shutoff | Explicit `[SHUTOFF] stopped at step` result in every mesh run |
 
-Stage 2 cannot start unless every fp32 Stage 1 gate passes. If the fp32
-Stage 1 error is <= 0.02, run fp64 once as a separate diagnostic. A red
-fp32 verdict stays red. Sampling is uniform in frequency; the peak is the
+The disk comparison requires the fp32 planar run to meet all its limits. An fp32 planar error of up to 0.02 permits a separate fp64 diagnostic. The verdict uses the fp32 result. Sampling is uniform in frequency; the peak is the
 global sampled absorption maximum within the requested window, without a
 fit or interpolation. All mesh runs retain the same physical clearances.
 
@@ -45,42 +36,24 @@ autostop check is deferred beyond nmax so the explicit field shutoff decides.
 
 ## Reproduce
 
-After building with `tools/build_v1.sh`, hold the shared GPU lock and run:
+After building with `tools/build_v1.sh`, run the planar case or the full baseline sequence.
 
 ```sh
-flock /tmp/femtowave_gpu.lock bash examples/registered/05_solar_absorber/baseline_run.sh stage1
-# Full sequence; Stage 2 runs only after Stage 1 passes:
-flock /tmp/femtowave_gpu.lock bash examples/registered/05_solar_absorber/baseline_run.sh
+bash examples/registered/05_solar_absorber/baseline_run.sh stage1
+# Full sequence: planar checks followed by the disk checks
+bash examples/registered/05_solar_absorber/baseline_run.sh
 ```
 
 Results are written under `out/`, or `$OUT` when supplied. Each case records
 the solver log, exit status, unmodified spectra, metrics and judge output.
-The baseline runner reports the registered gates for these settings.
+The baseline runner reports the check results for these settings.
 
-## Run record
+## Baseline measurements
 
-Stage 1 passed on NVIDIA GeForce RTX 3060, job EX05S1C, source commit
-`8e22ec77`. At 2.5 nm cells the fp32 maximum pointwise absorption error was
-0.000358267307; fp64 repeat 0.000369050563. Each number is from EX05S1C on
-that GPU. The repeat does not replace the fp32 result.
+The planar comparison met its tolerances on an NVIDIA GeForce RTX 3060. At 2.5 nm cells the fp32 maximum pointwise absorption error was
+0.000358267307, and the fp64 repeat gave 0.000369050563 on the same GPU. The repeat does not replace the fp32 result.
 
-Runner-printed summary:
-
-```text
-  [OK]   S1_tmm                             s1_fp32 max_abs_error=0.000358267307 tolerance=0.01
-  [OK]   S1_cons                            s1_fp32 max_residual=9.71e-07 tolerance=0.001
-  [OK]   S1_shutoff                         s1_fp32 explicit_SHUTOFF_stopped=True
-  [OK]   S1_fp64_tmm                        s1_fp64 max_abs_error=0.000369050563 tolerance=0.01
-  [OK]   S1_fp64_cons                       s1_fp64 max_residual=9.84e-07 tolerance=0.001
-  [OK]   S1_fp64_shutoff                    s1_fp64 explicit_SHUTOFF_stopped=True
-```
-
-The first submission EX05S1B stopped before simulation because an archive
-had CRLF shell scripts: infrastructure VOID, no numerical verdict. EX05S1C
-uses the same committed source with LF preserved. Stage 2 completed as EX05S2A on NVIDIA GeForce RTX 3060, source `a86f90e5`,
-with unchanged numerical settings and gates. Its `stage2` mode first rejudged
-saved successful Stage 1 evidence. The solver source and build script matched
-before binaries were reused. No HPC run was needed.
+Both precisions reached explicit shutoff. Their maximum consistency residuals were 9.71e-07 and 9.84e-07, respectively, against 0.001.
 
 | Cell (nm) | Band maximum (nm) | A at band maximum | Interior peak (nm) | A at interior peak | max residual | Shutoff |
 |---|---|---|---|---|---|---|
@@ -88,95 +61,55 @@ before binaries were reused. No HPC run was needed.
 | 5 | 400.000 | 0.973945 | 842.104 | 0.585780 | 9.498e-07 | stopped |
 | 2.5 | 400.000 | 0.975771 | 831.602 | 0.578586 | 9.785e-07 | stopped |
 
-All numbers in this table: EX05S2A, NVIDIA GeForce RTX 3060. All registered
-gates passed. Runner summary:
+These measurements on an NVIDIA GeForce RTX 3060 met the baseline checks. The maximum residuals at 5 and 2.5 nm were 9.4976e-07 and 9.7851e-07 before rounding. The band maximum shifted by 0 nm and its absorptance changed by 0.001826.
 
-```text
-  [OK]   S1_tmm                             s1_fp32 max_abs_error=0.000358267307 tolerance=0.01
-  [OK]   S1_cons                            s1_fp32 max_residual=9.71e-07 tolerance=0.001
-  [OK]   S1_shutoff                         s1_fp32 explicit_SHUTOFF_stopped=True
-  [OK]   S2_cons                            s2_dx10 max_residual=9.37e-07 tolerance=0.001
-  [OK]   S2_shutoff                         s2_dx10 explicit_SHUTOFF_stopped=True
-  [OK]   S2_cons                            s2_dx5 max_residual=9.4976e-07 tolerance=0.001
-  [OK]   S2_shutoff                         s2_dx5 explicit_SHUTOFF_stopped=True
-  [OK]   S2_cons                            s2_dx2.5 max_residual=9.7851e-07 tolerance=0.001
-  [OK]   S2_shutoff                         s2_dx2.5 explicit_SHUTOFF_stopped=True
-  [OK]   S2_mesh                            all_meshes peak_shift_nm=0 peak_change=0.001826
-```
+### Interior resonance in the baseline disk
 
-### Post-hoc method limitation: publication convergence is not established
+The global sampled maximum lies at the 400 nm band edge. A separate diagnostic with `diagnose_peak.py` applies the same 5 nm and 0.02 limits to the strongest strict interior local maximum.
 
-The pre-registered method chose the global sampled maximum, which is at the
-400 nm band edge. The figure reveals a distinct interior resonance.
-`diagnose_peak.py` applies the same requested 5 nm / 0.02 thresholds to the
-strongest strict interior local maximum as an explicitly post-hoc diagnostic;
-it does not replace the registered method or its original green verdict.
+The interior resonance shifts from 842.104184 nm to 831.601825 nm between 5 and 2.5 nm cells. The 10.502359 nm shift exceeded the 5 nm limit. Its absorptance changes by 0.007194, within 0.02. The global-maximum check met both limits. The selected-design study below uses the interior resonance throughout. The `tmm_error` field compares with the planar stack. That reference is exact for the stack without the disk.
 
-```text
-[FAIL] POSTHOC_resonance_mesh shift_nm=10.502359 limit_nm=5 peak_change=0.007194 limit_A=0.02
-DIAGNOSTIC ONLY: original global-maximum verdict unchanged; publication convergence not established
-```
 
-The interior resonance shifts from 842.104184 nm to 831.601825 nm between 5
-and 2.5 nm cells, exceeding 5 nm. Its absorption changes by 0.007194, within
-0.02. These are EX05S2A measurements. The later selected-design study
-uses its own registered interior-resonance method. The original
-global-maximum pass remains part of the baseline record. The `tmm_error` field
-in disk metrics is an unused comparison with the planar stack, not a disk
-accuracy gate; the planar reference is exact only for Stage 1.
+AM1.5G-weighted absorption has not been computed. The [baseline tutorial](../../05_solar_absorber/baseline.md) identifies the ASTM G-173 global tilted spectrum. Weight the absorptance by spectral irradiance over 400–1000 nm.
 
-The `data/` folder holds unmodified spectra, exit status, metrics, runner
-verdicts and logs with private path tokens replaced by `$RUN`. Provenance
-manifests retain SHA-256 hashes of the original solver logs and data files.
+## Interior resonance of the selected disk
 
-AM1.5G-weighted absorption: TODO. No offline ASTM G-173 global tilted
-spectrum is available in this project. The required integration is the
-irradiance-weighted average of A over 400--1000 nm. No spectrum or weighted
-number is fabricated.
+The 2.5 to 1.25 nm resonance shift was 25.362873 nm and exceeded the 5 nm limit. Peak A changed by 0.006589, within the 0.02 limit.
 
-## Step 3: registered interior-resonance study
-
-**CV_mesh failed.** The 2.5 to 1.25 nm resonance shift was 25.362873 nm
-against a 5 nm limit. Peak A changed by 0.006589, within the 0.02 limit.
-
-| Cell (nm) | Interior resonance (nm) | Peak A | Shift per halving (nm) | Peak A change | max residual | Shutoff | Job | GPU |
-|---|---|---|---|---|---|---|---|---|
-| 10 | 709.220472 | 0.952174 | - | - | 9.85e-07 | True | X5C310 | NVIDIA GeForce RTX 3060 |
-| 5 | 782.778589 | 0.970808 | 73.558117 | 0.018634 | 9.81e-07 | True | X5C305 | NVIDIA GeForce RTX 3060 |
-| 2.5 | 823.893111 | 0.983480 | 41.114522 | 0.012672 | 9.51e-07 | True | X5C3025 | NVIDIA GeForce RTX 3060 |
-| 1.25 | 849.255984 | 0.990069 | 25.362873 | 0.006589 | 9.77e-07 | True | X5C4125 | NVIDIA GeForce RTX 3060 |
+| Cell (nm) | Interior resonance (nm) | Peak A | Shift per halving (nm) | Peak A change | max residual | Shutoff | GPU |
+|---|---|---|---|---|---|---|---|
+| 10 | 709.220472 | 0.952174 | - | - | 9.85e-07 | True | NVIDIA GeForce RTX 3060 |
+| 5 | 782.778589 | 0.970808 | 73.558117 | 0.018634 | 9.81e-07 | True | NVIDIA GeForce RTX 3060 |
+| 2.5 | 823.893111 | 0.983480 | 41.114522 | 0.012672 | 9.51e-07 | True | NVIDIA GeForce RTX 3060 |
+| 1.25 | 849.255984 | 0.990069 | 25.362873 | 0.006589 | 9.77e-07 | True | NVIDIA GeForce RTX 3060 |
 
 [Selected design and sweep](../../05_solar_absorber/README.md).
 
-Open-build repeat (2026-11-30, internal release walk RW80M, RTX 3060, `tools/build_v1.sh`): the selected 5 nm design
-peaked at 782.778589 nm with A = 0.970808, the same as X5C305; its consistency, shutoff and resonance lines printed
-`[OK]` (residual 9.81e-7 against 1e-3).
+Repeat with v0 (2026-11-30, RTX 3060): the selected 5 nm design
+peaked at 782.778589 nm with A = 0.970808, matching the earlier 5 nm spectrum. The fields reached explicit shutoff, the peak was measurable and the residual was 9.81e-7 against 1e-3.
 
-## Selected design entry points (Step 4)
+## Running the selected design
 
 `run.sh quick` runs spacer 10 nm, radius 60 nm, height 40 nm, period 300 nm
 at 5 nm uniform cells. `run.sh validate` requests 1.25 nm, the finest
-registered mesh. `plot.py RESULT --single --selected --out FIGURE.png`
+uniform mesh. `plot.py RESULT --single --selected --out FIGURE.png`
 draws its absorption with a dashed air-side TMM no-disk control using the
-same 10 nm spacer. Plotting runs separately and requires Matplotlib. The
-original Stage 1/2 runner is `baseline_run.sh`;
-its gates, raw evidence and historical verdicts are retained.
+same 10 nm spacer. Plotting runs separately and requires Matplotlib. Use `baseline_run.sh` for the planar stack and baseline disk.
 
-The [Step 4 registration](STEP4_PROTOCOL.md) records the replacement run
-and memory assessment before execution. See [the run record](STEP4_RUN.md)
-for the completed uniform run and the `CV_mesh` failure.
+The 1.25 nm uniform fp32 run used a 240 × 240 × 1144 grid (65,894,400 cells) and a 100000-step cap. Field shutoff occurred at step 37332, with a reported E-squared ratio of 6.74e-9. The maximum consistency residual was 9.7658e-07 against 0.001.
+
+At 0.625 nm uniform spacing the grid would have 480 × 480 × 2280 cells (525,312,000). Six fp32 fields and three uint8 material-ID arrays alone require at least 14,183,424,000 bytes (13.209 GiB) before halos, ADE, CPML and monitors, exceeding the 12 GiB device. The 0.625 nm uniform case was not run.
 
 ## Graded-z refinement
 
 With the selected geometry at 5 nm lateral spacing and 1.25 nm fine z
-spacing, **G1 is red**. X5G5 versus the uniform 1.25 nm reference
-X5C4125 shifted the sampled resonance by 14.674 nm against a 2 nm limit.
+spacing, the comparison with the uniform 1.25 nm reference shifted the sampled resonance by 14.674 nm against a 2 nm limit.
 The peak A change was 0.034403 against a 0.01 limit.
 
-With graded z fixed, **G2 is red**. Lateral halvings of 10 → 5, 5 → 2.5 and
+With graded z fixed, lateral halvings of 10 → 5, 5 → 2.5 and
 2.5 → 1.25 nm shifted the resonance by 23.59, 8.31 and 6.36 nm, respectively,
-against 5 nm per halving. See the [graded-z run record](../../../docs/notes/ex05_stage2_graded_z.md)
-for the table, job IDs and judge output.
+each exceeding 5 nm per halving. See the [graded-z measurements](../../../docs/notes/ex05_stage2_graded_z.md)
+for the full table. A repeat with the named-layer input and default interface anchoring reproduced the spectra, complex monitors and z-axis coordinates byte for byte. The 5 nm comparison still exceeded both limits. The shifts per lateral halving were 23.594, 8.314 and 6.360 nm.
 
 On the Yee grid, the disk's curved rim is represented as a staircase. The resulting geometry error is a known limitation of the method.
 **Inference** — Staircasing contributes to the baseline, selected uniform-grid and graded-z resonance shifts. These comparisons leave its share of each measured shift unresolved.
@@ -184,8 +117,7 @@ Body-fitted finite element and discontinuous Galerkin methods represent the curv
 
 ## Limits
 
-- The tutorial records both red lateral gates. The fixed graded z axis
+- The fixed graded z axis
   captures the planar interfaces while lateral refinement changes the
   sampled disk edge and the Courant step.
-- **TODO(gpu)** — G2b compares the 0.625 nm lateral case with X5G125 on the
-  same graded z axis at the registered 5 nm shift limit.
+- The comparison of 0.625 nm and 1.25 nm lateral spacing on the same graded z axis remains unmeasured. Its shift limit is 5 nm.

@@ -25,7 +25,7 @@ bin/femtowave_fp64 --scene pbc-oblique ...          # same flags, fp64
   T = S_z[E₁, H₁](transmission plane) / S_z[E₀, H₀](transmission plane).
 * DFT on the two planes, with an optional raised-cosine window over the last `--taper` fraction of the run. The window
   matters: the slowly decaying near-grazing content otherwise leaks into the spectrum, and with `--taper 0.5` the
-  error against TMM drops from about 1e-3 to about 1e-6 (job 385, B3b).
+  error against TMM drops from about 1e-3 to about 1e-6.
 
 ## Units and flags
 
@@ -69,7 +69,7 @@ when a judged row is evanescent on the lattice (only possible within a hair of g
 incidence and refuses a pbc-oblique file. `tools/test_o4gate_angles.py` (CI) checks all of this on synthetic files,
 including a file computed at a fixed nominal angle, which must fail.
 The [thin-film example](../examples/registered/02_thin_film_RTA/README.md#part-b--lossless-film-oblique-incidence)
-shows the comparison and conservation commands. Its plot places dots on the rows in the registered angle intervals.
+shows the comparison and conservation commands. Its plot places dots on the rows in the specified angle intervals.
 Use the printed wavelength, angle and incident flux columns to interpret the selected rows.
 
 ## Fixed-angle broadband spectra
@@ -132,9 +132,9 @@ sin θ = |q| / ω, −1 where |q| > ω; R and T in the main file are the sums). 
 R and T, which equal the totals only when no other order propagates.
 
 Host check (`tests/host/check_oblique_orders.py`, run by `.github/ci/cpu_checks.sh`, fp64 CPU build, a 12 × 10 × 120
-sphere-on-slab lattice with three propagating orders): every bin vs plane 1.0e-14 (gate 1e-10); propagating orders vs
-plane 5.2e-6 (gate 1e-4, the ruler of this scene against the discrete TMM); the reverse build (Bloch phase removed with
-−kx) 2.3e-1, which fails that gate as required. GPU results: TODO(gpu).
+sphere-on-slab lattice with three propagating orders): every bin vs plane 1.0e-14 (limit 1e-10); propagating orders vs
+plane 5.2e-6 (limit 1e-4, also used against the discrete TMM); the reverse build (Bloch phase removed with
+−kx) 2.3e-1, which exceeds the limit as expected. GPU measurements are pending.
 
 ## Scope (what it does not do)
 
@@ -151,28 +151,28 @@ plane 5.2e-6 (gate 1e-4, the ruler of this scene against the discrete TMM); the 
 
 All thresholds were fixed before the run that judges them and were not loosened afterwards.
 
-| check | result | job |
-|---|---|---|
-| GPU fp64 == CPU fp64 (same per-cell code, g++) | 1.0e-13 | 385 |
-| Dielectric slab vs the exact discrete-lattice transfer matrix, fp32, tolerance 1e-4 | normal 1.8e-6; 30° s 3.4e-6, p 2.6e-6; 60° s 3.7e-5, p 4.2e-6 | 385, and again through `femtowave` in 419 |
-| Step doubling, 30° s | 3.1e-6 | 385 |
-| Reverse test: Bloch phase in the x wrap scaled by 1.02 must fail (> 1e-2) | fails, 1.8e-2 | 386, 419 |
-| Reverse test: no DFT window must fail (> 1e-4) | fails, 4.4e-3 | 385 |
-| Sphere lattice: azimuth 0° vs 90°, supercell vs single cell | 1.8e-7, 1.6e-7 | 385 |
-| `femtowave --scene pbc-oblique` == the standalone solver, bit for bit (fp32: 5 cases; fp64: 2 cases) | identical | 419 |
-| The other two scenes unchanged by adding this one (10 cases, both precisions) | identical | 419 |
+| check | result |
+|---|---|
+| GPU fp64 == CPU fp64 (same per-cell code, g++) | 1.0e-13 |
+| Dielectric slab vs the exact discrete-lattice transfer matrix, fp32, tolerance 1e-4 | normal 1.8e-6; 30° s 3.4e-6, p 2.6e-6; 60° s 3.7e-5, p 4.2e-6 Reproduced through the `femtowave` driver. |
+| Step doubling, 30° s | 3.1e-6 |
+| Reverse test: Bloch phase in the x wrap scaled by 1.02 must fail (> 1e-2) | fails, 1.8e-2 |
+| Reverse test: no DFT window must fail (> 1e-4) | fails, 4.4e-3 |
+| Sphere lattice: azimuth 0° vs 90°, supercell vs single cell | 1.8e-7, 1.6e-7 |
+| `femtowave --scene pbc-oblique` == the standalone solver, bit for bit (fp32: 5 cases; fp64: 2 cases) | identical |
+| Outputs of the open-space and normal-incidence periodic scenes (10 cases, both precisions) | identical with and without this scene |
 
 ### Energy conservation on a diffracting lattice
 
 Sphere lattice with diffraction (40 × 300 × 40 cells, sphere r = 12, ε = 4, on a slab; band 30–60 cells; 25° at 45),
-lossless, so R + T must be 1. Tolerance 1e-3 for max |R+T−1| over θ ≤ 50°, fixed in job 385 and never changed:
+lossless, so R + T must be 1. Tolerance 1e-3 for max |R+T−1| over θ ≤ 50°, fixed before the runs and never changed:
 
 | steps | s | p | verdict |
 |---|---|---|---|
-| 20 000 | 7.2e-2 | 1.6e-1 | red (job 385) |
-| 80 000 | 1.4e-2 | 4.1e-2 | red (job 386) |
-| 160 000 | 1.4e-3 | — | (job 386, report) |
-| **640 000** | **7.0e-5** | **1.4e-4** | **green (job 419)** |
+| 20 000 | 7.2e-2 | 1.6e-1 | exceeded the tolerance |
+| 80 000 | 1.4e-2 | 4.1e-2 | exceeded the tolerance |
+| 160 000 | 1.4e-3 | — | s only, reported without a verdict |
+| **640 000** | **7.0e-5** | **1.4e-4** | **both within tolerance** |
 
 The error falls steadily with run length. It sits at the Rayleigh anomalies and guided-mode resonances of the lattice,
 which ring for a very long time: a short run truncates them, and energy is not conserved in what was recorded. **So on a
@@ -181,3 +181,4 @@ you when it is enough. Check R + T on a lossless version of the structure before
 
 `tools/o4gate.py` is the judge used by all of these checks: `dtmm` (against the discrete TMM), `pair` (two runs),
 `cons` (max |R+T−1|).
+

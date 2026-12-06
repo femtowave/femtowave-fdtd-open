@@ -54,6 +54,10 @@ echo "== landing hero: complex Yee co-location and matched incident normalisatio
 echo "== tools/autostop_model.py: physical stop rule (stored energy), passivity, reverse test (docs/autostop.md)"
 .github/ci/autostop_checks.sh
 echo "== limitations provenance and negative cases"
-python3 -B tools/audit_limitations_provenance.py
-python3 -B tests/host/test_audit_limitations_provenance.py
+if [[ -e tools/audit_limitations_provenance.py ]]; then
+    python3 -B tools/audit_limitations_provenance.py
+    python3 -B tests/host/test_audit_limitations_provenance.py
+else
+    echo "[info] limitations provenance audit absent (private export exclusion)"
+fi
 echo "tool checks passed"

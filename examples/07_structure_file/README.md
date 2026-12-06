@@ -1,76 +1,130 @@
-# Example 7: an open-space structure from a file
+# Example 7 — An open-space structure from a file
 
-`--structure FILE` (scene code 5) builds the object of an open-space run from a JSON file of named materials and an
-ordered list of shapes, instead of the four built-in scene codes. See the [structure file format and limits](../../docs/structure_file.md). Use one GPU for a structure-file run.
+Run an open-space simulation of two silver spheres defined in a structure JSON file. The solver saves extinction, absorption and scattering spectra. The example script also reports peak wavelengths and can check sphere spectra against analytic references.
 
-```sh
-bin/femtowave --scene openspace 60000 5 140 50 45.0 --structure examples/07_structure_file/structures/ag_dimer.json
+On an RTX 3060, `run.sh b` (dimer, nanorod and box with ellipsoid) took 177 s and `run.sh a` 22 s. The recorded sphere comparison (`run.sh c`, before automatic shutoff) took about 10 min for all three spheres on an RTX 3060. [Verification record](../../docs/validation.md#against-independent-analytic--semi-analytic-references)
+
+## Input
+
+`examples/07_structure_file/structures/ag_dimer.json`
+
+```json
+{
+  "femtowave_structure": 1,
+  "units": "nm",
+  "materials": { "silver": { "file": "../../../materials/Ag_SCP_M3.json" } },
+  "objects": [
+    { "name": "particle", "shape": "sphere", "material": "silver", "center": [-22, 0, 0], "radius": 20,
+      "repeat": { "count": 2, "step": [44, 0, 0] } }
+  ]
+}
 ```
 
-The fifth positional argument (`45.0`) is the enclosing radius in nm. Every object must fit within that radius. The spectra use the corresponding reference area, Q = sigma / (pi radius_nm^2).
+| Field | Meaning |
+| --- | --- |
+| `femtowave_structure`, `units` | Format version and unit for all lengths. |
+| `materials.silver.file` | Silver material file. The path is relative to the structure JSON. |
+| `objects` | A silver sphere of radius 20 nm. `center` is measured from the domain centre. x is the direction of the incident electric field. |
+| `repeat` | Place a second copy 44 nm further along x. The centres are at −22 and +22 nm, which leaves a 4 nm gap. The pair reaches 42 nm from the centre, inside the 45.0 nm enclosing radius of the command. |
 
-## Files
+Keep the file in `examples/07_structure_file/structures/` so its material path resolves. [Structure file format and limits](../../docs/structure_file.md)
 
-| file | structure | equivalent to |
-|---|---|---|
-| `s1_drude_sphere.json` | Drude sphere, r = 40 nm (the built-in Drude values) | scene code 1 |
-| `s2_core_shell.json` | Drude shell r = 40 nm, glass core r = 25 nm | scene code 2 with `core_radius_nm` 25 |
-| `s3_dielectric_sphere.json` | eps = 2.25 sphere, r = 40 nm | scene code 3 |
-| `s4_vacuum.json` | nothing | scene code 4 |
-| `ag_sphere_file.json` | silver sphere, r = 40 nm, `materials/Ag_SCP_M3.json` | scene code 1 with `FDTD_MATERIAL_JSON` |
-| `ag_dimer.json` | two silver spheres, r = 20 nm, 4 nm gap along x (the E direction) | new |
-| `ag_nanorod.json` | silver cylinder along x, r = 10 nm, length 60 nm | new |
-| `glass_cube_on_pillar.json` | eps 2.25 box under an eps 4 ellipsoid | new |
-| `pbc_disk.json`, `pbc_film_si.json` | `--scene pbc`: a doped-Si disk (r 80 nm, 40 nm) and the 2.4 µm film of example 2 (a cylinder wider than the cell) | the built-in cylinder (flags) |
-| `pbc_sphere_center.json`, `pbc_sphere_corner.json` | `--scene pbc`: one sphere at the cell centre and at the corner (folded across the edges) | each other (same R, T) |
-| `pbc_metasurface.json` | `--scene pbc`: a silver bar on a silica spacer, 400 nm cell | new |
-| `package_stack_um.json` | a small package stack in µm: layers M1 / D1 / M2, a trace and a pad (polygons), a via between them, a polyimide layer | new (format example; the open-space run needs `radius_nm` >= its reach, 4.69 µm) |
+Files starting with `pbc_` run with `--scene pbc`, not with the open-space command below. [Structure file format](../../docs/structure_file.md)
 
-## Run and check
+| Other file in `structures/` | What it describes |
+| --- | --- |
+| `s1_drude_sphere.json` | Drude sphere, radius 40 nm (same as scene code 1). |
+| `s2_core_shell.json` | Drude shell, outer radius 40 nm, with a glass core of radius 25 nm (scene code 2 with core radius 25 nm). |
+| `s3_dielectric_sphere.json` | Dielectric sphere, radius 40 nm, with relative permittivity 2.25 (scene code 3). |
+| `s4_vacuum.json` | Empty domain (scene code 4). |
+| `ag_sphere_file.json` | Silver sphere, radius 40 nm, using the same material file as the dimer (scene code 1 with `FDTD_MATERIAL_JSON`). |
+| `ag_nanorod.json` | Silver cylinder along x, radius 10 nm and length 60 nm. |
+| `glass_cube_on_pillar.json` | Glass box under a dielectric ellipsoid. |
+| `pbc_disk.json` | Periodic doped-silicon disk, radius 80 nm and height 40 nm. |
+| `pbc_film_si.json` | Example 2's periodic 2.4 µm film, represented by a cylinder wider than the cell. |
+| `pbc_sphere_center.json` | Periodic sphere at the cell centre. |
+| `pbc_sphere_corner.json` | Periodic sphere folded across the cell edges. |
+| `pbc_metasurface.json` | Silver bar on silica in a 400 nm periodic cell. |
+| `package_stack_um.json` | Package geometry in µm with layers M1, D1 and M2, a trace, a pad, a via and polyimide. |
 
-Install the coated-sphere comparison dependency before running case `c` or the default combined run (`abc`). See the [installation guide](../../docs/install.md#1-what-you-need).
+## Run
 
-The first positional argument is a step cap (`nmax`). Automatic shutoff is enabled by default. After the source pulse clears, it compares the sum of squared electric field in the region enclosed by the CPML with its peak. Read the final `[SHUTOFF]` line in each `log.txt` for the stop reason.
+Use Bash from the repository root with a built CUDA solver and one GPU. The script needs Python 3 for the peaks. Case `c` and the default combined run also need NumPy and SciPy. If the solver is missing, the script prints `build first: tools/build_v1.sh` and exits 2. [Installation guide](../../docs/install.md#1-what-you-need)
 
-- `run.sh a` compares the built-in scenes with their file equivalents using `cmp` on the spectra files. The cap is 1000 steps per run.
-- `run.sh b` prints the peak wavelengths for EXT, ABS and SCA with a cap of 60000 steps per run. Scattering is computed as EXT − ABS.
-- `run.sh c` compares the sphere files with analytic solutions on the same 50 wavelengths from 300–900 nm (gridN 140). The differences are max|ΔEXT|/max(Qext) and max|ΔSCA|/max(Qsca). The coated-sphere run also compares with a solid Drude sphere of radius 40 nm. `run.sh c` exits 1 because of the core-shell
-  comparison; the numbers are in the verification record.
+```sh
+(mkdir -p ag_dimer_run && cd ag_dimer_run && ../bin/femtowave --scene openspace 60000 5 140 50 45.0 --structure ../examples/07_structure_file/structures/ag_dimer.json > log.txt 2>&1)
+```
 
-| File | Step cap | Reference |
-|---|---|---|
-| `s3_dielectric_sphere.json` | 30 000 | Mie, `tools/mie.py` |
-| `s1_drude_sphere.json` | 150 000 | Mie, `tools/mie.py` |
-| `s2_core_shell.json` | 150 000 | Coated sphere, `tools/mie_coated.py` |
+The solver writes `fdtd_spectra*.dat`, `build_info.txt` and `probe_timeseries.csv` into the working directory, so run it in a directory of its own and keep the log.
 
-From the repository root, run `python3 tools/mie_coated.py selftest`. The self-test compares extinction and scattering with the homogeneous-sphere solution in three limits (equal materials, vanishing core radius and zero shell thickness), with a relative tolerance of `1e-9`. It also compares scattering and absorption with the quasistatic coated-sphere solution at size parameter 0.01, with a relative tolerance of `1e-3`. The self-test runs without a solver spectrum.
+`run.sh b` runs the same dimer command (60000-step cap, enclosing radius 45.0 nm), then the nanorod and the box with ellipsoid at 34.0 nm. It deletes and recreates each structure's output directory.
 
-The historical run below predates automatic shutoff. It used 30 000 steps for c1 and 150 000 each for c2 and c3,
-with gridN 140 (1 nm cells) and 50 wavelengths from 300–900 nm.
+```sh
+examples/07_structure_file/run.sh b
+```
 
-Measured on an RTX 3060 (CUDA 12.6 build f3043c9, nfreq 50, 2026-10-31, about 10 min for all three).
+| Command | Look for |
+| --- | --- |
+| Solver | `[STRUCT]` lines list each material and expanded object with its reach, and the file hash. The last `[SHUTOFF]` line reads `stopped at step N` (fields decayed) or `nmax = N reached with E^2 still at …: not decayed` (spectrum truncated). |
+| Script | One peak summary per structure from the 60000-step runs, for example `ag_dimer  EXT peak   398.0 nm (Q 4.072), ABS peak   398.0 nm, SCA peak   410.2 nm` (RTX 3060). Q is the largest extinction efficiency. |
 
-| File | max\|ΔEXT\|/max(Qext) | max\|ΔSCA\|/max(Qsca) | EXT peak FDTD / reference |
-|---|---|---|---|
-| Dielectric sphere | 0.0225 % | 0.0214 % | 300.00 / 300.00 nm (no resonance in the band) |
-| Solid Drude sphere | 4.9774 % | 10.9610 % | 410.20 / 410.20 nm |
-| Core-shell sphere | 20.8586 % | 35.2816 % | 459.18 / 459.18 nm |
+## Results
 
-The solid-sphere reference gave differences of 94.6 % / 98.4 % for the coated sphere. Changing either coated-sphere reference radius by half a cell gave differences of 16.8–21.4 % / 31.0–35.3 %.
+The direct command writes solver files to the working directory. The script writes a directory for each structure under `examples/07_structure_file/out/`, including `ag_dimer/`. If you set `OUT`, the script uses it as the output base.
 
-## Grid spacing and wavelength sampling
+| File | What it holds |
+| --- | --- |
+| `fdtd_spectra*.dat` | Columns `lambda_nm EXT ABS SCA`. Wavelength is in nm. Extinction, absorption and scattering efficiencies are dimensionless. Efficiencies are cross sections divided by πR², where R is the enclosing radius of the command, not the spheres' geometric area. For the dimer (R = 45 nm) multiply by 6362 nm² for cross sections in nm²; for another run use its own R. |
+| `log.txt` | Solver stdout and stderr, captured by both commands. |
+| `build_info.txt` | Solver build record, the structure file's FNV-1a hash, and the resolved material file with its content hash. |
+| `probe_timeseries.csv` | `step,sumE2,sumPsi2,Ex_probe`: time-step index, raw sum of squared E samples, raw sum of squared dispersive-state components, and one Yee Ex sample. No unit conversion. |
 
-The follow-up runs used an RTX 3070 (CUDA 12.6 build 9be0772, 2026-11-05, issue #77). They compared the coated sphere with a solid Drude sphere as a control.
+This example ships no figure. Plot columns 1–2 of `fdtd_spectra*.dat` to see the extinction spectrum.
 
-| run | file | cells / wavelengths | max\|ΔEXT\|/max(Qext) | max\|ΔSCA\|/max(Qsca) |
-|---|---|---|---|---|
-| F1 | `s2_core_shell.json` | 0.5 nm (gridN 280) / 50 | 9.9310 % | 18.4523 % |
-| F1c | `s1_drude_sphere.json` | 0.5 nm (gridN 280) / 50 | 2.9344 % | 6.4759 % |
-| F2 | `s2_core_shell.json` | 1 nm (gridN 140) / 200 | 28.7873 % | 44.2199 % |
-| F2c | `s1_drude_sphere.json` | 1 nm (gridN 140) / 200 | 14.6651 % | 26.4623 % |
+### Is it right?
 
-At 50 wavelengths, both spheres had smaller EXT and SCA differences on the 0.5 nm grid. The core-shell run at 0.5 nm took 3048 s (about 50 min on an RTX 3070). The Yee grid represents both curved interfaces of the 15 nm shell as staircases. See [limitations §13](../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid).
+The dimer has no analytic reference. `run.sh b` reports its peaks without checking them. Confirm that the last `[SHUTOFF]` line reads `stopped at step N`. If it reads `nmax = N reached … not decayed`, double the first positional argument of the direct command and compare the spectra. Scattering is EXT minus ABS, so their balance is an identity, not a check. The sphere runs below check the file workflow itself against built-in scenes and analytic spectra.
 
-At 1 nm, increasing from 50 to 200 wavelengths multiplied the maximum sampled EXT / SCA differences by **1.38 / 1.25** for the core-shell sphere and **2.95 / 2.41** for the solid Drude sphere. Report the wavelength count with the comparison.
+```sh
+examples/07_structure_file/run.sh a
+examples/07_structure_file/run.sh c
+```
 
-[Verification record](../../docs/validation.md#against-independent-analytic--semi-analytic-references)
+Case `a` checks that built-in scenes and their file equivalents produce byte-identical spectra with a 1000-step cap. Case `c` compares the spectra at 50 wavelengths from 300 to 900 nm. For each channel, divide the largest absolute difference by the maximum reference efficiency. `run.sh a` prints `byte-identical` or `spectra differ` for each pair. `run.sh c` prints each comparison. With the recorded core-shell differences it exits 1. Exit code 2 means a setup or run problem; if case `a` prints `spectra differ`, also read the corresponding `log.txt` for a solver error. Current runs can stop at decay or at the cap. The recorded values come from 1 nm runs (RTX 3060, 2026-10-31) made before automatic shutoff. Your run stops when the fields decay, so the values can differ slightly.
+
+| Sphere and reference | Step cap | EXT / SCA tolerance | Recorded EXT / SCA difference | EXT peak, FDTD / reference |
+| --- | ---: | ---: | ---: | --- |
+| Dielectric, Mie | 30,000 | 3% / 3% | 0.0225% / 0.0214% | 300.00 / 300.00 nm (no resonance in band) |
+| Solid Drude, Mie | 150,000 | 10.2% / 21.1% | 4.9774% / 10.9610% | 410.20 / 410.20 nm |
+| Core-shell, coated sphere | 150,000 | 10.2% / 21.1% | 20.8586% / 35.2816% | 459.18 / 459.18 nm |
+
+The recorded core-shell differences exceeded both tolerances, but the EXT peak matched the coated-sphere reference at 459.18 nm. Compared with a solid Drude sphere, the same spectrum differed by 94.6% (EXT) and 98.4% (SCA), so the run does resolve the glass core; the staircase representation of the 15 nm shell is the likely cause (see Limits). [Verification record](../../docs/validation.md#against-independent-analytic--semi-analytic-references)
+
+## Change something
+
+| Field | Allowed values | Try this |
+| --- | --- | --- |
+| `objects[0].center` and `repeat.step` | Offsets in nm in this file. Both spheres must fit inside the enclosing radius. | Move the centres along x to change the gap. Adjust both entries to keep the pair centred. |
+| `radius_nm` (fifth positional argument) | At least the reach of the structure, with room in the grid for the source, flux box and absorbing layers. | Recheck it after moving the spheres. Changing the radius also changes the area used to normalize the spectra. |
+
+To change the gap from the command line, use the scan script (it needs NumPy; compare cross sections with the printed `sigma_ext max`, or multiply each Qext column by π times its own reach squared). It prints the peak extinction wavelength for each gap and writes `examples/07_structure_file/out/gap_scan/gap_scan.dat`, with wavelength in nm and one extinction-efficiency column per gap.
+
+```sh
+python3 examples/07_structure_file/gap_scan.py 4 8
+```
+
+## The model and the physics
+
+The dimer sits in vacuum. A pulsed plane wave travels along +z, with the electric field along x, parallel to the line joining the spheres. The grid has 140 cells per axis, each 1 nm wide. A convolutional perfectly matched layer (CPML) absorbs outgoing fields. After the source clears, automatic shutoff compares the sum of squared electric-field samples in the region enclosed by the absorbing layers with its peak. The first positional argument sets the step cap.
+
+Scene code `5` builds the objects in the order listed in the file. Where objects overlap, the later object supplies the material. This lets the glass core replace the centre of the larger Drude sphere. The 45.0 nm enclosing radius places the source and flux boxes and sets the reference area πR². Multiply an efficiency by that area to get a cross section in nm². [Manual](../../docs/manual.md)
+
+## Limits and notes
+
+- The Yee grid samples curved interfaces as staircases. With the same 50 wavelengths, using 0.5 nm cells lowered the core-shell differences to 9.9310% for EXT and 18.4523% for SCA. At 1 nm, sampling 200 wavelengths gave 28.7873% and 44.2199%. Compare spectra at the same wavelength count when assessing a grid change. [Grid and resonance limitations](../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid)
+- The package stack is a geometry-format example. In open space it needs an enclosing radius at least as large as its reach, about 4.69 µm. The dimer command uses dimensions for the dimer.
+- The coated-sphere reference has a self-test that runs without a solver spectrum.
+
+```sh
+python3 tools/mie_coated.py selftest
+```

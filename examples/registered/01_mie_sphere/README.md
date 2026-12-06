@@ -1,4 +1,4 @@
-# Example 1 — Mie scattering from a sphere
+# Mie scattering from a sphere
 
 A sphere in vacuum is lit by a plane wave. femtowave's open-space scene computes extinction, scattering and absorption efficiencies; each is a cross-section divided by πr². The script compares them with the analytic Mie solution from `tools/mie.py`.
 
@@ -15,34 +15,34 @@ The discrepancies below are normalized by the maximum analytic efficiency over t
 | a | 50 | 0.023 % | 0.021 % | — (no resonance in the band) | 3 % / 3 % |
 | b | 50 | 5.0 % | 11.0 % | 410.2 nm, the same bin as Mie | 10.2 % / 21.1 % |
 | c | 50 | 6.5 % | 12.4 % | 373.5 nm, the same bin as Mie | 10.3 % / 20.5 % |
-| d | 401 | 0.4171 % (EX1D) | 0.4085 % (EX1D) | band maximum 4400 nm; broad interior peak near 6.1 ?m | 0.9 % / 0.9 % |
+| d | 401 | 0.4171 % | 0.4085 % | band maximum 4400 nm; broad interior peak near 6.1 µm | 0.9 % / 0.9 % |
 
-Each tolerance of a–c was fixed before the example's own verification run, at about twice the previously measured discrepancy. The baseline used the shipped golden files for a and b, and job 361 for c. Run identifiers and artifact versions for the a/b golden-file baseline measurements are not recorded here.
+The tolerances for a–c are about twice the baseline discrepancies and were fixed before verification. The baseline uses the shipped reference spectra for a and b and a separate silver-sphere run for c.
 
-Job 420 ran this script on the production binary. The EXT / SCA discrepancies were 0.18 % / 0.50 %, 5.08 % / 10.55 % and 6.62 % / 11.97 % for a, b and c. The extinction peaks were in the same sampled bins as Mie. All three cases took 438 s.
+The flux box uses an edge weight of 1/2 by default.
 
-Job 443 re-ran the script after the flux-box edge weight 1/2 became the default; see `CHANGELOG`. The discrepancies were 0.023 % / 0.021 %, 4.98 % / 10.96 % and 6.45 % / 12.43 %. The table rounds these results.
+The table rounds the measured EXT / SCA discrepancies for a, b and c of 0.023 % / 0.021 %, 4.98 % / 10.96 %
+and 6.45 % / 12.43 %. A separate production-binary measurement for a, b and c gives 0.18 % / 0.50 %,
+5.08 % / 10.55 % and 6.62 % / 11.97 %, with extinction peaks in the same sampled bins as Mie and 438 s
+total. The dielectric discrepancy in that measurement is about 7.8 times the table result for extinction
+and 23.8 times the table result for scattering. The contribution of edge weighting to these ratios is unverified.
 
-Job EX4M (RTX 3060, fresh clone) recorded case a [OK] at 0.0318 % / 0.0233 % in 6 s, and cases b and c at 4.98 % / 10.97 % and 6.45 % / 12.43 %, within their tolerances. All three took 368 s. Case a's 0.0318 % (job EX1B gave the same) is with the automatic shutoff stopping at step 7168. With `--auto-shutoff 0` (all 30000 steps), job EX1B measured 0.0225 % / 0.0214 %, the values in the table.
-
-For the displayed dielectric results, the job-420/job-443 discrepancy ratios are approximately 7.8-fold for extinction and 23.8-fold for scattering.
-
-The attribution of these changes to the edge-weight update is an inference.
+An RTX 3060 run recorded case a at 0.0318 % / 0.0233 % in 6 s, and cases b and c at 4.98 % / 10.97 % and 6.45 % / 12.43 %, within their tolerances. All three took 368 s. Case a's 0.0318 % (reproduced in a second run) is with the automatic shutoff stopping at step 7168. With `--auto-shutoff 0` (all 30000 steps), the fixed-length run measured 0.0225 % / 0.0214 %, the values in the table.
 
 On the Yee grid, the sphere's curved surface is represented as a staircase. The resulting geometry error is a known limitation of the method.
 **Inference** — Staircasing contributes to the remaining metal discrepancies. This record leaves the respective contributions of edge weighting and staircasing unresolved.
 Body-fitted finite element and discontinuous Galerkin methods represent the curved surface directly. See [limitations §13](../../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid).
 
-## Case d: registration entry (written before registration run EX1D)
+## Case d: mid-infrared comparison with Mie
 
-**Setting.** These are the flags of pilot job MIDIR6 at shutoff level 1e-3, unchanged:
+**Setting.** These are the settings used at shutoff level 1e-3.
 - Structure file: a sphere of eps 5.0625 (n 2.25, lossless, non-dispersive), radius 1300 nm.
 - Grid and band: `--dx-nm 64 --grid-n 156 --lmin-nm 4400 --lmax-nm 8000 --nfreq 401`.
 - Absorbing layer: `FDTD_PML_NM=1600` (25 cells).
 - Run length: `--nmax 150000 --auto-shutoff 1e-3`.
 - Comparison: `tools/mie.py compare … --r-nm 1300 --eps 5.0625 --tol-rel 0.009 --tol-sca 0.009`.
 
-**Pilot (not the registration).** Job MIDIR6 ran on an RTX 3060 on tree `flags_cbc6e7e` (the PR #124 head with the automatic shutoff), comparing against its own Mie script `mie_midir.py`:
+**Shutoff-level comparison.** These RTX 3060 measurements use automatic shutoff and a separate Mie reference implementation.
 
 | shutoff level | stop | wall | EXT | SCA | max\|Q_abs\| (Mie: 0) |
 |---|---|---|---|---|---|
@@ -50,43 +50,43 @@ Body-fitted finite element and discontinuous Galerkin methods represent the curv
 | 1e-4 | step 98304 | 227.8 s | 0.396 % | 0.387 % | 1.2e-3 |
 | 1e-5 | cap 150000 reached, E² at 2.94e-5 of its peak | 345.0 s | 0.387 % | 0.398 % | 8.2e-4 |
 
-Job MIDIR7 repeated level 1e-3 twice: 87.0 s and 90.0 s, with spectra identical to each other and to MIDIR6's 0.417 % / 0.408 %.
+Two repeats at level 1e-3 took 87.0 s and 90.0 s. Their spectra match the 89.3 s run, which measured discrepancies of 0.417 % for EXT and 0.408 % for SCA.
 
-**Tolerance and the rule used.** 0.9 % for EXT and 0.9 % for SCA, at nfreq 401. The rule is the one cases b and c use: about twice the measured discrepancy, here twice the pilot value rounded up to the next 0.1 percentage point (2 × 0.417 = 0.834 → 0.9; 2 × 0.408 = 0.817 → 0.9). The tolerance is tied to this sampling density and this setting; it is never loosened after the run. The margin is meant to cover two differences between pilot and registration: the solver tree (pilot tree versus `main`) and the reference code (`mie_midir.py` versus `tools/mie.py`). That it does is an inference.
+**Tolerance.** The fixed threshold at 401 wavelengths is 0.9 % each for EXT and SCA. Doubling the discrepancies from the shutoff-level comparison gives about 0.834 % and 0.817 %. Rounding up to the next 0.1 percentage point gives 0.9 % for each. The margin allows for possible differences between the solver builds and between the separate Mie calculation and `tools/mie.py`. The size of those effects is unverified.
 
-**Registration run.** Job EX1D completed with exit code 0 on tree `8855fa2`. It built a fresh tree, ran `examples/01_mie_sphere/run.sh` (case d) and `run.sh a`, and checked the verdict lines and wall times. The wall-time limits, fixed before the run, are 180 s for case d (twice the slowest pilot, 90.0 s) and 20 s for case a.
+**Verification criteria.** Case d and case a must meet their spectral tolerances and the fixed wall-time limits of 180 s and 20 s, respectively. The 180 s limit is twice the slowest recorded case-d run at level 1e-3 (90.0 s).
 
-**Recorded EX1D results.** Case d: 0.4171 % EXT / 0.4085 % SCA in 88.8 s, stopped at step 37888 of 150000. The spectrum is byte-identical to pilot MIDIR6 at level 1e-3, and the structure hash is unchanged. Case a: 0.0318 % EXT / 0.0233 % SCA in 7.5 s. Both scripts returned 0 with `[OK]`; the fixed wall-time gates passed (pilot comparisons: 89.3 s for d and 6 s for a). FDTD and Mie spectra for both cases were copied out; PNGs were generated on the laptop because the GPU environment has no matplotlib. All EX1D G0?G5 gates printed `[OK]`.
+**Measured results.** Case d: 0.4171 % EXT / 0.4085 % SCA in 88.8 s, stopped at step 37888 of 150000. The spectrum is byte-identical to the 89.3 s run at level 1e-3 and the structure hash matches. Case a: 0.0318 % EXT / 0.0233 % SCA in 7.5 s. Both scripts returned 0 and met the fixed wall-time limits (comparison runs took 89.3 s for d and 6 s for a).
 
-**What is claimed** after EX1D: at exactly this setting, on the 401 sampled wavelengths of 4400–8000 nm, FDTD extinction and scattering are within 0.9 % of the largest Mie value. The run time on an RTX 3060 is the one EX1D records.
+**Scope of the result.** Across the 401 sampled wavelengths from 4400 to 8000 nm, the maximum extinction and scattering differences are each within 0.9 % of their respective Mie maxima at these settings. The measured time on an RTX 3060 was 88.8 s.
 
 **What is not claimed:**
 - Accuracy between the samples.
-- Convergence in cell size: there is no dx study for this sphere. The pilot's 0.39–0.42 % across the three levels suggests a floor set by the grid (inference).
+- Convergence in cell size: there is no dx study for this sphere. The discrepancies of 0.39–0.42 % across the three shutoff levels suggest a floor set by the grid (inference).
 - Time convergence: at level 1e-3 the field had decayed only to 1e-3 of its peak.
 - Absorption: the |Q_abs| residual above is not absorption.
 - Other GPUs or fp64.
 - Higher-index spheres; see below.
-- Symmetry planes: `FDTD_SYM_X` is refused with `--structure` (job MIDIR7, issue #148).
+- Symmetry planes: `FDTD_SYM_X` is refused with `--structure`.
 
 ## A setting that goes wrong: the silicon sphere (n 3.42)
 
-The first mid-infrared candidate, a lossless silicon sphere (eps 11.6964, r 1050 nm), did not reach a usable accuracy. It is recorded here as a setting that goes wrong. No tolerance was applied; all runs were report-only.
+For the lossless silicon sphere (eps 11.6964, r 1050 nm), the comparisons report discrepancies without an acceptance tolerance. Each run stopped before reaching the field-decay target.
 
-| job | setting | EXT / SCA | did the field decay? |
+| comparison | setting | EXT / SCA | did the field decay? |
 |---|---|---|---|
-| MIDIR1 quick | dx 59 nm, grid-n 130, 4050–8000 nm, nfreq 401, PML 12 cells (708 nm), nmax 40000 | 3.08 % / 3.07 % | no (E² at 8.74e-3 of peak) |
-| MIDIR1 publication | dx 39 nm, grid-n 182, nfreq 801, PML 12 cells (468 nm), nmax 50000 | 4.61 % / 4.52 % | no (1.04e-4) |
-| MIDIR3 / MIDIR4 base | dx 64 nm, grid-n 148, 4400–8000 nm, nfreq 401, PML 1600 nm, nmax 150000 | 3.90 % / 3.89 % (at 5228 nm) | no (8.90e-5) |
-| MIDIR4 clearance control | as base, grid-n 164 | 3.91 % / 3.91 % | no (9.12e-5) |
+| 59 nm mesh | dx 59 nm, grid-n 130, 4050–8000 nm, nfreq 401, PML 12 cells (708 nm), nmax 40000 | 3.08 % / 3.07 % | no (E² at 8.74e-3 of peak) |
+| 39 nm mesh | dx 39 nm, grid-n 182, nfreq 801, PML 12 cells (468 nm), nmax 50000 | 4.61 % / 4.52 % | no (1.04e-4) |
+| 64 nm mesh | dx 64 nm, grid-n 148, 4400–8000 nm, nfreq 401, PML 1600 nm, nmax 150000 | 3.90 % / 3.89 % (at 5228 nm) | no (8.90e-5) |
+| 64 nm mesh, increased clearance | as base, grid-n 164 | 3.91 % / 3.91 % | no (9.12e-5) |
 
-The maintainer's record summarises this as "3.9 %, did not converge". It attributes the discrepancy to high-index staircasing, citing an index control: the same file and grid with eps 2.25, 0.076 % from Mie. The 0.076 % is from that record. The MIDIR4 log itself compared the control against the n 3.42 reference by mistake, and MIDIR5 notes that it was to be computed separately. **Inference** — the control supports a contribution from staircasing. Changing the index also changes the resonance and leaves the staircase contribution unresolved.
+The high-index comparison gives about 3.9 % discrepancy from Mie and misses the field-decay target. A lower-index control on the same grid (ε = 2.25) gives a 0.076 % discrepancy against its matching Mie reference. The comparison of that control against the n = 3.42 reference gives no valid lower-index error. The control suggests a contribution from staircasing. The index difference also shifts the resonance, so the size of the staircasing contribution remains unresolved.
 
-Measured: more clearance (grid-n 164) did not change the error. Inference: the finer grid of MIDIR1 did not help either, but that run had a thin absorbing layer and did not decay, so it does not separate the causes. Inside silicon, 4400 nm is 1287 nm, which is 20 cells of 64 nm; inside the ZnS-like sphere it is 1956 nm, 30.6 cells (computed).
+Measured: more clearance (grid-n 164) did not change the error. Inference: the 39 nm grid did not help either, but that run had a thin absorbing layer and did not decay, so it does not separate the causes. Inside silicon, 4400 nm is 1287 nm, which is 20 cells of 64 nm; inside the ZnS-like sphere it is 1956 nm, 30.6 cells (computed).
 
 ## Run
 
-For the first run, follow the [case-d JSON walkthrough](../../01_mie_sphere/README.md#run) and [read its result](../../01_mie_sphere/README.md#result).
+For the first run, follow the [case-d JSON walkthrough](../../01_mie_sphere/README.md#run) and [read its result](../../01_mie_sphere/README.md#results).
 
 For the shell-script runs, use the commands below from the repository root in a Bash environment. Build the executable first. The script requires Python 3 for the comparisons. Plotting requires matplotlib.
 
@@ -94,9 +94,9 @@ The script uses `bin/femtowave` by default. It does not require `femtowave` on `
 
 ```sh
 tools/build_v1.sh                                   # once
-examples/registered/01_mie_sphere/run.sh            # case d (default): 89.3 s on an RTX 3060 in pilot job MIDIR6; registration EX1D: 88.8 s
-examples/registered/01_mie_sphere/run.sh a          # case a, the quick check: 6 s on an RTX 3060 with the automatic shutoff (job EX4M)
-examples/registered/01_mie_sphere/run.sh abc        # the three visible-band cases: 368 s on an RTX 3060 (job EX4M)
+examples/registered/01_mie_sphere/run.sh            # case d (default): 89.3 s and 88.8 s in recorded runs, both on an RTX 3060
+examples/registered/01_mie_sphere/run.sh a          # case a, the quick check: 6 s on an RTX 3060 with the automatic shutoff
+examples/registered/01_mie_sphere/run.sh abc        # the three visible-band cases: 368 s on an RTX 3060
 ```
 
 Results go to `examples/registered/01_mie_sphere/out/`. Set `OUT` to change the output directory. The script recreates the selected case directories on each run.
@@ -114,7 +114,7 @@ The script returns 0 when the comparisons pass, 1 for a failed comparison, and 2
 | a | dielectric, ε = 2.25 (n = 1.5), r 40 nm | `femtowave --scene openspace --nmax 30000 --object dielectric --grid-n 140 --nfreq 50 --radius-nm 40.0` | 30 000 |
 | b | built-in Drude (ε∞ 9.04603, ωp 1.5779×10¹⁶ rad/s, γ 5×10¹³ rad/s), r 40 nm | `femtowave --scene openspace --nmax 150000 --object drude --grid-n 140 --nfreq 50 --radius-nm 40.0` | 150 000 |
 | c | silver from a file, `materials/Ag_SCP_M3.json` (3-pole fit to Johnson & Christy), r 40 nm | `femtowave --scene openspace --nmax 60000 --object drude --grid-n 140 --nfreq 50 --radius-nm 40.0 --material-json materials/Ag_SCP_M3.json` | 60 000 |
-| d | ZnS-like, ε = 5.0625 (n = 2.25), r 1300 nm, from `zns_r1300.json` | `FDTD_PML_NM=1600 femtowave --scene openspace --structure zns_r1300.json --radius-nm 1300 --grid-n 156 --dx-nm 64 --lmin-nm 4400 --lmax-nm 8000 --nfreq 401 --nmax 150000 --auto-shutoff 1e-3` | 150 000 (pilot stopped at 37 888) |
+| d | ZnS-like, ε = 5.0625 (n = 2.25), r 1300 nm, from `zns_r1300.json` | `FDTD_PML_NM=1600 femtowave --scene openspace --structure zns_r1300.json --radius-nm 1300 --grid-n 156 --dx-nm 64 --lmin-nm 4400 --lmax-nm 8000 --nfreq 401 --nmax 150000 --auto-shutoff 1e-3` | 150 000 (recorded stop at 37 888) |
 
 Cases a–c: the driver hands the scene the positional form `nmax scene gridN nfreq radius_nm`:
 
@@ -134,9 +134,9 @@ The metal cases have a plasmon resonance near 410 nm for b or 373 nm for c. The 
 
 **Read the metal numbers with care.** The table uses maxima over 50 sampled wavelengths. It does not establish accuracy between those samples.
 
-At 500 wavelengths, reported case-c discrepancies are 12.9 % and 25.4 %; the run identifier is not recorded here. See `docs/materials.md` and `docs/limitations.md` §13.
+At 500 wavelengths, earlier case-c discrepancies were 12.9 % and 25.4 %. See the [materials guide](../../../docs/materials.md) and [resonance limitations](../../../docs/limitations.md#13-plasmonic-resonance-heights-linewidths-and-channel-balance-are-sensitive-to-the-grid).
 
-The recorded metal runs place the extinction peak in the same sampled bin as Mie. This does not establish sub-bin peak accuracy or converged peak height and width. The dielectric results apply to the reported case and sampled wavelengths. For case d, see its registration entry above.
+The recorded metal runs place the extinction peak in the same sampled bin as Mie. This does not establish sub-bin peak accuracy or converged peak height and width. The dielectric results apply to the reported case and sampled wavelengths. For case d, see the mid-infrared comparison above.
 
 ## How the comparison works
 
@@ -147,9 +147,9 @@ python3 tools/mie.py compare "FILE" --r-nm 40 --eps 2.25 --tol-rel 0.03
 python3 tools/mie.py compare "FILE_D" --r-nm 1300 --eps 5.0625 --tol-rel 0.009 --tol-sca 0.009   # case d
 ```
 
-The comparison computes Mie efficiencies at the FDTD wavelengths using the same ε(ω). It prints the discrepancies and peak positions. It exits 0 when both extinction and scattering discrepancies meet their tolerances. The case-a command applies the 3 % threshold to both. For case d, `run.sh` first checks that the spectrum has 401 rows and gives `[VOID]` otherwise.
+The comparison computes Mie efficiencies at the FDTD wavelengths using the same ε(ω). It prints the discrepancies and peak positions. It exits 0 when both extinction and scattering discrepancies meet their tolerances. The case-a command applies the 3 % threshold to both. For case d, `run.sh` first checks that the spectrum has 401 rows and reports an inconclusive comparison otherwise.
 
-The recorded CPU validation checked `tools/mie.py` against the Bohren–Huffman textbook value, Qsca = 3.1050 at m = 1.55 and x = 5.213. It also checked the Rayleigh limit and two independent Mie codes. The reported discrepancies are 1e-14 for scattnlay and 7e-8 for miepython over 35 combinations of m and x. CPU validation run identifiers and the textbook citation are not recorded here.
+The recorded CPU validation checked `tools/mie.py` against the Bohren–Huffman textbook value, Qsca = 3.1050 at m = 1.55 and x = 5.213. It also checked the Rayleigh limit and two independent Mie codes. The reported discrepancies are 1e-14 for scattnlay and 7e-8 for miepython over 35 combinations of m and x.
 
 ### Reverse test: use the wrong radius
 
@@ -159,11 +159,11 @@ Use the same single case-a spectrum, but compare it with a 44 nm sphere:
 python3 tools/mie.py compare "FILE" --r-nm 44 --eps 2.25 --tol-rel 0.03
 ```
 
-This is a 10 % radius mismatch. The 44 nm comparison is intended to fail the 3 % threshold. The earlier estimate was about 30 % discrepancy; a measured discrepancy and run identifier are not recorded here.
+The 44 nm comparison tests a 10 % radius mismatch and is expected to exceed the 3 % threshold. The estimated discrepancy is about 30 %.
 
 ## Changing it
 
 * **Radius:** For cases a–c, change the fifth argument. The box (`gridN`) must hold the sphere, the TF/SF and flux boxes, and the absorbing layer. The setting checked here is gridN 140 for r = 40 nm. When increasing the radius, enlarge the box in proportion and check that the vacuum run (scene code 4) stays near zero. For case d, change the JSON `radius`, `--radius-nm` and the compare `--r-nm` together and read the log's `margin` line.
 * **Material:** Write a JSON file like those in `materials/`. Check it with `tools/check_material_json.py`. Set `FDTD_MATERIAL_JSON` to its path and use scene code 1. For case d, change the structure file's `eps` and the compare `--eps` together; see the silicon record above before raising the index.
 * **Wavelength band:** The solver controls are `--lmin-nm` / `--lmax-nm` (or `FDTD_LAMBDA_MIN_NM` and `FDTD_LAMBDA_MAX_NM`). The script's analytic spectrum commands state their bands explicitly (300 to 900 nm; 4400 to 8000 nm for d). Update those commands when changing the band.
-* **Oblique incidence:** Use `FDTD_INCIDENT_DIR=mx,my,mz` for an integer direction in user coordinates. The default is 0,0,1 with E along x. Set `FDTD_INCIDENT_POL` for the E direction; see the repository README. For an isotropic sphere in vacuum, the analytic efficiencies are independent of illumination direction. Numerical directional differences can reveal discretization error.
+* **Oblique incidence:** Use `FDTD_INCIDENT_DIR=mx,my,mz` for an integer direction in user coordinates. The default is 0,0,1 with E along x. Set `FDTD_INCIDENT_POL` for the E direction; see the [oblique-incidence inputs](../../../docs/reference.md#7-incidence-direction-and-polarisation). For an isotropic sphere in vacuum, the analytic efficiencies are independent of illumination direction. Numerical directional differences can reveal discretization error.

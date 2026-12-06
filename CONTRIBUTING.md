@@ -9,8 +9,8 @@ Contributions use the same license.
    describe the change and how to verify it.
 2. Sign off every commit with `git commit -s` to certify the Developer Certificate of
    Origin (DCO). Keep personal data, host names and machine-local paths out of repository files.
-3. Record each acceptance gate in the pull request before running it. Include the case,
-   metric, threshold and run procedure. Report the measured values, commands and run
+3. Before running a check, write down the case, reference, metric, acceptance limit
+   and run procedure in the pull request. Report the measured values, commands and run
    conditions. Keep the original thresholds and report failed or inconclusive checks as such.
 4. Required CI checks must pass before merge. The maintainer also arranges GPU validation
    for changes to the solver, a scene, an example's measured results or a throughput claim.

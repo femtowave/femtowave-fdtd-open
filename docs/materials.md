@@ -7,11 +7,7 @@ general — it accepts this project's schema and nothing else, and any surprise 
 rather than defaulted, because every field it reads feeds the stability and passivity
 checks.
 
-The built-in default is the single-pole Drude silver, and **supplying a JSON file is
-additive: it does not change the default**, so the golden cases stay bit-identical and the
-acceptance basis does not move. That is tested, not asserted — with no file supplied, all
-four golden cases are bit-identical to a build without the reader, and the shipped file
-reproduces an earlier gated run bit for bit.
+The built-in default is single-pole Drude silver. With no file supplied, four validation cases reproduced their reference outputs bit for bit. The shipped Drude JSON file also reproduced an earlier validation run bit for bit.
 
 ```sh
 tools/check_material_json.py materials/Ag_JC1972_5P.json   # validate before use
@@ -27,16 +23,14 @@ tools/check_material_json.py materials/Ag_JC1972_5P.json --strict   # fail on no
 | `Ag_JC1972_5P.json` | pole-residue | 5 | 1.0 | pre-existing project fit to Johnson & Christy 1972 |
 | `Ag_SCP_M3.json` | pole-residue | 3 | 3.53020 | supplied fit to the same measurement |
 | `Au_RP_M3.json` | pole-residue | 3 | **0.60579** | **`eps_inf < 1` — see CFL below** |
-| **`Ag_JC1972_4P.json`** | pole-residue | 4 | 0.98020 | **recommended silver** for new runs (see below) |
-| **`Au_JC1972_4P.json`** | pole-residue | 4 | 0.98020 | **recommended gold** for new runs (see below) |
-| `Si_Green2008_3P.json` | pole-residue | 3 | 1.74215 | intrinsic crystalline silicon, 300 K, 300-1100 nm (grating example #70) |
-| `SiO2_Franta_2P.json` | pole-residue | 2 | 1.27485 | **e-beam-evaporated SiO2 film, not fused silica**, 300-1100 nm (grating example #70) |
+| **`Ag_JC1972_4P.json`** | pole-residue | 4 | 0.98020 | **recommended silver** (see below) |
+| **`Au_JC1972_4P.json`** | pole-residue | 4 | 0.98020 | **recommended gold** (see below) |
+| `Si_Green2008_3P.json` | pole-residue | 3 | 1.74215 | intrinsic crystalline silicon, 300 K, 300-1100 nm |
+| `SiO2_Franta_2P.json` | pole-residue | 2 | 1.27485 | **e-beam-evaporated SiO2 film, not fused silica**, 300-1100 nm |
 
 ### Recommended files: `Ag_JC1972_4P.json` and `Au_JC1972_4P.json` (2026-10-30)
 
-Both are 4-pole fits to Johnson & Christy 1972 over 200-2000 nm, supplied by the project owner. They replace
-`Ag_SCP_M3.json` and `Au_RP_M3.json` for new runs; the old files stay because shipped examples, tests and the
-validator's self-test use them (switching those is a separate change with its own GPU re-validation).
+Both are 4-pole fits to Johnson & Christy 1972 over 200-2000 nm. Some examples and checks use the earlier `Ag_SCP_M3.json` and `Au_RP_M3.json` fits. Use the material file named in the example when reproducing its measurements.
 
 | file | passive 0.1-20 um | `Smax` (3-D) | relative eps error vs the J&C table, 200-2000 nm | 300-1100 nm |
 |---|---|---|---|---|
@@ -46,9 +40,11 @@ validator's self-test use them (switching those is a separate change with its ow
 | `Au_JC1972_4P` | yes | 0.5716 | 3.0 % rms (median 2.7 %) | 3.2 % rms (median 2.8 %) |
 | `Au_RP_M3` (old) | yes | 0.4494 (rejected at `S = 0.5`) | 7.5 % rms (median 4.9 %) | 5.2 % rms (median 2.9 %) |
 
-### `Si_Green2008_3P.json` and `SiO2_Franta_2P.json` (grating example, #70)
+Error = |eps_fit - eps_data| / |eps_data| at the 45 tabulated J&C points in 200-2000 nm (25 in 300-1100 nm). Both 4-pole files pass `tools/check_material_json.py --strict --band 200 2000` at `S = 0.5`. The [solar absorber planar comparison](../examples/registered/05_solar_absorber/README.md#baseline-measurements) uses `Au_JC1972_4P.json` in both FDTD and TMM.
 
-Fits supplied by the project owner, to these tables (refractiveindex.info database, page names in brackets):
+### `Si_Green2008_3P.json` and `SiO2_Franta_2P.json`
+
+The files were fitted to these tables (refractiveindex.info database, page names in brackets):
 
 * **Si:** M. A. Green, "Self-consistent optical parameters of intrinsic silicon at 300 K including temperature
   coefficients", *Sol. Energy Mater. Sol. Cells* **92**, 1305-1310 (2008), doi:10.1016/j.solmat.2008.06.009
@@ -65,13 +61,8 @@ Relative eps error, |eps_fit - eps_data| / |eps_data|, on the tables the fits we
 max 3.0 % (at 370 nm); SiO2 below 0.01 % everywhere. **These numbers were supplied with the fits; the tables and the
 fitting code are not in this repository**, so they cannot be reproduced from it alone. They were recomputed from the
 same tables outside the repository on 2026-11-01 (Si 0.449 / 0.168 / 2.96 %, SiO2 at most 0.005 %). Both files pass
-`--strict --band 300 1100`. For the example gates the fit error does not enter: the references read the same files as the
+`--strict --band 300 1100`. For the example comparisons the fit error does not enter: the references read the same files as the
 solver.
-
-Error = |eps_fit - eps_data| / |eps_data| at the 45 tabulated J&C points in 200-2000 nm (25 in 300-1100 nm). Both new
-files pass `tools/check_material_json.py --strict --band 200 2000` at `S = 0.5`. They have no registered anchor yet
-(the self-test lists them as SKIPPED), and no FDTD run has used them yet: until the examples are re-validated with
-them, the shipped results quoted below still refer to the old files.
 
 Two silver fits to the *same* measurement are shipped on purpose. Their `eps(w)` differ by
 only ~1.75% in the median, but the observable spectra differ far more than that: the
@@ -96,14 +87,10 @@ Evaluating that literally gives **Im(eps) < 0**. This project stores DFT accumul
 `e^{+iwt}` phasors, so a passive material must have **Im(eps) > 0**: every reader returns the
 complex conjugate of that sum. The file also declares `"convention"` (whether it stores a_i, c_i
 or their conjugates), but that field does not change eps: conjugating a_i and c_i only swaps the
-two terms of each pair. Until issue #84, `tools/check_material_json.py` conjugated only for
-`"tidy3d"` files and returned the conjugate, an amplifying material, for `"project"` files;
-`tools/tool_checks` now compares it with `tools/mie.py` on every file in `materials/`.
+two terms of each pair. The [host tool checks](../.github/ci/tool_checks.sh) compare it with `tools/mie.py` on every file in `materials/`.
 
-This is not a hypothetical. The validator's self-test reproduced `lambda(Re eps = -2)` for
-all four models to 0.01 nm and *then* returned `k = -2.1010` where the record says
-`+2.1010`. **A sign error that leaves the real part perfect survives an eyeball and then
-quietly inverts absorption.** That is why check [1] exists and why it runs first.
+**A sign error can leave the real part exact while inverting absorption** (for example `k = -2.1010` instead of
+`+2.1010` with `lambda(Re eps = -2)` correct to 0.01 nm). Check [1] therefore tests the sign first.
 
 ## Pole-residue input from Python
 
@@ -143,7 +130,7 @@ With explicit pairs, `convention` describes the supplied coefficients, which may
 be complex numbers or `[Re, Im]` pairs. A dictionary supplies its own convention.
 
 The builder writes a named `pole_residue` entry with `convention`, `eps_inf` and
-`poles`. Solver support for reading this inline entry is pending. Use the existing
+`poles`. The solver requires a separate material file for this entry. Use the
 `Structure.material_file()` route when running the solver with a material file.
 
 ## Passivity over the whole spectrum (read before long or broadband runs)
@@ -166,7 +153,7 @@ The shipped runs with `Ag_SCP_M3.json` (300-900 nm, example 1 case c) are not af
 run with long-wavelength content or a long ring-down can gain energy there (an inference: not measured). For such
 runs use `Ag_JC1972_5P.json`, or refit. `tools/check_material_json.py` reports this as check [5] (a warning;
 `--strict` makes it a failure), and its self-test must find the non-passive band of `Ag_SCP_M3.json` (from
-1126 nm) and none in the other registered fits.
+1126 nm) and none in the other fits tested.
 
 ## CFL: `eps_inf < 1` is stricter than vacuum
 
@@ -185,20 +172,16 @@ physical high-frequency limit, and it can come out below 1 — gold here is 0.60
 
 `tools/check_material_json.py materials/Au_RP_M3.json` fails on purpose. At `S = 0.5`
 gold amplifies by 2.4634 per step and overflows fp64 in 787 steps (fp32: 98), so a
-solver-side FATAL naming the required Courant number is far more useful than a screen of
-NaNs. The solver-side guard **has been shown to fire, for the right reason**: it stops with
-`centered-Q stability condition not satisfied (3S^2/eps_min > 1)`, reporting
+solver-side stability check stops the run before overflow. It reports
+`centered-Q stability condition not satisfied (3S^2/eps_min > 1)` with
 `eps_min = 0.605789`, `nu^2 = 1.238054`, margin `-23.805%`.
 
-That "for the right reason" is not padding. An earlier attempt also ended in a FATAL and a
-non-zero exit code, and looked like a pass — but the message was `could not open the
-material file`: the run never reached the CFL check. A reverse test has to check *why* a
-program failed, not only that it did.
+The diagnostic identifies whether the run reached the stability check. A missing material file
+also produces a nonzero exit, with the diagnostic `could not open the material file`.
 
 ## What is and is not established
 
-The complex-pole path **has now been run against an external reference and passed**, once.
-Here is exactly what that does and does not mean.
+An earlier complex-pole sphere run met the limits of a 50-wavelength Mie comparison.
 
 ### What was checked
 
@@ -213,7 +196,7 @@ Tolerances were fixed **before the run** at twice what the same solver, sphere a
 already measured against Mie for the Drude silver (5.12% and 10.21%), and were not moved
 afterwards.
 
-| gate | result | criterion |
+| check | result | criterion |
 |---|---|---|
 | convergence, `nmax` 60000 vs 30000 | 0.881% | <= 1% (precondition) |
 | `max\|dEXT\|/max(Qext)` | **6.61%** | <= 10.3% |
@@ -230,9 +213,7 @@ finer grid, gives **12.88%** in extinction and **25.40%** in scattering — roug
 large, and outside the tolerances above. Subsampling the fine result back down to 50 points
 reproduces the coarse numbers (6.67% / 11.86%), so this is purely a sampling effect: a
 `max over samples` metric cannot see what happens between samples, and therefore always
-under-reports. The gate above was run and judged honestly, but **its pass is a statement
-about a 50-point comparison, not about the continuous spectrum**, and a tolerance carried
-over from another run only means the same thing at the same sampling density.
+under-reports. The comparison above establishes agreement at the 50 sampled wavelengths. A tolerance carried over from another run is comparable at the same sampling density.
 
 The reference itself was then checked against **scattnlay**, a third-party Mie
 implementation, on a 0.02 nm grid: the peak positions and full widths at half maximum agree
@@ -253,21 +234,16 @@ rather than by eye.
 * **It is not better than the Drude case.** 6.61% in extinction is *worse* than the 5.12%
   measured for Drude silver on the same sphere; it passes because the tolerance was set at
   twice the measured value, not because the agreement improved.
-* **Absorption is off by 30.03% at 50 points, 46.61% at 500** (reported, not gated) — and
-  the reason is now understood well enough to say what the number is *not*.
-  **Absorption is not measured. It is `EXT - SCA`**, identically, on both sides of the
-  comparison: `max|EXT - (ABS + SCA)|` is 1.8e-15 in the solver's own output and exactly
+* **Absorption is off by 30.03% at 50 points, 46.61% at 500** (reported without an acceptance threshold). Both sides calculate absorption as `EXT - SCA`. `max|EXT - (ABS + SCA)|` is 1.8e-15 in the solver's own output and exactly
   zero in the Mie reference, so the absorption error is, term for term, the difference of
   the extinction and scattering errors. Since peak extinction and scattering are 5.13x and
   4.43x peak absorption here, that difference is structurally amplified: the measured
   46.61% sits under a bound of 178% implied by the other two. **A criterion on absorption
   is a criterion on extinction and scattering, weighted badly.**
-  An earlier guess — that a single resonance shift of ~2.3 nm explained the 30% — was
-  written down as a prediction and **refuted**. Measured at 500 points, the extinction peak
-  is red-shifted 4.59 nm, the absorption peak red-shifted 28.85 nm, and the scattering peak
-  **blue**-shifted 5.48 nm. Three peaks moving different ways by different amounts is not
-  one shift.
-* **What that measurement did find is worth more than the guess it killed.** The solver puts
+  At 500 points, the extinction peak is red-shifted 4.59 nm, the absorption peak is red-shifted
+  28.85 nm, and the scattering peak is blue-shifted 5.48 nm. These shifts rule out a common
+  shift of about 2.3 nm as an explanation for the roughly 30% discrepancy.
+* **Extinction and scattering peak at different wavelengths.** The solver puts
   its extinction and scattering resonances **9.81 nm apart**; Mie puts them **0.26 nm**
   apart. Peak extinction comes out at 0.911x the Mie value and peak scattering at 0.836x —
   both low, by different amounts — which is exactly what makes their difference, the
@@ -280,26 +256,24 @@ rather than by eye.
   discretisation error, or extrapolating a convergence order from it, would require doubling
   `nmax` again first.
 
-### The degenerate gate, and why it is recorded as inconclusive
+<a id="the-degenerate-gate-and-why-it-is-recorded-as-inconclusive"></a>
 
-Before the physics check, the complex branch was exercised in a degenerate way: force it on
-for an all-real pole set and require bit-identical output. That gate went through four
-attempts and is recorded honestly as **no valid verdict**, even though its substance holds:
+### All-real pole comparison and its limits
 
-* the equality does hold, and was reproduced three times, but only once floating-point
-  **FMA contraction is disabled** (`-fmad=false`). Under the production flags the two paths
+The comparison requires bit-identical output from the real and forced-complex updates for an
+all-real pole set. Across four attempts, the comparison was **inconclusive**.
+
+* Bit equality was reproduced three times with floating-point
+  **FMA contraction disabled** (`-fmad=false`). Under the production flags the two paths
   differ by ~1e-6 relative, because `fma(a,b,c)` rounds once where `a*b + c` rounds twice.
-  A term that is exactly zero still changes the expression tree;
-* the branch demonstrably **does execute** — two independent reverse tests, each registered
-  in advance as "must turn red", both turned red;
-* but no single pre-registration came out fully green (one of them carried an extra
+  A term that is exactly zero still changes the expression tree.
+* Two independent reverse tests confirmed that the forced-complex update runs. Both exceeded
+  their respective preset limits as required.
+* No individual comparison met every requirement (one included an extra
   magnitude prediction that was wrong by five orders of magnitude, because the injected
   perturbation changed the *material* rather than perturbing the arithmetic).
 
-So the claim rests on accumulated evidence rather than on one clean gate, and it is labelled
-that way rather than given a green light it did not earn.
-
-### Still not done
+### Open validation questions
 
 * `eps(w)` has not been compared against the originating published pole-residue model to 1e-12 on the host;
 * no CCPR material has been checked at a second radius, grid spacing, or geometry.

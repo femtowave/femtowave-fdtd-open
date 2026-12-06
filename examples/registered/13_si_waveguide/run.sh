@@ -3,7 +3,7 @@
 # failed or could not be judged.
 # S1 tolerance fixed 2026-11-19 12:51Z (UTC) before any S1 run
 #     run.sh              quick setting: one fp32 run, width 0.50 um, judged by tools/wg_gate.py --profile gpu32 (W1-W5)
-#     run.sh validate     the five registered runs and checks (W1-W5, E1, E2, h_sign reverse test); EX13_S1=1 adds S1
+#     run.sh validate     the five registered runs and checks (W1-W5, E1, E2, h_sign reverse test); WAVEGUIDE_SLAB_CHECK=1 adds the analytic slab check
 set -u
 
 MODE=${1:-quick}
@@ -11,8 +11,9 @@ case "$MODE" in
     quick|validate) ;;
     *) echo "VOID: unknown mode '$MODE' (use: run.sh | run.sh validate)" >&2; exit 2 ;;
 esac
-if [[ "$MODE" == quick && "${EX13_S1:-0}" == 1 ]]; then
-    echo "VOID: EX13_S1=1 needs 'run.sh validate'" >&2; exit 2
+SLAB_CHECK="${WAVEGUIDE_SLAB_CHECK-${EX13_S1:-0}}"
+if [[ "$MODE" == quick && "$SLAB_CHECK" == 1 ]]; then
+    echo "VOID: WAVEGUIDE_SLAB_CHECK=1 needs 'run.sh validate'" >&2; exit 2
 fi
 
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 2
@@ -132,7 +133,7 @@ if [[ "$rc" -eq 0 ]]; then
     record_status "$?"
 fi
 
-if [[ "${EX13_S1:-0}" == 1 ]]; then
+if [[ "$SLAB_CHECK" == 1 ]]; then
     slab="$RUN/w8.0_s1_fp64.dat"
     (
         # Preserve total lateral cladding:

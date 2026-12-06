@@ -17,37 +17,37 @@ structures at normal or oblique incidence and a straight strip waveguide, in fp3
 femtowave v0 has four FDTD solvers (one program, selected with `--scene`) and three supporting tools.
 ● = the solver you run for that application · ○ = supporting role (mode launch, design loop or comparison)
 
-| Solver | Computes | Nanoparticles & scatterers | Metasurfaces, gratings & thin films | Plasmonic absorbers | Silicon photonics & inverse design |
+| Solver | Computes | Nanoparticles & isolated scatterers | Periodic structures | Silicon photonics | Inverse design |
 |:--|:--|:-:|:-:|:-:|:-:|
-| **FDTD `openspace`** (GPU) | extinction, absorption and scattering efficiencies over a band; opt-in far-field pattern at one frequency | ● | | | ○ field solves of the design example |
-| **FDTD `pbc`** (GPU) | R and T of a periodic cell at normal incidence, A = 1 − R − T; opt-in field slices; objects on a glass substrate | | ● | ● | |
-| **FDTD `pbc-oblique`** (GPU; also a CPU build) | R and T at oblique incidence for lossless layers and periodic spheres; total or order-resolved | | ● | | |
-| **FDTD `waveguide`** (GPU) | one straight strip: TE0 launch, power flux and forward/backward TE0 amplitudes at monitor planes | | | | ● |
-| **Mode solver** (host) | effective index and profile of the strip mode used for the launch | | | | ○ |
-| **Adjoint optimiser** (Python, SciPy) | objective and gradient for an open-space design region; L-BFGS-B updates (example: one permittivity value) | | | | ● |
-| **Reference tools** (Python) | Mie (also coated spheres), transfer matrix, RCWA, analytic slab mode | ○ Mie | ○ TMM, RCWA | ○ TMM (planar stack) | ○ slab mode (wide strip) |
+| **FDTD `openspace`** (GPU) | extinction, absorption and scattering efficiencies over a band; opt-in far-field cuts at one frequency | ● | | | ○ forward and adjoint field solves |
+| **FDTD `pbc`** (GPU) | R and T at normal incidence, with A = 1 − R − T; objects on a glass substrate | | ● | | |
+| **FDTD `pbc-oblique`** (GPU; also a CPU build) | R and T for lossless layers and periodic spheres at oblique incidence; incidence angle at each wavelength | | ● | | |
+| **FDTD `waveguide`** (GPU) | one straight strip with a TE0-like launch, power flux and forward/backward mode amplitudes at monitor planes | | | ● | |
+| **Mode solver** (host) | effective index and transverse profile of the strip launch mode | | | ○ | |
+| **Adjoint optimiser** (Python, SciPy) | objective and gradient for the open-space design example; L-BFGS-B updates one permittivity value | | | | ● |
+| **Reference tools** (Python) | Mie theory (including coated spheres), transfer matrix, RCWA and analytic slab mode | ○ Mie | ○ TMM, RCWA | ○ slab mode (wide strip) | |
 
 ### Feature progress
 
-Progress applies to the feature scope shown. “Done” means that implementation has merged. The periodic, oblique and waveguide scenes are previews in v0, with full releases planned for v1.
+Progress applies to the feature scope shown. The v1 column shows progress in the development code: “implemented” or “in progress”. The periodic, oblique and waveguide scenes are previews in v0, with full releases planned for v1.
 
 | Feature | v0 (current) | v1 progress |
 |:--|:--|:--|
-| Open-space scattering (`openspace`) | Main function | done |
-| Normal-incidence periodic (`pbc`) | Preview for reflection and transmission | done |
-| Oblique periodic with Bloch boundaries (`pbc-oblique`) | Preview with fixed in-plane wavevector | done |
+| Open-space scattering (`openspace`) | Main function | implemented |
+| Normal-incidence periodic (`pbc`) | Preview for reflection and transmission | implemented |
+| Oblique periodic with Bloch boundaries (`pbc-oblique`) | Preview with fixed in-plane wavevector | implemented |
 | Oblique incidence in the shared `pbc` scene | Use `pbc-oblique` | in progress |
-| Straight strip waveguide (`waveguide`) | Preview with mode launch and projection | done |
-| Graded (non-uniform) grid | Open-space grading and periodic z grading | done |
+| Straight strip waveguide (`waveguide`) | Preview with mode launch and projection | implemented |
+| Graded (non-uniform) grid | Open-space grading and periodic z grading | implemented |
 | Lateral grading in `pbc` | Uniform x and y spacing | in progress |
-| Automatic shutoff | Open-space field decay and normal-incidence periodic R/T and field decay | done |
+| Automatic shutoff | Open-space field decay and normal-incidence periodic R/T and field decay | implemented |
 | Temporal blocking | v1 feature (not in this repository) | measured for normal-incidence periodic and open space (performance table below); oblique and waveguide planned |
-| Multi-GPU | Same-node support for open space and selected normal-incidence periodic runs | done |
-| Dispersive materials (Drude/PLRC) | Drude in open space and normal-incidence periodic. PLRC in normal-incidence periodic | done |
-| Mirror symmetry | Open-space PEC/PMC and selected normal-incidence periodic quarter cells | done |
-| Structure files / JSON runs | Coverage varies by scene | done |
-| Resolved geometry and material summaries for structure-file runs | Existing scene logs and run manifests | validated, awaiting merge |
-| Monitors (flux, field, NTFF, modal) | Scene-specific flux and field outputs, opt-in open-space NTFF and waveguide modal monitors | done |
+| Multi-GPU | Same-node support for open space and selected normal-incidence periodic runs | implemented |
+| Dispersive materials (Drude/PLRC) | Drude in open space and normal-incidence periodic. PLRC in normal-incidence periodic | implemented |
+| Mirror symmetry | Open-space PEC/PMC and selected normal-incidence periodic quarter cells | implemented |
+| Structure files / JSON runs | Coverage varies by scene | implemented |
+| Resolved geometry and material summaries for structure-file runs | Existing scene logs and run manifests | in progress |
+| Monitors (flux, field, NTFF, modal) | Scene-specific flux and field outputs, opt-in open-space NTFF and waveguide modal monitors | implemented |
 | Standing physics regression check | Individual physics checks | in progress |
 
 What each FDTD scene accepts:
@@ -155,65 +155,30 @@ run in a manifest.
 
 ### Nanoparticles and isolated scatterers
 
-*You want to know how strongly a particle (dielectric or metal; a sphere, a dimer, a rod, a coated sphere) scatters and
-absorbs light across a band.*
+Use `--scene openspace` to see how a dielectric or metal particle scatters and absorbs light across a band. Start with a built-in sphere or describe a dimer, rod or coated sphere in a structure file. You get extinction, absorption and scattering efficiencies, normalised by the area of a circle with the reference radius. Multiply by that area to recover cross-sections. An optional far-field output gives angular cuts at one frequency. Metals use the built-in Drude model or one pole-residue material file. Curved surfaces are staircased on the grid, so for metals and narrow peaks compare finer cells, finer wavelength sampling and a longer run.
 
-- **Set up:** `--scene openspace`; the particle from a built-in object or a [structure file](docs/structure_file.md);
-  a metal from the built-in Drude model or one pole-residue material file.
-- **You get:** extinction, absorption and scattering efficiencies over the band (multiply by the geometric cross-section
-  for cross-sections); with `FDTD_FARFIELD`, the far-field scattering pattern at one frequency.
-- **Start here:** `examples/01_mie_sphere/run.sh a` (glass sphere against Mie theory), then
-  [Example 1](examples/01_mie_sphere/README.md) and [Example 7](examples/07_structure_file/README.md) (dimer, rod,
-  coated sphere).
-- **Good to know:** curved surfaces are staircased on the Yee grid. For metals and narrow resonances, compare finer
-  cells, finer wavelength sampling and a longer run before relying on a peak.
+Start here: [examples/01_mie_sphere/README.md](examples/01_mie_sphere/README.md) — quick check: `examples/01_mie_sphere/run.sh a`  
+Structure-file route: [examples/07_structure_file/README.md](examples/07_structure_file/README.md)
 
-### Metasurfaces, gratings and thin films
+### Periodic structures
 
-*You want the reflection, transmission and absorption of a structure that repeats in a plane: a film stack, a particle
-array, pillars on glass.*
+Use `--scene pbc` to compute normal-incidence spectra for a repeating cell, such as a metasurface, grating or thin film. You get reflection and transmission, with absorptance reported as the residual A = 1 − R − T. The substrate layout places objects of one constant permittivity on glass and reports total and specular R and T. A patterned plasmonic absorber or colour filter can use the experimental structure-file path with one dispersive material. For lossless dielectric layers or periodic spheres at oblique incidence, use `--scene pbc-oblique`. It reports total R and T, or the retained diffraction orders, with the angle at each wavelength, since the in-plane wavevector is fixed across the band. The run length is fixed; resonant or diffracting lattices need long runs ([oblique guide](docs/pbc_oblique.md)). Use a material file that covers your wavelength band ([materials](docs/materials.md)).
 
-- **Set up:** `--scene pbc` for normal incidence (one unit cell; dispersive materials allowed; the substrate layout puts
-  objects of one constant permittivity on glass). `--scene pbc-oblique` for oblique incidence on lossless dielectric
-  layers or periodic spheres: set the angle with `--deg` at the reference wavelength `--lref`.
-- **You get:** R and T spectra and A = 1 − R − T; opt-in field slices at one frequency; on the substrate layout, total
-  and specular R and T; at oblique incidence, total R and T or the retained diffraction orders, with the angle per
-  wavelength.
-- **Start here:** [Example 2](examples/02_periodic_cylinders/README.md) (doped-silicon cylinders, compared with RCWA)
-  and the [thin-film example](examples/registered/02_thin_film_RTA/README.md) (compared with the transfer matrix; part b
-  runs on a CPU).
-- **Good to know:** one `pbc-oblique` run fixes the in-plane wavevector, so the angle changes across the band; its run
-  length is fixed, and resonant or diffracting lattices need long runs ([oblique guide](docs/pbc_oblique.md)).
+Start here: [examples/02_periodic_cylinders/README.md](examples/02_periodic_cylinders/README.md)  
+Absorber example: [examples/05_solar_absorber/README.md](examples/05_solar_absorber/README.md)  
+Thin films: [examples/registered/02_thin_film_RTA/README.md](examples/registered/02_thin_film_RTA/README.md) (part b runs on a CPU)
 
-### Plasmonic absorbers
+### Silicon photonics
 
-*You want a metal–insulator–metal absorber, a perfect absorber or a colour filter and its absorption resonance.*
+In v0, `--scene waveguide` models one straight rectangular silicon strip with constant real core and cladding indices. The waveguide scene is limited to the straight strip; bends, couplers, ports and S-parameters are outside its scope. The examples include an oblique Bragg mirror and a host thermo-optic phase-shifter study ([examples index](docs/examples_index.md)). The host mode solver gives the effective index and cross-section of the TE0-like mode used for launch. At monitor planes along the strip, the FDTD run gives power flux and complex forward and backward amplitudes projected onto the launch mode. The tutorial compares the wide-strip propagation constant with the analytic slab result. Runs have a fixed length (`--steps`), and amplitudes are reported at five frequencies around the design wavelength.
 
-- **Set up:** `--scene pbc` with a structure file (for example a disk, a dielectric spacer and a mirror), one
-  pole-residue material file for the metal and constant permittivities for the dielectrics.
-- **You get:** absorptance spectra A = 1 − R − T, resonance positions, and opt-in field slices to inspect the fields
-  near a resonance.
-- **Start here:** [Example 5](examples/05_solar_absorber/README.md) (gold disk absorber, with a planar-stack check
-  against the transfer matrix).
-- **Good to know:** metal edges are staircased, so the resonance position depends on the cell size; refine the grid
-  and run longer until the peak settles. Use a material file that covers your wavelength band
-  ([materials](docs/materials.md) lists which files have been used in runs).
+Start here: [examples/03_si_waveguide/README.md](examples/03_si_waveguide/README.md)
 
-### Silicon photonics and inverse design
+### Inverse design
 
-*You want to launch the guided mode of a silicon strip and follow its power, or let an optimiser tune a design region
-for an objective.*
+Use the Python adjoint optimiser with the fp64 `openspace` scene to tune the uniform relative permittivity of a dielectric box. The example maximises forward power through a target patch, normalised to the empty-box result. Forward and adjoint field solves give the objective and its gradient at each evaluation, and SciPy uses the gradient to update the permittivity within bounds. You get the evaluation history and the final design value, with a reference sweep for comparison. The example tunes one value; multi-parameter (pixel) designs are not yet part of v0.
 
-- **Set up:** `--scene waveguide` (strip width and height, core and cladding indices, design wavelength); the host mode
-  solver supplies the TE0 launch. For design: the adjoint loop in `python/femtowave` with an open-space design region
-  (fp64 build, SciPy).
-- **You get:** power flux and forward/backward TE0 amplitudes at monitor planes, at five frequencies around the design
-  wavelength; for design, the objective and its gradient at every evaluation and the final design value.
-- **Start here:** [Example 3](examples/03_si_waveguide/README.md) (silicon strip; the wide-strip limit is compared with the
-  exact slab mode) and [Example 4](examples/04_inverse_design/README.md) (one permittivity value tuned to raise the
-  power through a target window, checked against a reference sweep).
-- **Good to know:** v0 has one straight strip with a TE0 launch; bends, couplers, ports and S-parameters are not in v0.
-  The design example tunes one value in open space; multi-parameter designs are in development.
+Start here: [examples/04_inverse_design/README.md](examples/04_inverse_design/README.md)
 
 ## Examples
 
@@ -273,7 +238,7 @@ over your wavelength range; see [the full limitations](docs/limitations.md).
 
 - Cite femtowave with [CITATION.cff](CITATION.cff).
 - Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
-- Questions, collaborations and large-scale simulations: [femtowave250@gmail.com](mailto:femtowave250@gmail.com).
+- Questions and collaborations: [femtowave250@gmail.com](mailto:femtowave250@gmail.com).
 
 ---
 

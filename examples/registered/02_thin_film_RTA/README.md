@@ -1,4 +1,4 @@
-# Example 2 — thin film: reflection, transmission, absorption
+# Thin film: reflection, transmission, absorption
 
 A single film in air, compared with the analytic transfer-matrix (Airy) solution. Two parts:
 
@@ -24,10 +24,9 @@ FW="$PWD/ci_bin/femtowave_cpu" OUT="$PWD/ci_bin/film_cpu" examples/registered/02
 Results default to `examples/registered/02_thin_film_RTA/out/` or the explicit `OUT`. The script uses
 `${PYTHON:-python3}` for the comparisons and the optional `thin_film_example.png` plot.
 
-![Example 2: a) FDTD against TMM (dotted), b) the lossless film at 0 and 30 degrees](../../../docs/assets/example2_thin_film.png)
+![a) FDTD against TMM (dotted), b) the lossless film at 0 and 30 degrees](../../../docs/assets/example2_thin_film.png)
 
-Job 420 ran this script exactly as written: part a 9.5e-4 / 9.8e-4 at 20 nm and 3.8e-3 at 40 nm (ratio 3.98 / 3.86), part b
-1.8e-6 to 3.4e-6 against the discrete TMM and R + T − 1 ≤ 2.5e-6.
+In a full run, part a measured R/T differences of 9.5e-4 / 9.8e-4 at 20 nm and about 3.8e-3 at 40 nm (ratios 3.98 / 3.86). Part b differed from the discrete TMM by 1.8e-6 to 3.4e-6, with R + T − 1 ≤ 2.5e-6.
 
 ## Part a — absorbing film, normal incidence
 
@@ -49,7 +48,7 @@ The spectra file has the columns `freq_THz R T A …`. The script runs the film 
 | 40 nm | 3.8e-3 | 3.8e-3 | (report) |
 
 Halving the cell divides the error by about four: the scheme is second order, and that was measured against an exact
-solution, not between two numerical runs. At 80 nm the error is 1.5e-2 and the 2e-3 gate fails, as it should
+solution, not between two numerical runs. At 80 nm the error is 1.5e-2 and the result exceeds the 2e-3 limit, as expected
 (`tools/verify_pbc_tmm.sh` runs that reverse test).
 
 **About A.** The periodic scene reports A = 1 − R − T. So A carries no information that R and T do not already carry,
@@ -72,7 +71,7 @@ across the band (each output row has its own angle in degrees, column 4). Both c
 from 0° to 50° for the two oblique runs and from 0° to 90° for `n0`, whose propagating rows are all at 0°.
 The generated plot marks the angle-selected rows with dots. The comparison prints `max(|R-Rd|,|T-Td|)`, and the
 conservation check prints `max|R+T-1|`. Each reports its row count and `tol 0.0001`. A value at or below the
-tolerance passes (exit 0). Above it the tool prints `-> FAIL` and exits 1. An unjudgeable spectrum gives exit 2.
+tolerance passes (exit 0). Above it the tool exits 1 and reports that the tolerance was exceeded. An unjudgeable spectrum gives exit 2.
 
 | run | vs exact discrete TMM | max\|R + T − 1\| | tolerance |
 |---|---|---|---|

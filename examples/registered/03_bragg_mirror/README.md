@@ -1,4 +1,4 @@
-# Example 3 — quarter-wave Bragg mirror (distributed Bragg reflector)
+# Quarter-wave Bragg mirror (distributed Bragg reflector)
 
 Eight pairs of lossless quarter-wave layers in vacuum, at normal incidence, compared with the exact transfer-matrix
 solution. The stack is `vacuum | (H L)^8 | vacuum` with n_H = 2.0 (ε = 4) and n_L = 1.5 (ε = 2.25), quarter-wave at
@@ -36,9 +36,9 @@ femtowave --scene pbc-oblique --nx 2 --ny 2 --nz 400 \
 `run.sh` builds the `--layer` list from `reference.py layers`, so the run and its references are always the same
 stack.
 
-## Scene used for the registered run
+## Scene and reference
 
-The registered run uses `--scene pbc-oblique` with `--layer z0 z1 eps` for the lossless layers
+The example uses `--scene pbc-oblique` with `--layer z0 z1 eps` for the lossless layers
 and `--deg 0` for normal incidence. See [oblique-scene inputs](../../../docs/pbc_oblique.md).
 At normal incidence, `--scene pbc` also supports stacks of layered shapes via
 [`--structure`](../../../docs/structure_file.md#implemented-now-pbc).
@@ -59,7 +59,7 @@ Everything is in cell units (dx = 1, c = 1, time step 0.5 at the default Courant
   transmission plane (z = 360). Every layer stays clear of the CPML (30 cells at each end): the scene's page says a
   layer that continues into the CPML has not been validated, so the stack has vacuum on both sides and no substrate.
 * **Resolution.** At the short end of the band (λ = 40 cells), a wavelength in the H layers is 20 cells; at λ₀ it is
-  36 cells in H and 48 in L. The gate compares with the discrete-grid TMM, so the grid's own dispersion is not part of
+  36 cells in H and 48 in L. The comparison uses the discrete-grid TMM, so the grid's own dispersion is not part of
   the error. How far the grid is from the continuous stack is shown on its own: the discrete and continuous TMM
   differ by up to 3.5e-2 in R and T, mostly on the steep stop-band edges (`reference.py`, measured), and the discrete
   peak sits at 72.05 instead of 72.00 cells.
@@ -67,7 +67,7 @@ Everything is in cell units (dx = 1, c = 1, time step 0.5 at the default Courant
   resolved (the default is 61).
 * **Run length.** 32000 steps with the `--taper 0.5` window that every validation of this scene uses. Run length was
   chosen by the manual's [result checks](../../../docs/manual.md#11-is-my-result-right), with the CPU build of the same per-cell code (`ci_bin/femtowave_cpu`,
-  fp64, `.github/ci/cpu_checks.sh`). Each value below is the first gate row (vs discrete TMM, max over 241
+  fp64, `.github/ci/cpu_checks.sh`). Each value below is the first comparison row (vs discrete TMM, max over 241
   frequencies); R + T − 1 is the same size:
 
   | steps | vs discrete TMM | max\|R + T − 1\| |
@@ -105,7 +105,7 @@ dotted.
   | `bin/femtowave` (fp32, RTX 3060) | 3.4e-6 | 4.2e-6 | 1.1e-1, fails as it must | 38 s for `run.sh` |
   | `bin/femtowave_fp64` (RTX 3060) | 3.3e-6 | 3.4e-6 | 1.1e-1, fails as it must | 34 s for `run.sh` |
 
-  The GPU rows were measured in maintainer job 456 (production build for sm_86, criteria registered before the run): the
+  The GPU rows use the production build for sm_86 and the tolerances fixed before the run: the
   fp32 and fp64 GPU runs and the fp64 CPU run all agree with the discrete TMM to 3.3e-6 to 3.4e-6, and R + T = 1 to
   within 4.2e-6.
 

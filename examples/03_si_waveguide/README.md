@@ -1,205 +1,156 @@
 # Example 3 — A silicon strip waveguide at 1.55 µm
 
-Launch the fundamental mode of a silicon strip and measure its propagation in the `waveguide` scene. The strip runs compare with the discrete mode prediction. A separate wide-strip run compares with the analytic slab solution.
+Launch the fundamental mode of a silicon strip in silica. The run saves plane flux and forward and backward mode amplitudes. Use them to check how much power reaches the upstream plane and how the mode propagates downstream.
 
-[Installation guide](../../docs/install.md)
+On a GeForce RTX 3060 the quick run takes about 15 s, through the JSON wrapper (the Run step) or `run.sh quick` (earlier runs: 32 s). [Verification record](../registered/13_si_waveguide/README.md)
 
-![Geometry: silicon strip in silica, mode source and monitor planes](figures/geometry.png)
+## Input
 
-## Physics background
+`sim.json`
 
-**Light in a wire of glass and silicon.** A dielectric waveguide traps light in a core whose refractive index is
-higher than its surroundings. Seen as rays, light hitting the core wall at a grazing angle undergoes *total internal
-reflection*: from silicon (n = 3.48) into silica (n = 1.444) this happens for incidence angles greater than the critical
-angle arcsin(1.444 / 3.48) ≈ 24.5° from the wall's normal (computed from the two indices). Seen as waves, only a
-discrete set of field patterns, the **guided modes**, travel along the guide without changing shape; each mode has a
-propagation constant β, and its effective index n_eff = β/k₀ lies between the cladding and core indices.
+```json
+{
+  "schema_version": 1,
+  "structure": {"path": "sim_waveguide.json"},
+  "domain": {"cell_nm": [2400, 2000, 4600], "boundary": {"x": "open", "y": "open", "z": "open"}},
+  "grid": {"cell_nm": 20, "pml_nm": 240},
+  "source": {"type": "mode", "wavelength_nm": 1550, "bandwidth_fraction": 0.05, "source_index": 50, "monitor_indices": [30, 80, 180]},
+  "outputs": {"modal_flux": true},
+  "execution": {"precision": "fp32", "gpus": 1, "stop": {"auto_shutoff": 0}, "max_steps": 10000, "outdir": "sim_out"}
+}
+```
 
-**Why 500 × 220 nm.** The large index contrast lets the core be far smaller than the free-space wavelength: at
-1.55 µm the wavelength inside silicon is 1.55 / 3.48 ≈ 0.45 µm, about the width of the strip. A 220 nm silicon layer
-on buried oxide (silicon-on-insulator, SOI) is a common wafer for silicon photonics, surrounded by silica. The **TE0** mode has its main electric field across the strip (along x); the figure below shows its
-intensity, strongest in the core with evanescent tails in the silica and bright spots at the side walls where the
-normal component of E jumps by the ratio of the permittivities (≈ 5.8).
+| Field | Meaning |
+| --- | --- |
+| `schema_version`, `structure.path` | Input format version and companion file path. |
+| `domain`, `grid` | Box lengths in x, y, z, cell spacing and absorbing layer thickness in nm. All faces are open. |
+| `source` | Mode pulse at a design wavelength of 1550 nm. The field spectrum has a relative half-width of 0.05 at 1/e of its peak. Source and monitor indices are z planes. |
+| `outputs`, `execution` | Save modal amplitudes and plane flux. This scene requires `auto_shutoff: 0` and runs `max_steps` = 10000 steps. It uses single precision on one GPU and writes `sim_out/` beside `sim.json`. |
 
-The source launches the forward TE0 mode. The monitors measure upstream power and compare the downstream propagation constant with the discrete mode prediction. A wide strip approaches the infinite-slab limit.
+`sim_waveguide.json`
 
-![TE0 mode intensity of the two strips and where the launched power goes](figures/mode_and_power.png)
+```json
+{
+  "width_nm": 500,
+  "height_nm": 220,
+  "n_core": 3.48,
+  "n_clad": 1.444
+}
+```
 
-Top panel shows |E_t|² for the TE0 modes on the simulation grid (0.02 µm cells). The dashed line marks the 1/e² contour. The lower panel shows power at the monitor planes relative to incident power for the 0.50 µm fp64 runs. The forward launch sent a fraction of 7.9e-8 upstream. The deliberately reversed launch gave an upstream fraction of 1.005 (run 44261130236).
+| Field | Meaning |
+| --- | --- |
+| `width_nm`, `height_nm` | Width along x and height along y of the centred strip, in nm. |
+| `n_core`, `n_clad` | Real, constant refractive indices of the silicon core and silica cladding. |
 
-## Where it is used
+Keep sim.json and sim_waveguide.json side by side in `examples/registered/13_si_waveguide/`.
 
-* **Photonic integrated circuits.** The strip waveguide is the "wire" connecting every component on a silicon chip:
-  couplers, splitters, ring resonators, modulators and photodetectors.
-* **Optical transceivers in data centres** carry data over fibre at 1.3 and 1.55 µm; on-chip waveguides route the
-  light between the laser, the modulators and the fibre coupler.
-* **Sensing.** The evanescent tail outside the core feels the surrounding medium, so a change in refractive index
-  (a bound molecule, a gas) shifts β; this is the basis of waveguide and ring-resonator biosensors.
-* **Beam steering and LiDAR** (optical phased arrays), **nonlinear optics** (tight confinement raises the intensity)
-  and **quantum photonics** (single photons routed on chip) all start from the same guided mode.
+The simulation input contract defines the waveguide companion. The general structure format describes the plane-wave scenes. [Simulation input contract](../../docs/sim_input.md#fields-and-physics), [structure format](../../docs/structure_file.md)
 
-## What is simulated
+## Run
 
-A straight silicon strip (n = 3.48) buried in silica (n = 1.444). Its fundamental guided mode (TE0), computed by
-femtowave's mode solver, is launched at one plane and travels along +z. Monitors before and after the source record
-what goes where.
-
-| | value |
-|---|---|
-| strip | 0.50 × 0.22 µm silicon in silica; `validate` adds a second width, 0.40 µm |
-| wavelength | 1.55 µm, a pulse with relative spectral half-width 0.05 |
-| grid | 0.02 µm cells, 120 × 100 × 230 cells, CPML 12 cells on all six faces |
-| source and monitors | TE0 mode source at plane 50; monitors at planes 30 (upstream), 80 and 180 (downstream) |
-| run | **a fixed 10000 steps**, Courant number 0.5 |
-
-The waveguide scene runs the fixed step count set by `--steps`, here 10000. The `--auto-shutoff` option applies to other scenes. The wrapper calls `examples/registered/13_si_waveguide/run.sh` with the fixed-step configuration. See the [automatic shutoff guide](../../docs/autostop.md).
-
-## Measured comparisons
-
-| Quantity | 0.50 µm strip, fp64 / fp32 |
-|---|---|
-| Upstream power / incident power | 7.9e-8 / 7.9e-8 |
-| Downstream mode-purity error | 1.7e-6 / 1.7e-6 |
-| Relative difference in β from the discrete mode prediction | 1.1e-7 / 1.4e-7 |
-| Incident-normalisation error | 4.3e-7 / 4.4e-7 |
-| Amplitude change along the straight guide | 2.7e-7 / 2.8e-7 |
-| \|T(fp32) − T(fp64)\| | 1.2e-8 |
-
-These measurements are from run 44261130236 on an RTX 3060. For the 8.0 µm-wide strip in fp64, β measured 0.231898 rad/cell. The infinite-slab solution gives β_ref = 0.231200 rad/cell. The relative difference was 3.0e-3 (Tesla V100, job X2). The measurement selects the phase branch using the header's β.
-
-## 1. Quick setting (default `run.sh`)
-
-One run: the fp32 binary, width 0.50 µm, every other setting as in the table above.
+From the root of a Git clone, use Bash, the required Python environment and the fp32 waveguide solver built from the checked-out revision. Use a fresh checkout or archive any existing `sim_out/results/` beside the input. [Installation guide](../../docs/install.md), [Python prerequisites](../../docs/install.md#1-what-you-need), [waveguide build](../../docs/waveguide.md#build)
 
 ```sh
-examples/03_si_waveguide/run.sh
+export PYTHON="${PYTHON:-python3}"
+export PYTHONPATH="$PWD/python"
+SIM=examples/registered/13_si_waveguide/sim.json
+"$PYTHON" -m femtowave.run "$SIM" validate &&
+"$PYTHON" -m femtowave.run "$SIM" resolve &&
+"$PYTHON" -m femtowave.run "$SIM" run --solver-revision "$(git rev-parse HEAD)" &&
+"$PYTHON" -m femtowave.run "$SIM" inspect --field termination --field validation --field metrics
 ```
 
-To run the same simulation independently, execute this block in Bash from the repository root after building the waveguide binary. It creates a concrete output directory, clears the deliberate-error hook as the wrapper does, checks for nonempty data, and checks the saved result:
+| Step | Look for |
+| --- | --- |
+| Validate | `"status": "valid"`, `"scene": "waveguide"` and `"warnings": []`. |
+| Resolve | `"status": "resolved"` and a path ending in `sim_out/resolved.json`. |
+| Run | One line `Run <id> log …/sim_out/results/solver.log`, then about 15 s with no output (15.0 s on a GeForce RTX 3060), then a JSON record with the `manifest` path, `"execution": {"state": "completed", …}`, `"termination": "fixed_steps"` and `"validation": "not_run"` (this input requests no reference; the comparison script below is the check). |
+| Inspect | JSON with `termination` (`"state": "fixed_steps"`, `"reason": "[WG] wrote waveguide.dat"`), `validation` (`"state": "not_run"`, `"reason": "no reference requested"`) and `metrics`: `forward_mode_ratio_k30`, `forward_mode_ratio_k80`, `forward_mode_ratio_k180` (centre-frequency forward modal power divided by the incident TE0 amplitude squared; 5.3e-15, 1.0000004 and 1.0000010 in the measured run). |
+
+If Run reports `SOLVER_MISSING` (exit 4), build the solver first. If it reports `OUTPUT_EXISTS` (exit 3), archive `sim_out/results/`. After a run error with a manifest, use `inspect --field errors` and read `solver.log`.
+
+### Without the JSON wrapper
 
 ```sh
-mkdir -p examples/03_si_waveguide/out/manual &&
-(
-   unset FDTD_WG_BUG
-   bin/femtowave --scene waveguide --dx-um 0.02 --lambda-um 1.55 --wg-height-um 0.22 --n-core 3.48 --n-clad 1.444 \
-      --nx 120 --ny 100 --nz 230 --pml 12 --pml-smax 2.2 --courant 0.5 --steps 10000 --bandwidth 0.05 \
-      --src-k 50 --mon-k 30,80,180 --wg-width-um 0.50 --out examples/03_si_waveguide/out/manual/w0.50_fp32.dat
-) &&
-test -s examples/03_si_waveguide/out/manual/w0.50_fp32.dat &&
-python3 tools/wg_gate.py examples/03_si_waveguide/out/manual/w0.50_fp32.dat --profile gpu32
+examples/03_si_waveguide/run.sh quick
 ```
 
-The manual block uses the fixed filename above. The fresh `run.XXXXXXXX` directories and saved console logs described below are created by `run.sh`.
+The console shows `Results: …/run.XXXXXXXX (mode: quick)`, `Running: …/bin/femtowave, width=0.50 um, bug=none`, the five checks below, and finally `Example exit status: 0` (about 15 s on a GeForce RTX 3060). The directory contains `w0.50_fp32.dat` and `w0.50_fp32.dat.log`.
 
-**Run time:** 32 s on an RTX 3060 (job H007: two runs, 32 s each; the solver run
-itself 35 s / 29 s for the two fp32 runs timed in job H005, with the longer time measured on the first run of that session).
+<a id="result"></a>
 
-The `Results:` line names a fresh `run.XXXXXXXX` folder under `examples/03_si_waveguide/out/`. Set `OUT` to change its parent folder. The folder keeps the data file and solver log. The console also reports the downstream backward-to-forward squared amplitude ratio and upstream-to-incident power ratio at the off-design frequencies, in ascending frequency order.
+## Results
 
-The quick simulation uses the 0.50 µm fp32 configuration from `validate`. Two standalone runs (job H007, RTX 3060) measured an upstream power ratio of 7.857e-8, mode-purity error of 1.705e-6, relative β difference of 1.439e-7, incident-normalisation error of 4.410e-7 and amplitude change of 2.759e-7. To plot the quick result, give the plotting script the single saved data file.
+Find these files in `sim_out/results/` beside `sim.json`.
 
-### Read the saved data
+| File | What it holds |
+| --- | --- |
+| `waveguide.dat` | Whitespace-separated monitor data. `inc` rows contain `rel_freq A_inc_real A_inc_imag`. `plane` rows contain `k rel_freq P a_plus_real a_plus_imag a_minus_real a_minus_imag`. The header gives the source plane `ks`, predicted `beta` in rad/cell, `cos_half`, `lambda0_cells` and `n_eff`. |
+| `manifest.json` | Run and solver identity, wrapper timer through solver exit (`wall_time_s`), stop reason, the three `forward_mode_ratio_k*` metrics and the output inventory. |
+| `resolved.json`, `solver.log` | Effective settings (also written one level up as `sim_out/resolved.json` by the Resolve step) and the solver's console output. |
+| `inputs/sim.json`, `inputs/structure.json` | Archived inputs. To replay, restore `structure.json` as `sim_waveguide.json` beside `sim.json`. |
 
-For a wrapper run, use the directory printed after `Results:`. The quick setting writes `w0.50_fp32.dat`; `validate` also writes `w0.50_fp64.dat`, `w0.40_fp32.dat`, `w0.40_fp64.dat` and the deliberately reversed `w0.50_h_sign_fp64.dat`. Each solver invocation has a companion `.dat.log` file.
+`k` is a z-plane index. `rel_freq` is frequency divided by design frequency minus one, so `0` is the design frequency. `P` is signed plane power in solver units. Join the split columns to form the complex incident amplitude `A_inc` and the forward and backward amplitudes `a_plus` and `a_minus`. At each frequency, divide `P` or `|a_plus|²` by `|A_inc|²` from the matching `inc` row to obtain a dimensionless flux or forward modal power ratio.
 
-The `.dat` file is whitespace-separated text, read by `tools/wg_gate.py`. Its first line identifies the waveguide output and contains `key=value` metadata. Relevant keys include `ks` (source plane), `beta` (predicted discrete propagation constant, radians per cell), `cos_half`, `lambda0_cells` and `n_eff`. Subsequent comment lines begin with `#`. The data records are:
-
-```text
-inc rel_freq A_inc_real A_inc_imag
-plane k rel_freq P a_plus_real a_plus_imag a_minus_real a_minus_imag
-```
-
-`rel_freq` means frequency divided by design frequency minus one; `0` is the design frequency. Reconstruct each complex amplitude from its real and imaginary parts. `P` is the signed plane flux, while `a_plus` and `a_minus` are forward and backward modal amplitudes.
-
-At each frequency, the incident normalization is `|A_inc|²` from that frequency's `inc` record. The plotted forward modal quantity is `|a_plus|²/|A_inc|²`. Use `P/|A_inc|²` for the signed plane-flux ratio. The downstream mode comparison relates plane flux to `|a_plus|² cos_half`. The upstream power metric uses the absolute plane flux divided by incident normalisation.
-
-For this setup, plane 30 is upstream of source plane 50; planes 80 and 180 are downstream. The precision comparison uses the design-frequency transmission `T = |a_plus(180)|²/|A_inc|²` and compares fp32 with fp64. The off-design values describe leakage at the sampled frequencies. These ratios describe the monitored flux and modal content.
-
-### Make it yours with standalone runs
-
-Use standalone solver commands to change solver settings; the tutorial wrapper selects the registered quick or validation workflow. The following complete Bash block runs both registered widths in both precisions with concrete destinations under `out/manual/`. Existing files with these manual names are reused as output destinations.
+Plot the forward modal power at each sampled frequency for your fp32 run of the 500 nm (0.50 µm) strip (|a₊|²/|A_inc|² against frequency). The sampled offsets are −0.05, −0.02, 0, +0.02 and +0.05. At zero, the plane 80 and plane 180 curves should sit at 1 (on a GeForce RTX 3060, the `forward_mode_ratio_k80` and `forward_mode_ratio_k180` metrics were 1.0000004410 and 1.0000009929) and the plane 30 curve near 0. The command writes `w0.50.png` and prints its path after `plot:`. [Plotting dependencies](../../docs/install.md#5-plot-saved-data-on-a-separate-machine)
 
 ```sh
-(
-   unset FDTD_WG_BUG
-   mkdir -p examples/03_si_waveguide/out/manual || exit
-   for width in 0.50 0.40; do
-      for precision in fp32 fp64; do
-         case "$precision" in
-            fp32) binary=bin/femtowave ;;
-            fp64) binary=bin/femtowave_fp64 ;;
-         esac
-         target="examples/03_si_waveguide/out/manual/w${width}_${precision}.dat"
-         "$binary" --scene waveguide \
-            --dx-um 0.02 --lambda-um 1.55 \
-            --wg-height-um 0.22 --n-core 3.48 --n-clad 1.444 \
-            --nx 120 --ny 100 --nz 230 \
-            --pml 12 --pml-smax 2.2 --courant 0.5 \
-            --steps 10000 --bandwidth 0.05 \
-            --src-k 50 --mon-k 30,80,180 \
-            --wg-width-um "$width" --out "$target" \
-            >"$target.log" 2>&1 || exit
-         test -s "$target" || exit
-      done
-      python3 examples/registered/13_si_waveguide/judge.py check \
-         "examples/03_si_waveguide/out/manual/w${width}_fp32.dat" \
-         "examples/03_si_waveguide/out/manual/w${width}_fp64.dat" \
-         --gate tools/wg_gate.py || exit
-   done
-)
+RESULTS="$(dirname "$SIM")/sim_out/results"
+"$PYTHON" examples/registered/13_si_waveguide/plot.py "$RESULTS/waveguide.dat" --out "$RESULTS/w0.50.png"
 ```
 
-The pair checker compares the fp32 and fp64 outputs. Use `run.sh validate` for the reverse launch and `EX13_S1=1` to add the slab comparison.
-
-To plot the saved precision pairs, install the [plotting dependencies](../../docs/install.md#5-plot-saved-data-on-a-separate-machine) and run these commands from the repository root.
+### Is it right?
 
 ```sh
-python3 examples/registered/13_si_waveguide/plot.py \
-   examples/03_si_waveguide/out/manual/w0.50_fp32.dat \
-   examples/03_si_waveguide/out/manual/w0.50_fp64.dat \
-   --out examples/03_si_waveguide/out/manual/w0.50.png
-
-python3 examples/registered/13_si_waveguide/plot.py \
-   examples/03_si_waveguide/out/manual/w0.40_fp32.dat \
-   examples/03_si_waveguide/out/manual/w0.40_fp64.dat \
-   --out examples/03_si_waveguide/out/manual/w0.40.png
+"$PYTHON" -m femtowave.run "$SIM" inspect --field execution --field termination --field validation --field metrics
+RESULTS="$(dirname "$SIM")/sim_out/results"
+"$PYTHON" tools/wg_gate.py "$RESULTS/waveguide.dat" --profile gpu32
 ```
 
-Each file gets a panel showing normalised forward modal power against relative frequency at the monitor planes. The standalone plotting command exits with status 2 if the plotting dependency is missing.
+Check that `execution.state` is `"completed"`, `termination.state` is `"fixed_steps"` and the `forward_mode_ratio_k80` and `forward_mode_ratio_k180` metrics are close to 1. This input requests no reference, so `validation.state` is `"not_run"`. The five quick checks compare with the injection mode, its discrete propagation prediction and the expected power and modal amplitude in a straight guide. The independent analytic slab comparison uses the separate wide-strip validation setting described below. The comparison script reads the same output, prints the five values below at the design frequency, and exits 0 when all are within the tolerances, 1 when one is outside, and 2 if the output cannot be read or the metrics cannot be computed reliably. For the shell route, give the script `w0.50_fp32.dat` from the `Results:` directory.
 
-[Copy saved data and plot on a separate machine](../../docs/install.md#5-plot-saved-data-on-a-separate-machine).
+| Metric | Tolerance | Recorded value |
+| --- | ---: | ---: |
+| Absolute upstream plane power / incident power at plane 30 | 1e-4 | 7.9e-8 |
+| Downstream mode-purity error | 1e-4 | 1.7e-6 |
+| Relative propagation-constant error between planes 80 and 180 | 1e-5 | 1.4e-7 |
+| Absolute deviation of downstream forward modal power / incident power from one | 1e-4 | 4.4e-7 |
+| Absolute relative change in forward modal amplitude magnitude between planes 80 and 180 | 1e-4 | 2.8e-7 |
 
-Saved wrapper results can also be plotted without a GPU. On the plotting machine, use a checkout of the same revision, create `examples/03_si_waveguide/out/manual/`, and copy the matching `.dat` precision pair from the wrapper's `Results:` directory into it. The commands above then apply directly. Keep each pair at the same width and simulation settings, differing only in precision.
+The recorded values are from the 0.50 µm fp32 shell run on a GeForce RTX 3060. The JSON wrapper run on a GeForce RTX 3060 with the current code gave 7.857e-8, 1.705e-6, 1.439e-7, 4.410e-7 and 2.759e-7, the same values as the shell run to the digits shown. Compare your values with the tolerances. [Verification record](../registered/13_si_waveguide/README.md#measured-on-an-rtx-3060)
 
-For further customisation, edit the standalone solver command and use a separate output destination for each configuration.
+## Change something
 
-## 2. Validation setting (`run.sh validate`)
+From the repository root, copy the two inputs to an unused directory. Point `SIM` in the [run block](#run) at the copied `sim.json`. Try one edit at a time and check the resolved settings before running.
 
-The validation setting runs both widths in both precisions and reverses the launch once with `h_sign`. Set `EX13_S1=1` to add one fp64 run with an 8.0 µm-wide strip and nx 495 for the slab comparison.
+| Field | Allowed values | Try this |
+| --- | --- | --- |
+| `width_nm` | Positive and smaller than the x span inside the absorbing layers. | Change 500 to 400 nm in `sim_waveguide.json`. The solver recomputes the mode for the narrower strip. |
+| `source.bandwidth_fraction` | Greater than 0 and less than 1 in the schema. | Adjust the pulse bandwidth. The monitor frequency offsets stay fixed. |
+| `execution.max_steps` | Integer from 1 to 2147483647 in the schema. | Increase the step count to observe the field for longer. The scene runs for exactly the specified number of steps. |
+
+## The model and the physics
+
+A straight silicon strip runs along +z in silica. The higher index confines the fundamental TE0 mode, whose electric field points mainly along x. The field extends into the silica. The run uses a 120 × 100 × 230 Yee grid with 20 nm cells and a Courant number of 0.5. A 12-cell convolutional perfectly matched layer (CPML) absorbs outgoing fields on each face, with a perfect electric conductor behind it.
+
+![Silicon strip in silica with the launch plane, monitor planes and transverse cross-section](figures/geometry.png)
+
+The mode solver uses the same cross-section and the wavenumber seen by the discrete time update. The total-field/scattered-field source injects that TE0 profile at plane 50. The monitors take Fourier samples of the tangential fields. They average H from the two half-cell planes around each E plane to calculate flux. The downstream mode-purity check compares plane flux with forward modal power times `cos_half`, the correction for that averaging. The phase between planes 80 and 180 gives the measured propagation constant in rad/cell. The predicted discrete `beta` selects the phase branch. [Mode solver](../../docs/mode_solver.md), [waveguide details](../../docs/waveguide.md)
+
+Away from the design frequency, the source still uses the design-frequency mode profile. Upstream power ratios in the CPU fp64 measurements were 5.0e-5 and 4.6e-5 at −2% and +2%, and 3.2e-4 and 2.8e-4 at −5% and +5%. [Source and monitor details](../../docs/waveguide.md#what-it-does)
+
+The shell `validate` setting also runs the 0.50 and 0.40 µm widths in both precisions and checks that a deliberately reversed launch is detected. To add the wide-strip comparison, build both precision binaries and run the following command from the repository root.
 
 ```sh
-examples/03_si_waveguide/run.sh validate
-EX13_S1=1 examples/03_si_waveguide/run.sh validate
+WAVEGUIDE_SLAB_CHECK=1 examples/03_si_waveguide/run.sh validate
 ```
 
-Build both `bin/femtowave` and `bin/femtowave_fp64` with `tools/build_v1.sh`. With the plotting dependencies, the run folder contains `w0.50.png` and `w0.40.png`. Each plot shows the forward modal power |a+|²/|A_inc|² at each monitor plane over frequency for both precisions.
+The 8.0 µm-wide fp64 strip gave `beta` = 0.231898 rad/cell on a Tesla V100. The analytic fundamental TE solution for an infinite symmetric slab gives 0.231200 rad/cell. The relative difference was 3.0e-3 against a tolerance of 1%. The slab calculation is independent of the injection mode solver. The phase measurement uses the injected `beta` to select its branch. [Verification record](../registered/13_si_waveguide/README.md)
 
-The five runs took 191 s on an RTX 3060 (run 44261130236) and 189 s on a second RTX 3060 (job H005). With the slab run included, the workflow took 195 s on a Tesla V100 (job X2).
+See the [manual](../../docs/manual.md) and the capability catalog for [geometry](../../docs/capabilities.md#waveguide-geometry), [source and boundaries](../../docs/capabilities.md#waveguide-source), and [outputs](../../docs/capabilities.md#waveguide-outputs).
 
-## Source and frequency measurements
+## Limits and notes
 
-The following measurements use the CPU fp64 build except where noted. See [waveguide output and source details](../../docs/waveguide.md).
-
-| Setting | Measurement |
-|---|---|
-| Reverse the launch (`FDTD_WG_BUG=h_sign`) | Upstream power ratio 1.005 on GPU (run 44261130236) and 1.0 on CPU |
-| Leave out the H correction (`e_only`) | Upstream power ratio 0.25 |
-| Use plain k₀ in the mode calculation (`k0_plain`) | Relative β difference 1.1e-4 |
-| Sample away from the design frequency | Upstream power ratios 5.0e-5 / 4.6e-5 at −2 % / +2 % and 3.2e-4 / 2.8e-4 at −5 % / +5 % |
-
-## Limits
-
-- This example uses a straight guide with real, constant refractive indices. Its outputs are modal amplitudes and plane flux.
-- The source profile is computed at the design frequency. See the upstream power measurements above for nearby frequencies.
-
-[Verification record](../registered/13_si_waveguide/README.md)
+- The scene supports one straight strip with constant, lossless indices. Here transmission means forward modal power divided by incident modal power. The result file also gives signed plane power in solver units. Ports and S-parameters are outside the scope of this scene.
+- The run uses a fixed step count. The comparisons leave grid, time-window, transverse-domain and CPML convergence, and a full power balance, unverified. [Automatic shutoff guide](../../docs/autostop.md), [limitations](../../docs/limitations.md)

@@ -53,7 +53,7 @@ python3 -m femtowave.run "$BASE" validate
 python3 -m femtowave.run "$EDIT" validate
 ~~~
 
-Expect exit 0 and `status: "valid"` for both. The warning about the nominal 300–900 nm pulse is expected. The monitor samples 4400–8000 nm, and the [case-d conditioning evidence](../examples/registered/01_mie_sphere/conditioning/issue193/README.md) describes the incident spectrum at those wavelengths. For rejected inputs, exit 2 is accompanied by diagnostic fields `code`, `field`, `reason` and `allowed` on stderr. Validation checks the input contract. Check field decay during execution and assess mesh convergence with separate refinement runs.
+Expect exit 0 and `status: "valid"` for both. The warning about the nominal 300–900 nm pulse is expected. The monitor samples 4400–8000 nm, and the [case-d conditioning evidence](../examples/registered/01_mie_sphere/conditioning/case_d/README.md) describes the incident spectrum at those wavelengths. For rejected inputs, exit 2 is accompanied by diagnostic fields `code`, `field`, `reason` and `allowed` on stderr. Validation checks the input contract. Check field decay during execution and assess mesh convergence with separate refinement runs.
 
 ## Resolve
 
@@ -84,7 +84,7 @@ python3 -m femtowave.run "$BASE" run --solver-revision "$REV"
 python3 -m femtowave.run "$EDIT" run --solver-revision "$REV"
 ~~~
 
-Proceed after a successful build and check each run's exit status. Each input uses a fresh results directory beside its copy. To repeat a run, prepare another fresh copy or archive the existing results first. The wrapper reports the run ID and manifest path and keeps solver output in `solver.log`. Use the [registered gates](../examples/registered/01_mie_sphere/sim_gates.md) for the identity and radius comparisons. Automatic shutoff and sampled Mie agreement each have a separate criterion. Mesh convergence requires a refinement study.
+Proceed after a successful build and check each run's exit status. Each input uses a fresh results directory beside its copy. To repeat a run, prepare another fresh copy or archive the existing results first. The wrapper reports the run ID and manifest path and keeps solver output in `solver.log`. Use the [retained case d spectrum](../examples/registered/01_mie_sphere/conditioning/case_d/case_d_spectra.dat) to compare an unchanged run byte for byte. For a changed radius, use the Mie reference for that radius. Automatic shutoff and sampled Mie agreement each have a separate criterion. Mesh convergence requires a refinement study.
 
 ## Inspect
 
