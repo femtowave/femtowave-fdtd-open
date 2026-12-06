@@ -3,110 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>femtowave FDTD | GPU electromagnetics</title>
-<meta name="description" content="GPU finite-difference time-domain simulations for periodic structures, isolated scatterers and silicon waveguides.">
+<title>femtowave FDTD | Training data for optical ML</title>
+<meta name="description" content="Native CUDA FDTD designed to generate electromagnetic simulation data for machine-learning training sets.">
 <link rel="icon" href="assets/femtowave_logo.svg" type="image/svg+xml">
-<style>
-:root {
-  color-scheme: light;
-  --ink: #172431;
-  --muted: #475664;
-  --blue: #005a89;
-  --rule: #cdd7df;
-  --paper-blue: #f1f6f9;
-  --serif: "Source Serif", Georgia, serif;
-  --sans: system-ui, "Segoe UI", sans-serif;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: #fff; color: var(--ink); font: 1rem/1.6 var(--sans); }
-a { color: var(--blue); text-underline-offset: .19em; }
-a:hover { text-decoration-thickness: .12em; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
-.wrap { width: min(72rem, calc(100% - 2.5rem)); margin-inline: auto; }
-header { border-bottom: 1px solid var(--rule); }
-header .wrap, footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; }
-header .wrap { padding-block: .9rem; }
-.brand { color: var(--ink); font: 600 1.35rem/1.2 var(--serif); text-decoration: none; }
-nav, .links { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; }
-nav a, .links a { font-size: .9rem; }
-section { border-bottom: 1px solid var(--rule); padding-block: clamp(2.75rem, 6vw, 5rem); }
-h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 1.12; text-wrap: balance; }
-h1 { font-size: clamp(2.7rem, 6vw, 5.1rem); letter-spacing: -.045em; }
-h2 { font-size: clamp(2rem, 3.8vw, 3.05rem); letter-spacing: -.03em; margin-bottom: 1.7rem; }
-h3 { font-size: clamp(1.25rem, 2vw, 1.55rem); }
-p { margin: 0 0 1rem; }
-figure { margin: 0; }
-figure img, figure svg { display: block; width: 100%; height: auto; }
-figcaption, .quiet { color: var(--muted); font-size: .9rem; }
-figcaption { margin-top: .65rem; }
-.hero-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: clamp(2rem, 6vw, 5.5rem); align-items: center; }
-.hero p { font-size: clamp(1.06rem, 1.6vw, 1.27rem); margin: 1.2rem 0 1.55rem; max-width: 35ch; color: var(--muted); }
-.hero figure { padding-block: .55rem .75rem; border-block: 1px solid var(--rule); }
-.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.button { border: 1px solid var(--blue); padding: .55rem .95rem; font-weight: 600; text-decoration: none; }
-.button:hover { text-decoration: underline; }
-.primary { background: var(--blue); color: #fff; }
-.scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.scene { margin: 0; }
-.scene img { display: block; width: 100%; height: auto; border-radius: 6px; }
-.scene figcaption { color: var(--ink); font-weight: 600; }
-.scene figcaption code { white-space: nowrap; }
-.scene figcaption span { color: var(--blue); font-weight: 400; margin-right: .35em; }
-.examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2rem; }
-.example { display: flex; flex-direction: column; align-items: flex-start; padding-top: .55rem; border-top: 1px solid var(--rule); }
-.plate { width: 100%; position: relative; margin-bottom: .85rem; }
-.plate img { aspect-ratio: 16 / 9; object-fit: contain; }
-.panel { position: absolute; top: 0; left: 0; background: #fff; padding: .08rem .28rem; color: var(--blue); font-size: .875rem; }
-.example figure + h3 { margin-bottom: .55rem; }
-.example figcaption { margin-block: .45rem 0; }
-.gates { margin: -.35rem 0 .7rem; color: var(--muted, #475664); font-size: .8rem; }
-.example .links { margin-top: auto; }
-.split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr); align-items: start; gap: clamp(1.5rem, 5vw, 4rem); }
-.budget { border-block: 1px solid var(--rule); padding-block: .5rem .9rem; }
-.budget svg { height: 1.3rem; margin-block: .6rem .9rem; }
-.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: 0; line-height: 1.3; }
-.metrics span { display: block; }
-.metrics b { display: block; color: var(--ink); font-size: clamp(1.05rem, 2.2vw, 1.5rem); font-variant-numeric: tabular-nums; }
-.performance { align-items: center; }
-.performance img { width: min(100%, 29rem); margin-inline: auto; }
-.release { border-top: 1px solid var(--rule); padding-top: .85rem; margin: 1.6rem 0 0; }
-.limit-list { list-style: none; padding: 0; margin: 0 0 .85rem; }
-.limit-list li { border-top: 1px solid var(--rule); padding: .65rem 0; }
-.timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
-.timeline > li { position: relative; padding: 1rem .9rem 0 0; border-top: 1px solid var(--blue); }
-.timeline > li::before { content: ""; position: absolute; top: -.32rem; left: 0; background: #fff; border: 1px solid var(--blue); width: .58rem; height: .58rem; border-radius: 50%; }
-.timeline > li:first-child::before { background: var(--blue); }
-.timeline > li ul { padding-left: 1.12rem; margin: .55rem 0 0; }
-.docs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem 1.4rem; }
-.docs-grid a { display: block; border-top: 1px solid var(--rule); padding-top: .55rem; font-weight: 600; }
-.docs-grid span { display: block; color: var(--muted); font-size: .9rem; }
-.quick { margin-top: 1.65rem; }
-.quick .links { margin-top: .6rem; }
-footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
-@media (max-width: 55rem) {
-  .hero-grid, .split { grid-template-columns: 1fr; }
-  .scenes, .docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 37rem) {
-  .wrap { width: calc(100% - 2rem); }
-  .examples, .timeline { grid-template-columns: 1fr; }
-  .timeline > li { border-top: 0; border-left: 1px solid var(--blue); padding: 0 0 1.15rem 1rem; }
-  .timeline > li:last-child { padding-bottom: 0; }
-  .timeline > li::before { top: .35rem; left: -.33rem; }
-}
-</style>
+<link rel="stylesheet" href="landing.css">
 </head>
 <body>
 <header>
   <div class="wrap">
     <a class="brand" href="./">femtowave</a>
     <nav aria-label="Sections">
+      <a href="#workflow">Workflow</a>
       <a href="#examples">Examples</a>
-      <a href="#shutoff">Shutoff</a>
-      <a href="#performance">Performance</a>
-      <a href="#limits">Limits</a>
-      <a href="#roadmap">Roadmap</a>
       <a href="#docs">Docs</a>
+      <a href="index.zh-TW.html" lang="zh-TW" hreflang="zh-TW">繁體中文</a>
     </nav>
   </div>
 </header>
@@ -114,41 +24,26 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div>
-      <h1 id="hero-title">GPU FDTD for Maxwell’s equations</h1>
-      <p>femtowave simulates periodic structures, isolated scatterers and silicon waveguides, with support for dispersive materials and scalar adjoint design in open space.</p>
+      <h1 id="hero-title">GPU FDTD for ML training data</h1>
+      <p class="benchmark" id="performance"><strong>Target:</strong> about one minute per simulation on a mainstream GPU such as an RTX 3060 or 3070 &mdash; through non-uniform grids, automatic shutoff, highly optimised temporal blocking and native CUDA.</p>
+      <p class="status"><strong>v0 (current):</strong> open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews. <strong>v1 (planned January 2027):</strong> these scenes as full releases, plus temporal blocking.</p>
+      <p class="physics">Validated against analytic references: Mie scattering, thin-film TMM and grid convergence. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">Validation</a></p>
       <div class="actions">
-        <a class="button primary" href="#quick-start">Get started</a>
+        <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">Install femtowave</a>
         <a class="button" href="https://github.com/femtowave/femtowave-fdtd-open">View on GitHub</a>
       </div>
     </div>
     <figure>
       <img src="assets/hero_fdtd.png" alt="Electric-field amplitude through the centre of a dielectric sphere. The incident wave travels along positive z and the field intensifies at the downstream surface.">
-      <figcaption>Electric-field amplitude through a dielectric sphere, normalised to the incident field. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/assets/FIGURES_PROVENANCE.md">Figure provenance</a></figcaption>
+      <figcaption>Normalised electric-field amplitude through a dielectric sphere. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/assets/FIGURES_PROVENANCE.md">Figure provenance</a></figcaption>
     </figure>
   </div>
 </section>
 
-<section id="scenes" aria-labelledby="scenes-title">
+<section id="workflow" aria-labelledby="workflow-title">
   <div class="wrap">
-    <h2 id="scenes-title">What it simulates</h2>
-    <div class="scenes">
-      <figure class="scene">
-        <img src="assets/scene_periodic.svg" width="400" height="260" alt="Dielectric pillars form a square lattice in x–y. The incident wave travels along positive z from air toward the glass, with E along x." loading="lazy">
-        <figcaption><span>(a)</span> Periodic, normal incidence <code>pbc</code></figcaption>
-      </figure>
-      <figure class="scene">
-        <img src="assets/scene_oblique.svg" width="400" height="260" alt="Oblique s-polarised incidence in the x–z plane on a lattice of lossless dielectric spheres above a finite dielectric layer. The angle is measured from the normal. Specular beams and selected propagating orders are shown." loading="lazy">
-        <figcaption><span>(b)</span> Periodic, oblique incidence <code>pbc-oblique</code></figcaption>
-      </figure>
-      <figure class="scene">
-        <img src="assets/scene_scatterer.svg" width="400" height="260" alt="Open-space x–z section. The incident field travels along positive z with E along x inside the total-field region. Scattered fronts extend through the dashed TF/SF boundary toward the outer CPML." loading="lazy">
-        <figcaption><span>(c)</span> Isolated scatterer <code>openspace</code></figcaption>
-      </figure>
-      <figure class="scene">
-        <img src="assets/scene_waveguide.svg" width="400" height="260" alt="A silicon strip is fully embedded in silica. The guided mode is launched on an interior x–y plane, has dominant E along x, and propagates downstream along positive z." loading="lazy">
-        <figcaption><span>(d)</span> Strip waveguide <code>waveguide</code></figcaption>
-      </figure>
-    </div>
+    <h2 id="workflow-title">From parameters to dataset</h2>
+    <p>Sweep parameters with <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/sim_input.md">JSON run files</a>. Run manifests trace the inputs for each spectrum.</p>
   </div>
 </section>
 
@@ -158,181 +53,48 @@ footer { padding-block: 1.55rem; color: var(--muted); font-size: .9rem; }
     <div class="examples">
       <article class="example">
         <figure class="plate">
-          <span class="panel" aria-hidden="true">(a)</span>
-          <img src="assets/ex1_thumb.png" loading="lazy" alt="Cross-section of a sphere in its absorbing domain beside extinction and scattering spectra from FDTD and Mie theory.">
-          <figcaption>Extinction and scattering spectra against Mie theory.</figcaption>
+          <img src="assets/ex1_thumb.png" loading="lazy" alt="Cross-section of a dielectric sphere beside extinction and scattering spectra from FDTD and Mie theory.">
         </figure>
-        <h3>Mid-infrared dielectric sphere</h3>
-        <p class="gates">Compared with Mie theory.</p>
-        <div class="links"><a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/01_mie_sphere/README.md#run">Sphere walkthrough</a></div>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/01_mie_sphere/README.md#run">Dielectric sphere</a>
       </article>
       <article class="example">
         <figure class="plate">
-          <span class="panel" aria-hidden="true">(b)</span>
-          <img src="assets/landing_b.png" loading="lazy" alt="Electric-field amplitude through a periodic cylinder beside FDTD and RCWA power spectra.">
-          <figcaption>Field amplitude and power spectra for the periodic cylinders.</figcaption>
+          <img src="assets/ex3_thumb.png" loading="lazy" alt="Mode profile and modal-power results for a silicon strip waveguide.">
         </figure>
-        <h3>Periodic doped-silicon cylinders</h3>
-        <p class="gates">Compared with an independent RCWA calculation.</p>
-        <div class="links">
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/02_periodic_cylinders/README.md">Cylinder walkthrough</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/registered/14_doped_si_cylinders/README.md">Verification record</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/assets/FIGURES_PROVENANCE.md">Figure record</a>
-        </div>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/03_si_waveguide/README.md">Silicon strip waveguide (v0 preview)</a>
       </article>
       <article class="example">
         <figure class="plate">
-          <span class="panel" aria-hidden="true">(c)</span>
-          <img src="assets/landing_c.png" loading="lazy" alt="Electric-field amplitude through the disk, spacer and mirror, beside patterned absorptance on two meshes and a planar no-disk control.">
-          <figcaption>Field map at 5 nm mesh and absorptance spectra.</figcaption>
+          <img src="assets/landing_c.png" loading="lazy" alt="Field amplitude through a disk, spacer and mirror beside absorptance spectra for different meshes and a planar stack.">
         </figure>
-        <h3>Metal–insulator–metal solar absorber</h3>
-        <p class="gates">Compared with a planar transfer-matrix control, with a mesh-refinement study.</p>
-        <div class="links">
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">Absorber walkthrough</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/registered/05_solar_absorber/STEP4_RUN.md">Refinement record</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/notes/ex05_stage2_graded_z.md">Graded-grid study</a>
-        </div>
-      </article>
-      <article class="example">
-        <figure class="plate">
-          <span class="panel" aria-hidden="true">(d)</span>
-          <img src="assets/ex4_thumb.png" loading="lazy" alt="Case D dielectric box and target patch beside a plot of normalised patch power. Hollow markers denote line-search trials.">
-          <figcaption>Geometry and objective history for the scalar inverse-design case.</figcaption>
-        </figure>
-        <h3>Silicon strip and inverse design</h3>
-        <p class="gates">Compared with the exact slab mode and with a reference sweep of the design objective.</p>
-        <div class="links">
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/03_si_waveguide/README.md">Waveguide walkthrough</a>
-          <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/04_inverse_design/README.md">Inverse-design walkthrough</a>
-        </div>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">Periodic solar absorber (v0 preview)</a>
       </article>
     </div>
-  </div>
-</section>
-
-<section id="shutoff" aria-labelledby="shutoff-title">
-  <div class="wrap">
-    <h2 id="shutoff-title">How runs stop</h2>
-    <div class="split">
-      <figure class="budget">
-        <div class="quiet">Visible-band sphere step budget</div>
-        <svg viewBox="0 0 600 20" preserveAspectRatio="none" role="img" aria-label="The blue segment shows the steps taken and the pale segment shows the unused budget.">
-          <rect width="600" height="20" fill="#e0e8ee"/>
-          <rect width="143.4" height="20" fill="#005a89"/>
-        </svg>
-        <figcaption class="metrics">
-          <span><b>7168</b> of 30000 steps</span>
-          <span><b>9.6 s</b> instead of 45.4 s</span>
-          <span><b>2.7e-4</b> largest Q<sub>ext</sub> change against the full 30000-step run, relative to its peak</span>
-        </figcaption>
-      </figure>
-      <div>
-        <p>After the source pulse clears, decay shutoff can end a run when the sum of squared electric-field samples in the region enclosed by the absorbing layers falls below a set fraction of its peak. A separate spectral rule can also stop periodic runs.</p>
-        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/autostop.md#81-the-rule">Shutoff record</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="performance" aria-labelledby="performance-title">
-  <div class="wrap">
-    <h2 id="performance-title">Performance</h2>
-    <figure class="split performance">
-      <img src="assets/landing-throughput.svg" loading="lazy" alt="Whole-loop fp32 throughput in MCUPS, v0 step-by-step and v1 time blocking. Periodic Drude cylinder, 40.7 M cells, 1 GeForce RTX 3060: 4,029.0 and 6,848.7. Open-space dielectric sphere, 110.6 M cells, 1 Tesla V100: 5,591 and 6,922. Periodic Drude cylinder, 40.7 M cells, 1, 2 and 4 Tesla V100: 8,751.7, 15,886.2, 27,889.6 and 11,970.5, 20,767.2, 32,323.4. Periodic Drude cylinder, 140.0 M cells, 4 Tesla V100: 29,335.5 and 38,761.8.">
-      <figcaption>
-        <p>Whole-loop throughput in million cell updates per second (MCUPS), fp32. Blue: the v0 step-by-step update in
-          this repository. Teal: the v1 time-blocking update, measured in the same jobs (v1 preview; not part of this
-          repository).</p>
-        <p>Grids, settings and logs of the v0 runs: <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md">performance record</a>
-          and <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/methodology.md">measurement methodology</a>.</p>
-      </figcaption>
-    </figure>
-    <p class="release"><strong>Status: v0 (preview). v1 is in progress.</strong> The next release, v1, adds the dispersion-model fitting engine and time-blocking acceleration (first for the periodic and open-space scenes; the oblique-periodic and waveguide scenes are planned), available after registration: free for academic and non-profit research, with a paid licence for commercial use. They are not part of the open build, which is free for everyone under Apache-2.0.</p>
-  </div>
-</section>
-
-<section id="limits" aria-labelledby="limits-title">
-  <div class="wrap">
-    <h2 id="limits-title">Limits</h2>
-    <ul class="limit-list">
-      <li><strong>Materials:</strong> v0 takes dispersive materials as single- or multi-pole pole-residue files; the built-in silver model is a single-pole fit, so use a material file for published optical constants. The dispersion-model fitting engine and general CCPR, Lorentz and critical-point material models will be released in v1.</li>
-      <li><strong>Waveguide output.</strong> The scene reports modal amplitudes and power. Spatial field maps and snapshots remain unavailable.</li>
-      <li><strong>Pixel inverse design.</strong> In development; the scalar case above is the worked design example.</li>
-    </ul>
-    <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/limitations.md">Measured limitations</a>
-  </div>
-</section>
-
-<section id="roadmap" aria-labelledby="roadmap-title">
-  <div class="wrap">
-    <h2 id="roadmap-title">Roadmap</h2>
-    <ol class="timeline" role="list">
-      <li>
-        <h3>v0 now</h3>
-        <ul>
-          <li>Periodic, scattering and waveguide scenes</li>
-          <li>Pole-residue material files</li>
-          <li>Spectra and far-field outputs</li>
-          <li>Scalar adjoint design in open space</li>
-        </ul>
-      </li>
-      <li>
-        <h3>v1 in progress</h3>
-        <ul>
-          <li>Dispersion-model fitting engine</li>
-          <li>General CCPR, Lorentz and critical-point material models</li>
-          <li>Time-blocking acceleration (periodic and open space first; oblique and waveguide planned)</li>
-          <li>Open-space field maps; directional coupler example</li>
-        </ul>
-      </li>
-      <li>
-        <h3>Later</h3>
-        <ul>
-          <li>Batch runs from one configuration file</li>
-          <li>Field maps in every scene</li>
-          <li>Broader multi-GPU coverage</li>
-          <li>Periodic inverse design</li>
-        </ul>
-      </li>
-    </ol>
   </div>
 </section>
 
 <section id="docs" aria-labelledby="docs-title">
   <div class="wrap">
     <h2 id="docs-title">Documentation</h2>
-    <div class="docs-grid">
-      <div><a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/manual.md">Manual</a><span>Scenes, options and output files</span></div>
-      <div><a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/methodology.md">Methodology</a><span>How results and speed are checked</span></div>
-      <div><a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/limitations.md">Limitations</a><span>Known accuracy limits and open items</span></div>
-      <div><a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md">Examples index</a><span>All examples and documents</span></div>
+    <div class="links">
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/manual.md">Manual &amp; feature progress</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/methodology.md">Validation methodology</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/limitations.md">Limitations</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md">Performance records</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md">All examples</a>
     </div>
-    <div class="quick" id="quick-start">
-      <h3>Quick start</h3>
-      <div class="links">
-        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">Install</a>
-        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md#3-build">Build</a>
-        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/01_mie_sphere/README.md#run">Run the sphere example</a>
-        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/01_mie_sphere/README.md#result">Read the result</a>
-      </div>
-    </div>
-    <p class="quiet">Using femtowave in your work? We would like to hear about it at
-      <a href="mailto:femtowave250@gmail.com">femtowave250@gmail.com</a>. To cite it, use
-      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/CITATION.cff">CITATION.cff</a>.</p>
   </div>
 </section>
 </main>
 <footer>
   <div class="wrap">
     <div>
-      <div>Apache-2.0 · Copyright (c) 2026 femtowave · Contact: <a href="mailto:femtowave250@gmail.com">femtowave250@gmail.com</a></div>
-      <div class="quiet">This page counts anonymous visits with Cloudflare Web Analytics, which sets no cookies and does not track individual visitors.</div>
+      <div>Copyright (c) 2026 femtowave · <a href="mailto:femtowave250@gmail.com">Contact</a></div>
+      <div class="quiet">Cloudflare Web Analytics counts anonymous visits to the English homepage without cookies or individual tracking.</div>
     </div>
     <nav aria-label="Project">
-      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/LICENSE">Apache-2.0 license</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/LICENSE">Apache-2.0</a>
       <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/CONTRIBUTING.md">Contributing</a>
-      <a href="https://github.com/femtowave/femtowave-fdtd-open">GitHub</a>
     </nav>
   </div>
 </footer>

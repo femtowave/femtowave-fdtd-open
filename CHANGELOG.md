@@ -2,8 +2,11 @@
 
 ## Unreleased (collected for v0.1)
 
+- Landing page rewritten for ML training-data generation, now in English and Traditional Chinese; README and manual
+  gain a feature-progress table (v0 scope and v1 progress).
 - Measured with the open v0 build (RTX 3060): periodic cylinders quick setting, 528 s, stop at step 78,300 of 160,000,
-  Q1 passed; solar absorber repeat identical to the recorded peak (782.778589 nm, A = 0.970808).
+  largest R and T difference from the RCWA reference 4.16 %; solar absorber repeat identical to the recorded peak
+  (782.778589 nm, A = 0.970808).
 - V100 re-measurement of the published throughput: within 1.4 % of each record ([performance record](docs/performance_record.md)).
 - `CITATION.cff` for citing femtowave; a contact line for users on the landing page.
 - Landing page: anonymous, cookie-free visit counting (Cloudflare Web Analytics), stated in the footer.

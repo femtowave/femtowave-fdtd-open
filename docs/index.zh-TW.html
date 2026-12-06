@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>femtowave FDTD｜光學機器學習的訓練資料</title>
+<meta name="description" content="以原生 CUDA 執行 FDTD，產生機器學習所需的電磁模擬訓練資料。">
+<link rel="icon" href="assets/femtowave_logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.zh-TW.html">femtowave</a>
+    <nav aria-label="頁面導覽">
+      <a href="#workflow">資料流程</a>
+      <a href="#examples">範例</a>
+      <a href="#docs">文件</a>
+      <a href="./" lang="en" hreflang="en">English</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="hero-title">用 GPU FDTD 產生機器學習訓練資料</h1>
+      <p class="benchmark" id="performance"><strong>目標：</strong>在 RTX 3060 或 3070 等主流 GPU 上，每次模擬約一分鐘——透過非均勻網格、自動停止、高度最佳化的 temporal blocking 與原生 CUDA。</p>
+      <p class="status"><strong>v0（目前）：</strong>主要功能為 open space 散射；週期、斜入射、波導 scene 為預覽版。<strong>v1（預計 2027 年 1 月）：</strong>上述 scene 正式版，加上 temporal blocking。</p>
+      <p class="physics">已對照解析解驗證：Mie 散射、薄膜 TMM 與網格收斂。<a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">驗證說明</a></p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">安裝 femtowave</a>
+        <a class="button" href="https://github.com/femtowave/femtowave-fdtd-open">前往 GitHub</a>
+      </div>
+    </div>
+    <figure>
+      <img src="assets/hero_fdtd.png" alt="通過介電球球心的截面電場振幅。入射波沿 z 正向傳播，電場在球體下游表面增強。">
+      <figcaption>正規化的介電球截面電場振幅。 <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/assets/FIGURES_PROVENANCE.md">圖表來源</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="workflow" aria-labelledby="workflow-title">
+  <div class="wrap">
+    <h2 id="workflow-title">從參數到資料集</h2>
+    <p>以<a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/sim_input.md">JSON 模擬設定檔</a>掃描參數，並用執行清單追溯各光譜的輸入設定。</p>
+  </div>
+</section>
+
+<section id="examples" aria-labelledby="examples-title">
+  <div class="wrap">
+    <h2 id="examples-title">範例</h2>
+    <div class="examples">
+      <article class="example">
+        <figure class="plate">
+          <img src="assets/ex1_thumb.png" loading="lazy" alt="介電球截面，以及由 FDTD 與 Mie 理論得出的消光和散射光譜。">
+        </figure>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/01_mie_sphere/README.md#run">介電球</a>
+      </article>
+      <article class="example">
+        <figure class="plate">
+          <img src="assets/ex3_thumb.png" loading="lazy" alt="矽條形波導的模態分布與模態功率。">
+        </figure>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/03_si_waveguide/README.md">矽條形波導（v0 預覽）</a>
+      </article>
+      <article class="example">
+        <figure class="plate">
+          <img src="assets/landing_c.png" loading="lazy" alt="圓盤、間隔層與反射鏡截面的電場振幅，以及不同網格與平面薄膜堆疊的吸收率光譜。">
+        </figure>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">週期性太陽光吸收體（v0 預覽）</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="docs" aria-labelledby="docs-title">
+  <div class="wrap">
+    <h2 id="docs-title">文件</h2>
+    <div class="links">
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/manual.md">使用手冊與功能進度</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/methodology.md">驗證方法</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/limitations.md">使用限制</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md">效能紀錄</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md">所有範例</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <div>著作權 © 2026 femtowave · <a href="mailto:femtowave250@gmail.com">聯絡方式</a></div>
+      <div class="quiet">Cloudflare Web Analytics 統計英文首頁的匿名瀏覽次數，無須 Cookie，亦不追蹤個別訪客。</div>
+    </div>
+    <nav aria-label="專案導覽">
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/LICENSE">Apache-2.0</a>
+      <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/CONTRIBUTING.md">參與貢獻</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

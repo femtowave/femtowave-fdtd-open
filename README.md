@@ -27,6 +27,29 @@ femtowave v0 has four FDTD solvers (one program, selected with `--scene`) and th
 | **Adjoint optimiser** (Python, SciPy) | objective and gradient for an open-space design region; L-BFGS-B updates (example: one permittivity value) | | | | ● |
 | **Reference tools** (Python) | Mie (also coated spheres), transfer matrix, RCWA, analytic slab mode | ○ Mie | ○ TMM, RCWA | ○ TMM (planar stack) | ○ slab mode (wide strip) |
 
+### Feature progress
+
+Progress applies to the feature scope shown. “Done” means that implementation has merged. The periodic, oblique and waveguide scenes are previews in v0, with full releases planned for v1.
+
+| Feature | v0 (current) | v1 progress |
+|:--|:--|:--|
+| Open-space scattering (`openspace`) | Main function | done |
+| Normal-incidence periodic (`pbc`) | Preview for reflection and transmission | done |
+| Oblique periodic with Bloch boundaries (`pbc-oblique`) | Preview with fixed in-plane wavevector | done |
+| Oblique incidence in the shared `pbc` scene | Use `pbc-oblique` | in progress |
+| Straight strip waveguide (`waveguide`) | Preview with mode launch and projection | done |
+| Graded (non-uniform) grid | Open-space grading and periodic z grading | done |
+| Lateral grading in `pbc` | Uniform x and y spacing | in progress |
+| Automatic shutoff | Open-space field decay and normal-incidence periodic R/T and field decay | done |
+| Temporal blocking | v1 feature (not in this repository) | measured for normal-incidence periodic and open space (performance table below); oblique and waveguide planned |
+| Multi-GPU | Same-node support for open space and selected normal-incidence periodic runs | done |
+| Dispersive materials (Drude/PLRC) | Drude in open space and normal-incidence periodic. PLRC in normal-incidence periodic | done |
+| Mirror symmetry | Open-space PEC/PMC and selected normal-incidence periodic quarter cells | done |
+| Structure files / JSON runs | Coverage varies by scene | done |
+| Resolved geometry and material summaries for structure-file runs | Existing scene logs and run manifests | validated, awaiting merge |
+| Monitors (flux, field, NTFF, modal) | Scene-specific flux and field outputs, opt-in open-space NTFF and waveguide modal monitors | done |
+| Standing physics regression check | Individual physics checks | in progress |
+
 What each FDTD scene accepts:
 
 | | `openspace` | `pbc` | `pbc-oblique` | `waveguide` |
@@ -240,10 +263,7 @@ is not part of this repository.
 
 ## Status
 
-**v0 (preview); v1 is in progress.** v0 is free for everyone under Apache-2.0. The next release, v1, adds the
-dispersion-model fitting engine and time-blocking acceleration (first for the periodic and open-space scenes; the
-oblique-periodic and waveguide scenes are planned), available after registration: free for academic and non-profit
-research, with a paid licence for commercial use. They are not part of this repository.
+**v0 (current):** open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews. **v1 (planned January 2027):** these scenes as full releases, plus temporal blocking.
 
 Current limits: multi-GPU runs use the GPUs of one node and exclude some option combinations; the built-in silver model
 is a single-pole Drude model, so use a material file for published optical constants. Validate each geometry and material

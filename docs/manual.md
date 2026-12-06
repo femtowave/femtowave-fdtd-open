@@ -6,7 +6,7 @@ This manual explains what femtowave computes, how to set up a run, and how to de
 interface. For every option, scene detail and fast path, see the [reference](reference.md). Read
 [`limitations.md`](limitations.md) before relying on a result: it lists what is known to be wrong or unverified.
 
-1. [What femtowave computes](#1-what-femtowave-computes)
+1. [What femtowave computes](#1-what-femtowave-computes) · [Feature progress](#feature-progress)
 2. [Build and check the installation](#2-build-and-check-the-installation)
 3. [How a run is put together](#3-how-a-run-is-put-together)
 4. [A template: what to set, and what happens if you don't](#4-a-template-what-to-set-and-what-happens-if-you-dont)
@@ -39,6 +39,29 @@ signals into spectra. Four scenes cover three kinds of question: how an isolated
 For the normal-incidence structure-file runs described below, **light travels along +z and the electric field
 points along x**. A periodic structure repeats in the x–y plane. Object positions use these axes; the location of
 the origin depends on the scene (section 5.5). For oblique incidence, see [`pbc_oblique.md`](pbc_oblique.md).
+
+### Feature progress
+
+Progress applies to the feature scope shown. “Done” means that implementation has merged. The periodic, oblique and waveguide scenes are previews in v0, with full releases planned for v1.
+
+| Feature | v0 (current) | v1 progress |
+|:--|:--|:--|
+| Open-space scattering (`openspace`) | Main function | done |
+| Normal-incidence periodic (`pbc`) | Preview for reflection and transmission | done |
+| Oblique periodic with Bloch boundaries (`pbc-oblique`) | Preview with fixed in-plane wavevector | done |
+| Oblique incidence in the shared `pbc` scene | Use `pbc-oblique` | in progress |
+| Straight strip waveguide (`waveguide`) | Preview with mode launch and projection | done |
+| Graded (non-uniform) grid | Open-space grading and periodic z grading | done |
+| Lateral grading in `pbc` | Uniform x and y spacing | in progress |
+| Automatic shutoff | Open-space field decay and normal-incidence periodic R/T and field decay | done |
+| Temporal blocking | v1 feature (not in this repository) | measured for normal-incidence periodic and open space (README performance table); oblique and waveguide planned |
+| Multi-GPU | Same-node support for open space and selected normal-incidence periodic runs | done |
+| Dispersive materials (Drude/PLRC) | Drude in open space and normal-incidence periodic. PLRC in normal-incidence periodic | done |
+| Mirror symmetry | Open-space PEC/PMC and selected normal-incidence periodic quarter cells | done |
+| Structure files / JSON runs | Coverage varies by scene | done |
+| Resolved geometry and material summaries for structure-file runs | Existing scene logs and run manifests | validated, awaiting merge |
+| Monitors (flux, field, NTFF, modal) | Scene-specific flux and field outputs, opt-in open-space NTFF and waveguide modal monitors | done |
+| Standing physics regression check | Individual physics checks | in progress |
 
 ## 2. Build and check the installation
 
