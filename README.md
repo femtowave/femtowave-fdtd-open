@@ -228,7 +228,7 @@ is not part of this repository.
 
 ## Status
 
-**v0 (current):** open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews. **v1 (planned January 2027):** these scenes as full releases, plus temporal blocking.
+**v0 (current):** open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews. **v1 (planned January 2027):** these scenes as full releases, plus temporal blocking and conformal FDTD for curved metal surfaces (such as silver and gold particles). **v2 (planned):** inverse design — gradient-based (adjoint) geometry design and inverse dispersion design. **v3 (exploratory):** a discontinuous Galerkin time-domain (DGTD) solver that takes body-fitted shape meshes as input.
 
 Current limits: multi-GPU runs use the GPUs of one node and exclude some option combinations; the built-in silver model
 is a single-pole Drude model, so use a material file for published optical constants. Validate each geometry and material

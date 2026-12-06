@@ -26,7 +26,12 @@
     <div>
       <h1 id="hero-title">用 GPU FDTD 產生機器學習訓練資料</h1>
       <p class="benchmark" id="performance"><strong>目標：</strong>在 RTX 3060 或 3070 等主流 GPU 上，每次模擬約一分鐘——透過非均勻網格、自動停止、高度最佳化的 temporal blocking 與原生 CUDA。</p>
-      <p class="status"><strong>v0（目前）：</strong>主要功能為 open space 散射；週期、斜入射、波導 scene 為預覽版。<strong>v1（預計 2027 年 1 月）：</strong>上述 scene 正式版，加上 temporal blocking。</p>
+      <ul class="status" aria-label="發展藍圖">
+        <li><strong>v0（目前）：</strong>主要功能為 open space 散射；週期、斜入射、波導 scene 為預覽版。</li>
+        <li><strong>v1（預計 2027 年 1 月）：</strong>上述 scene 正式版，加上 temporal blocking，以及針對曲面金屬（例如銀、金粒子）的 conformal FDTD。</li>
+        <li><strong>v2（規劃中）：</strong>inverse design──以梯度（adjoint）反向設計幾何形狀，以及 inverse dispersion design：依目標光學響應反向設計材料的色散。</li>
+        <li><strong>v3（探索中）：</strong>discontinuous Galerkin time-domain（DGTD）求解器，可直接輸入貼合形狀的網格（mesh）。</li>
+      </ul>
       <p class="physics">已對照解析解驗證：Mie 散射與薄膜 TMM，並做網格加密研究。<a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">驗證說明</a></p>
       <div class="actions">
         <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">安裝 femtowave</a>

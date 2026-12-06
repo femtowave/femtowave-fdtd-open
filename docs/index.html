@@ -26,7 +26,12 @@
     <div>
       <h1 id="hero-title">GPU FDTD for ML training data</h1>
       <p class="benchmark" id="performance"><strong>Target:</strong> about one minute per simulation on a mainstream GPU such as an RTX 3060 or 3070 &mdash; through non-uniform grids, automatic shutoff, highly optimised temporal blocking and native CUDA.</p>
-      <p class="status"><strong>v0 (current):</strong> open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews. <strong>v1 (planned January 2027):</strong> these scenes as full releases, plus temporal blocking.</p>
+      <ul class="status" aria-label="Roadmap">
+        <li><strong>v0 (current):</strong> open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews.</li>
+        <li><strong>v1 (planned January 2027):</strong> these scenes as full releases, plus temporal blocking and conformal FDTD for curved metal surfaces (such as silver and gold particles).</li>
+        <li><strong>v2 (planned):</strong> inverse design — gradient-based (adjoint) geometry design and inverse dispersion design, which designs a material's dispersion for a target optical response.</li>
+        <li><strong>v3 (exploratory):</strong> a discontinuous Galerkin time-domain (DGTD) solver that takes body-fitted shape meshes as input.</li>
+      </ul>
       <p class="physics">Validated against analytic references: Mie scattering and thin-film TMM, with grid-refinement studies. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">Validation</a></p>
       <div class="actions">
         <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">Install femtowave</a>

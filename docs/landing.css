@@ -31,6 +31,8 @@ figcaption { margin-top: .65rem; }
 .hero-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: clamp(2rem, 6vw, 5.5rem); align-items: center; }
 .benchmark { border-left: 2px solid var(--blue); padding-left: 1rem; margin: 1.2rem 0 1.55rem; }
 .status, .physics { margin-bottom: 1.2rem; }
+ul.status { padding-left: 1.1rem; }
+ul.status li { margin-bottom: .25rem; }
 :lang(zh-TW) h1, :lang(zh-TW) h2 { letter-spacing: normal; }
 .hero figure { padding-block: .55rem .75rem; border-block: 1px solid var(--rule); }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
