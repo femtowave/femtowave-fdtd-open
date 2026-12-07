@@ -13,6 +13,7 @@
   <div class="wrap">
     <a class="brand" href="./">femtowave</a>
     <nav aria-label="Sections">
+      <a href="#roadmap">Roadmap</a>
       <a href="#workflow">Workflow</a>
       <a href="#examples">Examples</a>
       <a href="#fitting">Dispersion fitting</a>
@@ -27,12 +28,6 @@
     <div>
       <h1 id="hero-title">GPU FDTD for ML training data</h1>
       <p class="benchmark" id="performance"><strong>Target:</strong> about one minute per simulation on a mainstream GPU such as an RTX 3060 or 3070 &mdash; through non-uniform grids, automatic shutoff, highly optimised temporal blocking and native CUDA.</p>
-      <ul class="status" aria-label="Roadmap">
-        <li><strong>v0 (current):</strong> open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews.</li>
-        <li><strong>v1 (planned January 2027):</strong> these scenes as full releases, plus temporal blocking and conformal FDTD for curved metal surfaces (such as silver and gold particles).</li>
-        <li><strong>v2 (planned):</strong> inverse design — gradient-based (adjoint) geometry design and inverse dispersion design, which designs a material's dispersion for a target optical response.</li>
-        <li><strong>v3 (exploratory):</strong> a discontinuous Galerkin time-domain (DGTD) solver that takes body-fitted shape meshes as input.</li>
-      </ul>
       <p class="physics">Validated against analytic references: Mie scattering and thin-film TMM, with grid-refinement studies. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">Validation</a></p>
       <div class="actions">
         <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">Install femtowave</a>
@@ -40,9 +35,21 @@
       </div>
     </div>
     <figure>
-      <img src="assets/hero_fdtd.png" alt="Electric-field amplitude through the centre of a dielectric sphere. The incident wave travels along positive z and the field intensifies at the downstream surface.">
+      <img src="assets/hero_fdtd.png" alt="Electric-field amplitude through the centre of a dielectric sphere at 6.08 µm wavelength. Light enters from the left; the field is strongest just outside the far surface of the sphere.">
       <figcaption>Normalised electric-field amplitude through a dielectric sphere. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md#how-to-read-the-landing-page-figure">About this figure</a></figcaption>
     </figure>
+  </div>
+</section>
+
+<section id="roadmap" aria-labelledby="roadmap-title">
+  <div class="wrap">
+    <h2 id="roadmap-title">Roadmap</h2>
+    <ol class="timeline">
+      <li class="now"><span class="tl-ver">v0</span><span class="tl-when">Now</span><p>Open-space scattering is the main function; periodic, oblique and waveguide scenes are available as previews.</p></li>
+      <li><span class="tl-ver">v1</span><span class="tl-when">January 2027 (planned)</span><p>These scenes as full releases, plus temporal blocking and conformal FDTD for curved metal surfaces (such as silver and gold particles).</p></li>
+      <li><span class="tl-ver">v2</span><span class="tl-when">Planned</span><p>Inverse design — gradient-based (adjoint) geometry design and inverse dispersion design, which designs a material's dispersion for a target optical response.</p></li>
+      <li><span class="tl-ver">v3</span><span class="tl-when">Exploratory</span><p>A discontinuous Galerkin time-domain (DGTD) solver that takes body-fitted shape meshes as input.</p></li>
+    </ol>
   </div>
 </section>
 

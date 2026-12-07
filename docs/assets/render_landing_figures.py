@@ -52,8 +52,8 @@ def result_axes(ax, xlabel, ylabel, title):
     ax.set_axisbelow(True)
 
 
-def save(fig, out, name):
-    fig.savefig(out / name, dpi=DPI, facecolor="white")
+def save(fig, out, name, facecolor="white"):
+    fig.savefig(out / name, dpi=DPI, facecolor=facecolor)
     plt.close(fig)
 
 
@@ -184,26 +184,29 @@ def sphere_hero(out, archive, step, incident_file):
     plane = magnitude[np.ix_(keep_x, keep_z)]
     if not plane.size or not np.isfinite(plane).all() or plane.max() <= 0:
         raise ValueError("The plotted plane must have finite, nonzero field")
-    fig = plt.figure(figsize=(8, 5))
-    ax = fig.add_axes([0.205, 0.115, 0.50, 0.80])
-    cax = fig.add_axes([0.74, 0.17, 0.019, 0.69])
-    mesh = ax.pcolormesh(z[keep_z], x[keep_x], plane,
-                         shading="nearest", cmap="viridis", vmin=0)
-    ax.add_patch(Circle((0, 0), radius, fill=False, edgecolor="black", linewidth=0.85,
-                        path_effects=[withStroke(linewidth=2, foreground="white", alpha=0.8)]))
-    ax.annotate("Incident +z", xy=(0.42, 0.9), xytext=(0.08, 0.9),
-                xycoords="axes fraction", va="center", size=10, color="white",
-                arrowprops=dict(arrowstyle="->", color="white"),
-                path_effects=[withStroke(linewidth=2.5, foreground="black")])
-    ax.set(xlabel="z (µm)", ylabel="x (µm)", aspect="equal", title=title)
-    ax.title.set_size(11)
-    ax.tick_params(labelsize=10)
-    ax.xaxis.label.set_size(11)
-    ax.yaxis.label.set_size(11)
-    bar = fig.colorbar(mesh, cax=cax)
-    bar.set_label(scale, size=11)
-    bar.ax.tick_params(labelsize=10)
-    save(fig, out, "hero_fdtd.png")
+    zs, xs = z[keep_z], x[keep_x]
+    ink = "#0f1419"
+    fig = plt.figure(figsize=(8, 5), facecolor=ink)
+    ax = fig.add_axes([0.0, 0.0, 0.84, 1.0])
+    ax.set_facecolor(ink)
+    # bicubic display of the co-located samples (the data are not resampled; only the screen rendering is smooth)
+    im = ax.imshow(plane, origin="lower", cmap="magma", vmin=0, interpolation="bicubic",
+                   extent=(zs[0], zs[-1], xs[0], xs[-1]))
+    ax.add_patch(Circle((0, 0), radius, fill=False, edgecolor="white", linewidth=0.9, linestyle=(0, (4, 3)), alpha=0.85))
+    ax.annotate("", xy=(zs[0] + 0.30 * (zs[-1] - zs[0]), xs[-1] * 0.80), xytext=(zs[0] + 0.06 * (zs[-1] - zs[0]), xs[-1] * 0.80),
+                arrowprops=dict(arrowstyle="-|>", color="white", lw=1.3, mutation_scale=12))
+    ax.text(zs[0] + 0.06 * (zs[-1] - zs[0]), xs[-1] * 0.70, "incident light", color="white", size=9, alpha=0.9)
+    bar_z0 = zs[-1] - 0.06 * (zs[-1] - zs[0]) - 1.0
+    ax.plot([bar_z0, bar_z0 + 1.0], [xs[0] * 0.86] * 2, color="white", lw=2, solid_capstyle="butt")
+    ax.text(bar_z0 + 0.5, xs[0] * 0.80, "1 µm", color="white", size=9, ha="center", va="bottom")
+    ax.text(zs[0] + 0.06 * (zs[-1] - zs[0]), xs[0] * 0.86, f"λ = {HERO_WAVELENGTH_NM / 1000:.2f} µm", color="white", size=9, va="center", alpha=0.9)
+    ax.set_xlim(zs[0], zs[-1]); ax.set_ylim(xs[0], xs[-1]); ax.set_aspect("equal"); ax.axis("off")
+    cax = fig.add_axes([0.875, 0.18, 0.02, 0.64])
+    bar = fig.colorbar(im, cax=cax)
+    bar.outline.set_visible(False)
+    bar.set_label(scale, size=10, color="white")
+    bar.ax.tick_params(labelsize=9, colors="white", length=0)
+    save(fig, out, "hero_fdtd.png", facecolor=ink)
 
 
 def cylinder_thumbnail(out, archive):

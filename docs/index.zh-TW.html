@@ -13,6 +13,7 @@
   <div class="wrap">
     <a class="brand" href="index.zh-TW.html">femtowave</a>
     <nav aria-label="頁面導覽">
+      <a href="#roadmap">發展藍圖</a>
       <a href="#workflow">資料流程</a>
       <a href="#examples">範例</a>
       <a href="#fitting">色散擬合</a>
@@ -27,12 +28,6 @@
     <div>
       <h1 id="hero-title">用 GPU FDTD 產生機器學習訓練資料</h1>
       <p class="benchmark" id="performance"><strong>目標：</strong>在 RTX 3060 或 3070 等主流 GPU 上，每次模擬約一分鐘——透過非均勻網格、自動停止、高度最佳化的 temporal blocking 與原生 CUDA。</p>
-      <ul class="status" aria-label="發展藍圖">
-        <li><strong>v0（目前）：</strong>主要功能為 open space 散射；週期、斜入射、波導 scene 為預覽版。</li>
-        <li><strong>v1（預計 2027 年 1 月）：</strong>上述 scene 正式版，加上 temporal blocking，以及針對曲面金屬（例如銀、金粒子）的 conformal FDTD。</li>
-        <li><strong>v2（規劃中）：</strong>inverse design──以梯度（adjoint）反向設計幾何形狀，以及 inverse dispersion design：依目標光學響應反向設計材料的色散。</li>
-        <li><strong>v3（探索中）：</strong>discontinuous Galerkin time-domain（DGTD）求解器，可直接輸入貼合形狀的網格（mesh）。</li>
-      </ul>
       <p class="physics">已對照解析解驗證：Mie 散射與薄膜 TMM，並做網格加密研究。<a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">驗證說明</a></p>
       <div class="actions">
         <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">安裝 femtowave</a>
@@ -43,6 +38,18 @@
       <img src="assets/hero_fdtd.png" alt="通過介電球球心的截面電場振幅。入射波沿 z 正向傳播，電場在球體下游表面增強。">
       <figcaption>正規化的介電球截面電場振幅。 <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md#how-to-read-the-landing-page-figure">關於此圖</a></figcaption>
     </figure>
+  </div>
+</section>
+
+<section id="roadmap" aria-labelledby="roadmap-title">
+  <div class="wrap">
+    <h2 id="roadmap-title">發展藍圖</h2>
+    <ol class="timeline">
+      <li class="now"><span class="tl-ver">v0</span><span class="tl-when">目前</span><p>主要功能為 open space 散射；週期、斜入射、波導 scene 為預覽版。</p></li>
+      <li><span class="tl-ver">v1</span><span class="tl-when">預計 2027 年 1 月</span><p>上述 scene 正式版，加上 temporal blocking，以及針對曲面金屬（例如銀、金粒子）的 conformal FDTD。</p></li>
+      <li><span class="tl-ver">v2</span><span class="tl-when">規劃中</span><p>inverse design──以梯度（adjoint）反向設計幾何形狀，以及 inverse dispersion design：依目標光學響應反向設計材料的色散。</p></li>
+      <li><span class="tl-ver">v3</span><span class="tl-when">探索中</span><p>discontinuous Galerkin time-domain（DGTD）求解器，可直接輸入貼合形狀的網格（mesh）。</p></li>
+    </ol>
   </div>
 </section>
 
