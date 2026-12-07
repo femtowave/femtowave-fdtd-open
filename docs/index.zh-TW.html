@@ -13,6 +13,7 @@
   <div class="wrap">
     <a class="brand" href="index.zh-TW.html">femtowave</a>
     <nav aria-label="頁面導覽">
+      <a href="#features">功能</a>
       <a href="#roadmap">發展藍圖</a>
       <a href="#workflow">資料流程</a>
       <a href="#examples">範例</a>
@@ -27,7 +28,7 @@
   <div class="wrap hero-grid">
     <div>
       <h1 id="hero-title">用 GPU FDTD 產生機器學習訓練資料</h1>
-      <p class="benchmark" id="performance"><strong>目標：</strong>在 RTX 3060 或 3070 等主流 GPU 上，每次模擬約一分鐘——透過非均勻網格、自動停止、高度最佳化的 temporal blocking 與原生 CUDA。</p>
+      <p class="benchmark" id="performance"><strong>目標：</strong>即使是 RTX 3060、3070 這類較舊的遊戲顯示卡，每次模擬也約一分鐘——透過非均勻網格、自動停止、高度最佳化的 temporal blocking 與原生 CUDA。</p>
       <p class="physics">已對照解析解驗證：Mie 散射與薄膜 TMM，並做網格加密研究。<a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">驗證說明</a></p>
       <div class="actions">
         <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">安裝 femtowave</a>
@@ -38,6 +39,48 @@
       <img src="assets/hero_fdtd.png" alt="通過介電球球心的截面電場振幅。入射波沿 z 正向傳播，電場在球體下游表面增強。">
       <figcaption>正規化的介電球截面電場振幅。 <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md#how-to-read-the-landing-page-figure">關於此圖</a></figcaption>
     </figure>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <h2 id="features-title">各場景支援的功能</h2>
+    <p class="quiet">v0 以開放空間為主要功能；週期、斜入射與波導場景為預覽版，v1 成為正式版本。</p>
+    <p class="quiet swipe">左右滑動可看其他場景。</p>
+    <div class="matrix-scroll"><table class="matrix">
+      <thead><tr><th scope="col"></th><th scope="col">開放空間<br><code>openspace</code></th><th scope="col">週期，正入射<br><code>pbc</code></th><th scope="col">週期，斜入射<br><code>pbc-oblique</code></th><th scope="col">波導<br><code>waveguide</code></th></tr></thead>
+      <tbody>
+        <tr class="grp"><th colspan="5" scope="rowgroup">狀態</th></tr>
+        <tr><th scope="row">版本</th><td><span class="st st-s1">主要功能</span></td><td><span class="st st-s2">預覽</span></td><td><span class="st st-s2">預覽</span></td><td><span class="st st-s2">預覽</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">結果</th></tr>
+        <tr><th scope="row">輸出</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">消光、吸收、散射截面</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">R、T、A</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">平面通量、繞射階</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">模態振幅、通量</span></td></tr>
+        <tr><th scope="row">場分布圖</th><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">原始快照</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">平面分布 (CSV)</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">模態剖面</span></td></tr>
+        <tr><th scope="row">遠場</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">可選</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">資料集輸出（.npz）</th><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">v1</span></td><td><span class="st st-v2">之後</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">光源</th></tr>
+        <tr><th scope="row">入射方式</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">正入射與斜入射（整數方向）</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">僅正入射</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">斜入射，s 或 p，任意方位角</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">導模激發</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">材料</th></tr>
+        <tr><th scope="row">常數介電質</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">核心與包層</span></td></tr>
+        <tr><th scope="row">Drude 金屬</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">CCPR 材料（pole-residue，最多 8 個極點）</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">幾何</th></tr>
+        <tr><th scope="row">結構檔 (JSON)</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">球、方塊、圓柱、多邊形、層</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">同左，另有玻璃基板</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">層與球（參數）</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">單一直條</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">網格與執行控制</th></tr>
+        <tr><th scope="row">生產前檢查</th><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">結構檢查與預覽</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">結構檢查與預覽</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">漸變網格</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">沿 z</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">鏡像對稱</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">PEC/PMC 對稱面</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">四分之一單元，部分計算</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">自動停止</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span><span class="cell-note">自行設定步數</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span><span class="cell-note">自行設定步數</span></td></tr>
+        <tr><th scope="row">fp32 與 fp64</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">速度與規模</th></tr>
+        <tr><th scope="row">單機多 GPU</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">玻璃基板配置除外</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">時間分塊</th><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">之後</span></td><td><span class="st st-v1">之後</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">設計與下一步</th></tr>
+        <tr><th scope="row">共形 FDTD（曲面金屬）</th><td><span class="st st-v1">v1</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">逆向設計（adjoint）</th><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">現在：單一介電係數；v2：幾何與色散設計</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="quiet legend"><span class="mark m-y">✓</span> 支援 <span class="mark m-p"></span> 部分支援 <span class="mark m-n">—</span> 此場景不支援 · <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/capabilities.md">各場景完整說明（英文）</a></p>
+    <p class="request">如果有什麼需求，請<a href="mailto:femtowave250@gmail.com?subject=Feature%20request">來信聯絡</a>。</p>
   </div>
 </section>
 
@@ -80,7 +123,7 @@
         <figure class="plate">
           <img src="assets/landing_c.png" loading="lazy" alt="圓盤、間隔層與反射鏡截面的電場振幅，以及不同網格與平面薄膜堆疊的吸收率光譜。">
         </figure>
-        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">週期性太陽光吸收體（v0 預覽）</a>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">週期性吸收體（v0 預覽）</a>
       </article>
     </div>
   </div>
@@ -112,7 +155,7 @@
 <footer>
   <div class="wrap">
     <div>
-      <div>著作權 © 2026 femtowave · <a href="mailto:femtowave250@gmail.com">聯絡方式</a></div>
+      <div>著作權 © 2026 femtowave · <a href="mailto:femtowave250@gmail.com">聯絡與功能需求</a></div>
       <div class="quiet">Cloudflare Web Analytics 統計英文首頁的匿名瀏覽次數，無須 Cookie，亦不追蹤個別訪客。</div>
     </div>
     <nav aria-label="專案導覽">

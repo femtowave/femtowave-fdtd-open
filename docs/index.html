@@ -13,6 +13,7 @@
   <div class="wrap">
     <a class="brand" href="./">femtowave</a>
     <nav aria-label="Sections">
+      <a href="#features">Features</a>
       <a href="#roadmap">Roadmap</a>
       <a href="#workflow">Workflow</a>
       <a href="#examples">Examples</a>
@@ -27,7 +28,7 @@
   <div class="wrap hero-grid">
     <div>
       <h1 id="hero-title">GPU FDTD for ML training data</h1>
-      <p class="benchmark" id="performance"><strong>Target:</strong> about one minute per simulation on a mainstream GPU such as an RTX 3060 or 3070 &mdash; through non-uniform grids, automatic shutoff, highly optimised temporal blocking and native CUDA.</p>
+      <p class="benchmark" id="performance"><strong>Target:</strong> about one minute per simulation, even on older gaming GPUs such as the RTX 3060 or 3070 &mdash; through non-uniform grids, automatic shutoff, highly optimised temporal blocking and native CUDA.</p>
       <p class="physics">Validated against analytic references: Mie scattering and thin-film TMM, with grid-refinement studies. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/validation.md">Validation</a></p>
       <div class="actions">
         <a class="button primary" href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/install.md">Install femtowave</a>
@@ -38,6 +39,48 @@
       <img src="assets/hero_fdtd.png" alt="Electric-field amplitude through the centre of a dielectric sphere at 6.08 µm wavelength. Light enters from the left; the field is strongest just outside the far surface of the sphere.">
       <figcaption>Normalised electric-field amplitude through a dielectric sphere. <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/examples_index.md#how-to-read-the-landing-page-figure">About this figure</a></figcaption>
     </figure>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <h2 id="features-title">What each scene supports</h2>
+    <p class="quiet">Open space is the main function in v0; the periodic, oblique and waveguide scenes are previews that become full releases in v1.</p>
+    <p class="quiet swipe">Swipe sideways to see the other scenes.</p>
+    <div class="matrix-scroll"><table class="matrix">
+      <thead><tr><th scope="col"></th><th scope="col">Open space<br><code>openspace</code></th><th scope="col">Periodic, normal<br><code>pbc</code></th><th scope="col">Periodic, oblique<br><code>pbc-oblique</code></th><th scope="col">Waveguide<br><code>waveguide</code></th></tr></thead>
+      <tbody>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Status</th></tr>
+        <tr><th scope="row">Release</th><td><span class="st st-s1">Main function</span></td><td><span class="st st-s2">Preview</span></td><td><span class="st st-s2">Preview</span></td><td><span class="st st-s2">Preview</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Results</th></tr>
+        <tr><th scope="row">Outputs</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Extinction, absorption, scattering</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">R, T, A</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Plane flux, diffraction orders</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Mode amplitudes, flux</span></td></tr>
+        <tr><th scope="row">Field maps</th><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Raw snapshots</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Plane maps (CSV)</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Mode profile</span></td></tr>
+        <tr><th scope="row">Far field</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Opt-in</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">Dataset export (.npz)</th><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">v1</span></td><td><span class="st st-v2">Later</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Light source</th></tr>
+        <tr><th scope="row">Incidence</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Normal and oblique (integer direction)</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Normal only</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Oblique, s or p, any azimuth</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Guided-mode launch</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Materials</th></tr>
+        <tr><th scope="row">Constant dielectrics</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Core and cladding</span></td></tr>
+        <tr><th scope="row">Drude metals</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">CCPR materials (pole-residue, up to 8 poles)</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Geometry</th></tr>
+        <tr><th scope="row">Structure files (JSON)</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Spheres, boxes, cylinders, polygons, layers</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">Same, plus objects on glass</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Layers and spheres (flags)</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">One straight strip</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Grid and run control</th></tr>
+        <tr><th scope="row">Pre-run checks</th><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Structure check and preview</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Structure check and preview</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">Graded grid</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Along z</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">Mirror symmetry</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span><span class="cell-note">PEC/PMC planes</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Quarter cell, selected runs</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">Automatic shutoff</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span><span class="cell-note">Set the step count</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span><span class="cell-note">Set the step count</span></td></tr>
+        <tr><th scope="row">fp32 and fp64</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Speed and scale</th></tr>
+        <tr><th scope="row">Several GPUs in one machine</th><td class="c-y"><span class="mark m-y" aria-hidden="true">✓</span></td><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Not with objects on glass</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">Temporal blocking</th><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">v1</span></td><td><span class="st st-v1">Later</span></td><td><span class="st st-v1">Later</span></td></tr>
+        <tr class="grp"><th colspan="5" scope="rowgroup">Design and next steps</th></tr>
+        <tr><th scope="row">Conformal FDTD for curved metals</th><td><span class="st st-v1">v1</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+        <tr><th scope="row">Inverse design (adjoint)</th><td class="c-p"><span class="mark m-p" aria-hidden="true"></span><span class="cell-note">Now: one permittivity value; v2: geometry and dispersion design</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td><td class="c-n"><span class="mark m-n" aria-hidden="true">—</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="quiet legend"><span class="mark m-y">✓</span> supported <span class="mark m-p"></span> partly supported <span class="mark m-n">—</span> not in this scene · <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/capabilities.md">Full details per scene</a></p>
+    <p class="request">Have a request? <a href="mailto:femtowave250@gmail.com?subject=Feature%20request">Email us</a>.</p>
   </div>
 </section>
 
@@ -80,7 +123,7 @@
         <figure class="plate">
           <img src="assets/landing_c.png" loading="lazy" alt="Field amplitude through a disk, spacer and mirror beside absorptance spectra for different meshes and a planar stack.">
         </figure>
-        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">Periodic solar absorber (v0 preview)</a>
+        <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/examples/05_solar_absorber/README.md">Periodic absorber (v0 preview)</a>
       </article>
     </div>
   </div>
@@ -112,7 +155,7 @@
 <footer>
   <div class="wrap">
     <div>
-      <div>Copyright (c) 2026 femtowave · <a href="mailto:femtowave250@gmail.com">Contact</a></div>
+      <div>Copyright (c) 2026 femtowave · <a href="mailto:femtowave250@gmail.com">Contact &amp; feature requests</a></div>
       <div class="quiet">Cloudflare Web Analytics counts anonymous visits to the English homepage without cookies or individual tracking.</div>
     </div>
     <nav aria-label="Project">
