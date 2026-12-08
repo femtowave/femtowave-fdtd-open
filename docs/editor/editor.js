@@ -5,7 +5,7 @@
 // structure.json, and the files go into the zip next to it.
 
 import { LIBRARY } from "./library.js";
-import { checkMaterial, eps, formatProblems, index, parseComplex } from "./dispersion.js";
+import { checkMaterial, drudeFor, eps, formatProblems, index, parseComplex } from "./dispersion.js";
 
 const SHAPES = {
   box: { label: "Box", fields: [["center", "Centre x y z", 3], ["size", "Size x y z", 3]] },
@@ -80,6 +80,8 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
 
   const notices = {};          // material name -> message shown under its row until the next edit of that row
   let materialSelect = "eps";  // model chosen for the next new material
+  const pending = {};          // material name -> { z: [re, im] of eps, lam0 } while a lossy value awaits its model
+  const entryMode = {};        // material name -> "eps" or "n" (how the value is typed)
 
   function storeFile(path, model) {
     doc._files ??= {};
@@ -151,28 +153,37 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
     const lines = [element("div", { className: "material-line" }, [
       element("span", { className: "material-name", textContent: name, title: name }), select, remove])];
     if (kind === "eps") {
-      const input = element("input", { type: "text", value: String(spec.eps), inputMode: "decimal" });
+      const mode = entryMode[name] || "eps";
+      const shownValue = mode === "n" ? String(Number(Math.sqrt(spec.eps).toPrecision(8))) : String(spec.eps);
+      const input = element("input", { type: "text", value: shownValue, inputMode: "decimal", placeholder: "2.25 or 3+0.1j" });
       input.setAttribute("aria-label", name + " permittivity");
+      const how = element("select", { className: "entry-mode" });
+      how.setAttribute("aria-label", name + " value type");
+      how.append(new Option("ε = ε′ + jε″", "eps", false, mode === "eps"), new Option("n = n + jk", "n", false, mode === "n"));
+      how.addEventListener("change", () => { entryMode[name] = how.value; render(); });
       input.addEventListener("change", () => {
-        const z = parseComplex(input.value);
-        delete notices[name];
-        if (!z) notices[name] = `"${input.value}" is not a number; write ε as, for example, 2.25.`;
-        else if (z[1] !== 0) {
-          notices[name] = `ε = ${input.value} has loss. The solver takes a constant ε only as a real number ≥ 1. ` +
-            "For an absorbing material choose a dispersive model in the list (gold, silver, silicon, SiO2 film) " +
-            "or load a material file fitted at fit.femtowave.org.";
+        const typed = parseComplex(input.value);
+        delete notices[name]; delete pending[name];
+        // n + jk -> eps = (n + jk)^2
+        const z = typed && mode === "n" ? [typed[0] ** 2 - typed[1] ** 2, 2 * typed[0] * typed[1]] : typed;
+        if (!z) notices[name] = `"${input.value}" is not a number; write, for example, 2.25 or 3+0.1j.`;
+        else if (z[1] < 0) notices[name] = "A negative imaginary part means gain here (Im ε > 0 is loss); it is not accepted.";
+        else if (z[1] > 0) {
+          const s = runSettings();
+          pending[name] = { z, lam0: Number(((s.wavelength_min_nm + s.wavelength_max_nm) / 2).toPrecision(4)) || 600 };
         } else if (z[0] < 1) {
-          notices[name] = "A constant ε below 1 is not accepted; a metal or plasma needs a dispersive model from the list.";
+          notices[name] = "A lossless ε below 1 cannot be a constant; add a small loss (for example 0.5+0.1j) or pick a fitted model.";
         } else { doc.materials[name] = { eps: z[0] }; changed(); return; }
         render();
       });
-      lines.push(element("div", { className: "material-line sub" }, [element("label", { className: "inline" }, ["ε ", input])]));
+      lines.push(element("div", { className: "material-line sub" }, [how, input]));
+      if (pending[name]) lines.push(lossyPanel(name));
     } else if (kind === "file") {
       const model = doc._files?.[spec.file];
       if (model) {
         const poles = model.model === "drude" ? "Drude" : `${model.poles.length} poles`;
         const band = Array.isArray(model.valid_nm) ? `fit ${model.valid_nm.join("–")} nm` : "no fit interval";
-        const edit = element("button", { type: "button", textContent: "Edit poles…" });
+        const edit = element("button", { type: "button", textContent: model.model === "drude" ? "Edit model…" : "Edit poles…" });
         edit.addEventListener("click", () => editPoles(name));
         lines.push(element("div", { className: "material-line sub" }, [
           element("span", { className: "editor-note", textContent: `${model.name || spec.file} · ${poles} · ${band}`,
@@ -186,6 +197,43 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
     }
     if (notices[name]) lines.push(element("p", { className: "editor-note bad", textContent: notices[name] }));
     return element("div", { className: "material-row" }, lines);
+  }
+
+  function lossyPanel(name) {
+    const p = pending[name];
+    const [re, im] = p.z;
+    let model;
+    try { model = drudeFor(p.z, p.lam0); } catch (error) { return element("p", { className: "editor-note bad", textContent: error.message }); }
+    const lam = element("input", { type: "number", step: "any", value: String(p.lam0) });
+    lam.setAttribute("aria-label", name + " wavelength for the lossy value");
+    lam.addEventListener("change", () => { if (lam.valueAsNumber > 0) { p.lam0 = lam.valueAsNumber; render(); } });
+    const [a, b] = model.valid_nm;
+    const rows = [a, p.lam0, b].map((l) => {
+      const e = eps(model, l);
+      return element("tr", {}, [l.toFixed(0), e[0].toFixed(3), e[1].toFixed(3)].map((t) => element("td", { textContent: t })));
+    });
+    const create = element("button", { type: "button", textContent: "Create model" });
+    create.addEventListener("click", () => {
+      const path = "materials/" + name.replace(/[^A-Za-z0-9._-]/g, "_") + "_lossy.json";
+      model.name = name + "_lossy";
+      model.note = `Drude model made in the femtowave web editor so that eps = ${re}${im >= 0 ? "+" : ""}${im}j at ${p.lam0} nm ` +
+        `(exact there). valid_nm is where it stays within 5 % of that value: ${a}-${b} nm.`;
+      storeFile(path, model);
+      doc.materials[name] = { file: path };
+      delete pending[name];
+      changed();
+    });
+    const cancel = element("button", { type: "button", textContent: "Cancel" });
+    cancel.addEventListener("click", () => { delete pending[name]; render(); });
+    return element("div", { className: "lossy-panel" }, [
+      element("p", { className: "editor-note" }, [`ε = ${re.toPrecision(4)} + ${im.toPrecision(4)}j has loss. The solver's constant ε is ` +
+        "real, so the loss goes into a one-term Drude model that gives exactly this value at the wavelength below. " +
+        `It stays within 5 % of it from ${a} to ${b} nm; that interval becomes the model's fit interval (valid_nm), ` +
+        "and runs outside it are blocked."]),
+      element("div", { className: "editor-field" }, [element("span", { textContent: "at λ (nm)" }), lam]),
+      element("table", { className: "poles" }, [element("tr", {}, ["λ (nm)", "Re ε", "Im ε"].map((t) => element("th", { textContent: t }))), ...rows]),
+      element("div", { className: "material-line" }, [create, cancel]),
+    ]);
   }
 
   function editPoles(name) {
@@ -236,8 +284,9 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
       body.replaceChildren(
         element("h3", { textContent: `${name}: ${work.name || path}` }),
         element("p", { className: "editor-note", textContent: (work.note || "") +
-          " Poles a and residues c in rad/s, [real, imaginary], convention " + (work.convention || "—") +
-          ". Re(a) must be ≤ 0. ε(ω) = ε∞ + Σ [c/(iω − a) + c*/(iω − a*)], shown with Im ε > 0 for loss." }),
+          (work.model === "drude" ? " Drude: ε(ω) = ε∞ − ωp² / (ω² + iγω), Im ε > 0 for loss."
+            : " Poles a and residues c in rad/s, [real, imaginary], convention " + (work.convention || "—") +
+              ". Re(a) must be ≤ 0. ε(ω) = ε∞ + Σ [c/(iω − a) + c*/(iω − a*)], shown with Im ε > 0 for loss.") }),
         element("div", { className: "editor-field" }, [element("span", { textContent: "ε∞" }),
           num(work.eps_inf, (v) => { work.eps_inf = v; }, "eps_inf")]),
         element("div", { className: "editor-field" }, [element("span", { textContent: "Fit interval (nm)" }),
@@ -245,7 +294,11 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
         work.model === "pole_residue"
           ? element("table", { className: "poles" }, [element("tr", {}, ["#", "Re a", "Im a", "Re c", "Im c", ""]
             .map((t) => element("th", { textContent: t }))), ...rows])
-          : element("p", { className: "editor-note", textContent: "Drude model: edit it in the file." }),
+          : element("div", {}, [
+            element("div", { className: "editor-field" }, [element("span", { textContent: "ωp (rad/s)" }),
+              num(work.omega_p_rad_s, (v) => { work.omega_p_rad_s = v; }, "omega_p")]),
+            element("div", { className: "editor-field" }, [element("span", { textContent: "γ (rad/s)" }),
+              num(work.gamma_rad_s, (v) => { work.gamma_rad_s = v; }, "gamma")])]),
         addPole,
         checks,
         element("table", { className: "poles" }, [element("tr", {}, ["λ (nm)", "Re ε", "Im ε", "n", "k"]
@@ -415,8 +468,8 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
         element("div", { className: "editor-field" }, [element("span", { textContent: "Length unit" }), units]),
       ]),
       element("h3", { textContent: "Materials" }),
-      element("p", { className: "editor-note" }, ["A constant ε (real, ≥ 1) or a dispersive model from the list; ",
-        "“Edit poles…” opens a fitted model. Other materials or pole counts: fit one at ",
+      element("p", { className: "editor-note" }, ["Type ε or n, with loss if needed (3+0.1j); a lossy value becomes a Drude model exact at the wavelength you give. ",
+        "Or pick a fitted model from the list; “Edit poles…” opens it. Other materials or pole counts: fit one at ",
         element("a", { href: "https://fit.femtowave.org/", textContent: "fit.femtowave.org", target: "_blank", rel: "noopener" }),
         ", download its material file and choose “Load material file…”."]),
       ...Object.keys(doc.materials).map(materialRow),

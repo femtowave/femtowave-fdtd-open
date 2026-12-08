@@ -65,3 +65,6 @@ table.poles th { color: var(--muted); font-weight: 600; }
   .view { height: 60vh; }
   .panel, .panel:last-child { border: 0; border-top: 1px solid var(--rule); }
 }
+.panel select.entry-mode { width: 7.6rem; }
+.lossy-panel { margin: .3rem 0 .2rem; padding: .4rem .5rem; background: #fff7e0; border-radius: 8px; }
+.lossy-panel button { margin-right: .3rem; }
