@@ -34,6 +34,8 @@ figcaption { margin-top: .7rem; }
 .hero-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .benchmark { margin: 1.3rem 0 1.2rem; padding: 1rem 1.2rem; background: var(--soft); border-radius: 16px; font-size: 17px; }
 .benchmark strong { color: var(--blue); }
+.speed { margin: 0 0 .8rem; font-size: 17px; }
+.speed strong { color: var(--blue); }
 .physics { color: var(--muted); margin-bottom: 1.5rem; }
 :lang(zh-TW) h1, :lang(zh-TW) h2 { letter-spacing: normal; }
 .hero figure { padding: .6rem; border: 1px solid var(--rule); border-radius: 20px; }
