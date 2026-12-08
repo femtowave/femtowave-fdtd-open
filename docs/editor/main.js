@@ -148,6 +148,10 @@ function refresh(doc) {
     const settings = fdtdSettings();
     const files = usedFiles(doc);
     const blocked = settingProblems(settings);
+    const used = new Set(doc.objects.map((o) => o.material));
+    for (const name of editor.pendingLossy().filter((n) => used.has(n))) {
+      blocked.push(`${name}: the lossy value is not applied yet; choose “Create model”, “Use Re ε only” or “Cancel”`);
+    }
     let nDispersive = 1;
     for (const f of files) {
       if (!f.model) { blocked.push(`${f.name}: ${f.path} is not loaded; choose “Load file…” on the material`); continue; }
@@ -167,6 +171,7 @@ function refresh(doc) {
         if (layout.clearanceCells !== undefined) item(`Flux box clearance: ${layout.clearanceCells.toFixed(1)} cells between the ` +
           "structure's enclosing sphere and the flux/NTFF box (the wrapper needs at least 2).", layout.clearanceCells < 8 ? "warn" : "");
         for (const n of notes) item(n, n.startsWith("WARNING") ? "warn" : "");
+        if (settings.scene === "pbc") item("The run wrapper marks periodic runs from a structure file Experimental.", "warn");
         const toNm = doc.units === "um" ? 1000 : 1;
         const thin = doc.objects.map((o) => [o.name, featureSize(o) * toNm]).filter(([, f]) => f < 4 * dx);
         if (thin.length) item(`Thinner than 4 cells (${dx} nm): ${thin.map(([n, f]) => `${n} ${Number(f.toPrecision(3))} nm`).join(", ")}. ` +

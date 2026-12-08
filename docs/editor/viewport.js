@@ -294,9 +294,11 @@ export function createViewport(container, onSelect) {
       g.add(boxLines([[lo[0], lo[1], z0], [hi[0], hi[1], z1]], 0x8aa0b3, true, .6));
     }
     for (const plane of layout.planes) {
-      const color = plane.kind === "source" ? 0xd0342c : 0x7b4fb3;
-      g.add(zPlane(plane.z, [lo, hi], color, plane.kind === "source" ? .12 : .1));
-      const tag = label(plane.label, plane.kind === "source" ? "#d0342c" : "#7b4fb3", text);
+      // a TF/SF plane takes the TF/SF colour of the legend; other sources (mode source) stay red
+      const tfsf = plane.kind === "source" && /TF\/SF/.test(plane.label);
+      const css = tfsf ? "#2e9e5b" : plane.kind === "source" ? "#d0342c" : "#7b4fb3";
+      g.add(zPlane(plane.z, [lo, hi], parseInt(css.slice(1), 16), plane.kind === "source" ? .12 : .1));
+      const tag = label(plane.label, css, text);
       // source labels on the left of the domain, monitor labels on the right, just outside the box
       const w = tag.scale.x / 2 + pad;
       tag.position.set(plane.kind === "source" ? lo[0] - w : hi[0] + w, hi[1], plane.z);

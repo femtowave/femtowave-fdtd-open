@@ -175,6 +175,7 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
           notices[name] = "A lossless ε below 1 cannot be a constant; add a small loss (for example 0.5+0.1j) or pick a fitted model.";
         } else { doc.materials[name] = { eps: z[0] }; changed(); return; }
         render();
+        onChange(doc);   // the run checks block downloads while a lossy value waits for its model
       });
       lines.push(element("div", { className: "material-line sub" }, [how, input]));
       if (pending[name]) lines.push(lossyPanel(name));
@@ -224,7 +225,7 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
       changed();
     });
     const cancel = element("button", { type: "button", textContent: "Cancel" });
-    cancel.addEventListener("click", () => { delete pending[name]; render(); });
+    cancel.addEventListener("click", () => { delete pending[name]; render(); onChange(doc); });
     const realOnly = element("button", { type: "button", textContent: `Use Re ε = ${Number(re.toPrecision(6))} only`, disabled: !(re >= 1) });
     realOnly.addEventListener("click", () => { delete pending[name]; doc.materials[name] = { eps: Number(re.toPrecision(12)) }; changed(); });
     return element("div", { className: "lossy-panel" }, [
@@ -492,6 +493,7 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
       doc = next; open = null; history.length = 0; snapshot = JSON.stringify(doc); render();
     },
     canUndo: () => history.length > 0,
+    pendingLossy: () => Object.keys(pending),
     undo() {
       if (!history.length) return;
       doc = JSON.parse(history.pop());
