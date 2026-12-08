@@ -58,6 +58,8 @@ export function createViewport(container, onSelect) {
   let overlay;
   let pointer;
   let activeView = "iso";
+  let setup = null;            // THREE.Group of the FDTD setup overlay
+  let setupBox = null;         // its domain box, for framing
 
   function resize() {
     const width = container.clientWidth;
@@ -120,6 +122,7 @@ export function createViewport(container, onSelect) {
     bounds = data.bounds;
     const low = new THREE.Vector3(...bounds[0]);
     const high = new THREE.Vector3(...bounds[1]);
+    if (setupBox) { low.min(new THREE.Vector3(...setupBox[0])); high.max(new THREE.Vector3(...setupBox[1])); }
     const extent = high.clone().sub(low);
     const nextSpan = Math.max(extent.x, extent.y, extent.z);
     center.copy(low).add(high).multiplyScalar(.5);
@@ -188,6 +191,141 @@ export function createViewport(container, onSelect) {
     updateDisplay();
   }
 
+  // ---- FDTD setup overlay: domain, boundary layers, periodic faces, source, monitors, axes ----
+  function label(text, color, size) {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.font = "600 44px sans-serif";
+    canvas.width = Math.ceil(ctx.measureText(text).width) + 16;
+    canvas.height = 60;
+    ctx.font = "600 44px sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,.82)";
+    ctx.beginPath(); ctx.roundRect(0, 0, canvas.width, canvas.height, 12); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.fillText(text, 8, 46);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, transparent: true }));
+    sprite.scale.set(size * canvas.width / canvas.height, size, 1);
+    sprite.renderOrder = 2000;
+    return sprite;
+  }
+  function boxLines([lo, hi], color, dashed, opacity = 1) {
+    const size = hi.map((v, a) => v - lo[a]);
+    const geometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(...size));
+    const material = dashed
+      ? new THREE.LineDashedMaterial({ color, dashSize: Math.max(...size) / 40, gapSize: Math.max(...size) / 60, transparent: true, opacity })
+      : new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    const lines = new THREE.LineSegments(geometry, material);
+    lines.position.set(...lo.map((v, a) => v + size[a] / 2));
+    if (dashed) lines.computeLineDistances();
+    return lines;
+  }
+  function slab([lo, hi], color, opacity) {
+    const size = hi.map((v, a) => Math.max(v - lo[a], 1e-9));
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
+    mesh.position.set(...lo.map((v, a) => v + size[a] / 2));
+    return mesh;
+  }
+  function zPlane(z, [lo, hi], color, opacity) {
+    const plane = slab([[lo[0], lo[1], z], [hi[0], hi[1], z]], color, opacity);
+    const group = new THREE.Group();
+    group.add(plane, boxLines([[lo[0], lo[1], z], [hi[0], hi[1], z]], color, false, .9));
+    return group;
+  }
+  function disposeTree(root) {
+    root.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+  }
+  function setSetup(layout) {
+    if (setup) { scene.remove(setup); disposeTree(setup); setup = null; }
+    setupBox = layout ? layout.domain : null;
+    if (!layout) return;
+    const g = new THREE.Group();
+    const [lo, hi] = layout.domain;
+    const size = Math.max(...hi.map((v, a) => v - lo[a]));
+    const text = size / 26;
+    const pad = text * .6;
+    g.add(boxLines(layout.domain, 0x253f54, false, .9));
+    // PML: shaded slabs between the domain box and the inner box on each open face
+    const inner = layout.pml.inner;
+    for (const face of layout.pml.faces) {
+      const a = "xyz".indexOf(face);
+      for (const side of [0, 1]) {
+        const s0 = lo.slice(), s1 = hi.slice();
+        if (side === 0) s1[a] = inner[0][a]; else s0[a] = inner[1][a];
+        g.add(slab([s0, s1], 0xe08a2e, .035));
+      }
+    }
+    g.add(boxLines(inner, 0xe08a2e, true, .9));
+    const pmlLabel = label("PML", "#c46f12", text);
+    pmlLabel.position.set((lo[0] + inner[0][0]) / 2, lo[1], (hi[2] + inner[1][2]) / 2);
+    g.add(pmlLabel);
+    // periodic faces: tinted planes on both sides of each periodic axis
+    for (const face of layout.periodic) {
+      const a = "xyz".indexOf(face);
+      for (const v of [lo[a], hi[a]]) {
+        const s0 = lo.slice(), s1 = hi.slice();
+        s0[a] = v; s1[a] = v;
+        g.add(slab([s0, s1], 0x2f7fc1, .08), boxLines([s0, s1], 0x2f7fc1, true, .8));
+      }
+      const tag = label("periodic " + face, "#2f7fc1", text);
+      const p = [lo[0], lo[1], hi[2] + text]; p[a] = hi[a];
+      tag.position.set(...p);
+      g.add(tag);
+    }
+    if (layout.tfsfBox) {
+      const t = layout.tfsfBox, f = layout.fluxBox;
+      g.add(boxLines([[-t, -t, -t], [t, t, t]], 0x2e9e5b, true));
+      const tag = label("TF/SF box", "#2e9e5b", text);
+      tag.position.set(-t, -t, t);
+      g.add(tag);
+      g.add(boxLines([[-f, -f, -f], [f, f, f]], 0x7b4fb3, false, .8));
+      const flux = label("flux / NTFF box", "#7b4fb3", text);
+      flux.position.set(f, -f, -f);
+      g.add(flux);
+      const sphere = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(layout.sphere, 24, 12)),
+        new THREE.LineBasicMaterial({ color: 0x7b4fb3, transparent: true, opacity: .18 }));
+      g.add(sphere);
+    }
+    if (layout.objectRegion) {
+      const [z0, z1] = layout.objectRegion;
+      g.add(boxLines([[lo[0], lo[1], z0], [hi[0], hi[1], z1]], 0x8aa0b3, true, .6));
+    }
+    for (const plane of layout.planes) {
+      const color = plane.kind === "source" ? 0xd0342c : 0x7b4fb3;
+      g.add(zPlane(plane.z, [lo, hi], color, plane.kind === "source" ? .12 : .1));
+      const tag = label(plane.label, plane.kind === "source" ? "#d0342c" : "#7b4fb3", text);
+      // source labels on the left of the domain, monitor labels on the right, just outside the box
+      const w = tag.scale.x / 2 + pad;
+      tag.position.set(plane.kind === "source" ? lo[0] - w : hi[0] + w, hi[1], plane.z);
+      g.add(tag);
+    }
+    // source: red arrow for k (+z), shorter dark-red double arrow for E (x)
+    const len = Math.min((hi[2] - lo[2]) * .28, Math.max(hi[0] - lo[0], hi[1] - lo[1]) * .8);
+    const start = new THREE.Vector3(0, 0, layout.source.z - len * .15);
+    g.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), start, len, 0xd0342c, len * .18, len * .09));
+    const eLen = Math.min(len * .5, (hi[0] - lo[0]) * .3);
+    for (const sign of [1, -1]) {
+      g.add(new THREE.ArrowHelper(new THREE.Vector3(sign, 0, 0), start, eLen, 0x8b1a14, eLen * .25, eLen * .14));
+    }
+    const k = label("k (+z)", "#d0342c", text);
+    k.position.set(k.scale.x / 2 + pad, 0, start.z + len);
+    const e = label("E (x)", "#8b1a14", text);
+    e.position.set(eLen * 1.25, 0, start.z);
+    g.add(k, e);
+    // axes at the lower corner
+    const axisLen = size * .14;
+    const origin = new THREE.Vector3(...lo);
+    for (const [dir, name, color] of [[[1, 0, 0], "x", "#c0392b"], [[0, 1, 0], "y", "#27ae60"], [[0, 0, 1], "z", "#2c64c0"]]) {
+      g.add(new THREE.ArrowHelper(new THREE.Vector3(...dir), origin, axisLen, new THREE.Color(color), axisLen * .2, axisLen * .1));
+      const tag = label(name, color, text);
+      tag.position.copy(origin).addScaledVector(new THREE.Vector3(...dir), axisLen * 1.2);
+      g.add(tag);
+    }
+    g.traverse((o) => { o.renderOrder = Math.max(o.renderOrder, 900); });
+    setup = g;
+    scene.add(g);
+  }
+
   renderer.domElement.addEventListener("pointerdown", (event) => {
     pointer = [event.clientX, event.clientY];
   });
@@ -215,7 +353,7 @@ export function createViewport(container, onSelect) {
     renderer.render(scene, camera);
   });
   return {
-    setModel, setView, setSection, setOverlay,
+    setModel, setView, setSection, setOverlay, setSetup,
     setTranslucent(value) { translucent = value; updateDisplay(); },
     setHidden(names) {
       for (const item of model.children) item.visible = !names.has(item.userData.material);

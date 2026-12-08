@@ -68,3 +68,11 @@ table.poles th { color: var(--muted); font-weight: 600; }
 .panel select.entry-mode { width: 7.6rem; }
 .lossy-panel { margin: .3rem 0 .2rem; padding: .4rem .5rem; background: #fff7e0; border-radius: 8px; }
 .lossy-panel button { margin-right: .3rem; }
+.legend { position: absolute; right: 1rem; top: 1rem; list-style: none; margin: 0; padding: .4rem .6rem; background: rgba(255,255,255,.85); border-radius: 10px; font-size: 12px; display: grid; gap: .15rem; }
+.legend span { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
+.small { font-size: 12px; margin: 0; }
+.not-yet { margin: .8rem 0; font-size: 13px; color: var(--muted); }
+.not-yet summary { cursor: pointer; font-weight: 600; }
+.not-yet ul { padding-left: 1.1rem; margin: .4rem 0; }
+.form input[type=text] { width: 7rem; }
+[hidden] { display: none !important; }

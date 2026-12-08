@@ -36,23 +36,73 @@
   <section class="view" aria-label="3D preview">
     <div id="viewport"></div>
     <p id="empty" class="empty" hidden>Add a material, then an object.</p>
+    <ul class="legend" aria-label="Legend of the FDTD setup">
+      <li><span style="background:#253f54"></span>domain</li><li><span style="background:#e08a2e"></span>PML</li>
+      <li><span style="background:#2f7fc1"></span>periodic</li><li><span style="background:#2e9e5b"></span>TF/SF</li>
+      <li><span style="background:#7b4fb3"></span>monitors</li><li><span style="background:#d0342c"></span>source, k and E</li>
+    </ul>
     <div class="view-bar">
       <button type="button" id="view-iso">3D</button>
       <button type="button" id="view-top">Top</button>
       <button type="button" id="view-front">Front</button>
       <button type="button" id="view-side">Side</button>
       <label><input type="checkbox" id="translucent" checked> Translucent</label>
+      <label><input type="checkbox" id="show-setup" checked> FDTD setup</label>
     </div>
   </section>
   <aside class="panel" aria-label="Downloads">
     <h3>FDTD run input</h3>
     <div class="form">
-      <label>Scene <select id="scene"><option value="openspace">Open space (scatterer)</option><option value="pbc">Periodic, normal incidence</option></select></label>
-      <label>λ min (nm) <input type="number" id="lmin" value="400" min="1" step="any"></label>
-      <label>λ max (nm) <input type="number" id="lmax" value="900" min="1" step="any"></label>
-      <label>Frequencies (≥ 2) <input type="number" id="nfreq" value="201" min="2" step="1"></label>
-      <label>Cell (nm, 0 = auto) <input type="number" id="cell" value="0" min="0" step="any"></label>
+      <label>Scene <select id="scene"><option value="openspace">Open space (scatterer)</option><option value="pbc">Periodic, normal incidence</option><option value="waveguide">Waveguide (strip, mode source)</option></select></label>
+      <label class="pw-only">λ min (nm) <input type="number" id="lmin" value="400" min="1" step="any"></label>
+      <label class="pw-only">λ max (nm) <input type="number" id="lmax" value="900" min="1" step="any"></label>
+      <label class="pw-only">Frequencies (≥ 2) <input type="number" id="nfreq" value="201" min="2" step="1"></label>
+      <label class="pw-only">Cell (nm, 0 = auto) <input type="number" id="cell" value="0" min="0" step="any"></label>
+      <label class="pw-only">PML (nm, 0 = auto) <input type="number" id="pml" value="0" min="0" step="any"></label>
     </div>
+    <div class="form wg-only" hidden>
+      <label>Strip width (nm) <input type="number" id="wg-width" value="500" step="any"></label>
+      <label>Strip height (nm) <input type="number" id="wg-height" value="220" step="any"></label>
+      <label>n core <input type="number" id="wg-ncore" value="3.48" step="any"></label>
+      <label>n cladding <input type="number" id="wg-nclad" value="1.444" step="any"></label>
+      <label>λ centre (nm) <input type="number" id="wg-lambda" value="1550" step="any"></label>
+      <label>Bandwidth (fraction) <input type="number" id="wg-bw" value="0.05" step="any"></label>
+      <label>Domain x (nm) <input type="number" id="wg-lx" value="2400" step="any"></label>
+      <label>Domain y (nm) <input type="number" id="wg-ly" value="2000" step="any"></label>
+      <label>Domain z (nm) <input type="number" id="wg-lz" value="4600" step="any"></label>
+      <label>Cell (nm) <input type="number" id="wg-dx" value="20" step="any"></label>
+      <label>PML (nm) <input type="number" id="wg-pml" value="240" step="any"></label>
+      <label>Source plane (z cell) <input type="number" id="wg-src" value="50" step="1"></label>
+      <label>Monitor planes (z cells) <input type="text" id="wg-mon" value="30, 80, 180"></label>
+      <label>Steps <input type="number" id="wg-steps" value="10000" step="1"></label>
+    </div>
+    <h3 class="pw-only">Source</h3>
+    <div class="form pw-only">
+      <label>Direction <select id="direction" disabled><option>+z</option></select></label>
+      <label>Polarization (E) <select id="polarization" disabled><option>x</option></select></label>
+      <label>Incidence angle θ (°) <input type="number" id="angle" value="0" disabled></label>
+      <p class="quiet small">Locked: runs that read a structure file use a plane wave along +z with E along x
+        (the run wrapper refuses other directions, polarizations and angles with a structure file). The red arrows in the
+        view show k and E.</p>
+    </div>
+    <h3>Run</h3>
+    <div class="form">
+      <label>Precision <select id="precision"><option value="fp32">fp32</option><option value="fp64">fp64</option></select></label>
+      <label>GPUs <select id="gpus"><option value="1">1</option></select></label>
+      <label class="pw-only">Max steps <input type="number" id="steps" value="100000" step="1"></label>
+      <label class="pw-only">Auto-shutoff level <input type="number" id="shutoff" value="0.001" step="any"></label>
+    </div>
+    <details class="not-yet">
+      <summary>Not available in this version</summary>
+      <ul>
+        <li>Oblique incidence, other directions or polarizations with a structure file.</li>
+        <li>Oblique periodic scene: a separate solver command with its own layers and spheres; it does not read these files.</li>
+        <li>Field maps: the periodic map is Experimental and refused by the run check; the open-space map is planned.</li>
+        <li>Monitors placed freely: the monitors are fixed by each scene (drawn in the view).</li>
+        <li>Symmetry planes, substrate layout, PEC/PMC walls.</li>
+        <li>Waveguide ports, S-parameters, bends and mode choice.</li>
+      </ul>
+    </details>
     <ul id="checks" class="checks" aria-live="polite"></ul>
     <h3>Download</h3>
     <div class="downloads">
