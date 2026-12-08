@@ -153,9 +153,6 @@ $("get-zip").addEventListener("click", () => {
     ["README.txt", readme],
   ]));
 });
-for (const button of document.querySelectorAll("[data-members]")) {
-  button.addEventListener("click", () => { $("members-note").hidden = false; });
-}
 
 let start;
 try { start = JSON.parse(localStorage.getItem(DRAFT)); } catch { start = null; }
