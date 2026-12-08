@@ -32,6 +32,8 @@ label.inline { display: inline-flex; gap: .3rem; align-items: center; }
 .form { display: grid; gap: .45rem; }
 .form label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .form select { width: 11rem !important; }
+.panel select#add-object { width: 11rem; }
+.panel .editor-field > span:first-child::after { content: ""; }
 .checks { list-style: none; padding: 0; margin: .8rem 0; display: grid; gap: .3rem; font-size: 13px; color: var(--muted); }
 .checks li { padding: .35rem .5rem; border-radius: 8px; background: var(--soft); }
 .checks li.warn { background: #fff7e0; color: #7a5600; }

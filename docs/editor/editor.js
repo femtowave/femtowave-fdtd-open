@@ -3,10 +3,10 @@
 // Later objects win where they overlap, so the list order is the precedence order.
 
 const SHAPES = {
-  box: { label: "Box", fields: [["center", "Centre", 3], ["size", "Size", 3]] },
-  sphere: { label: "Sphere", fields: [["center", "Centre", 3], ["radius", "Radius", 1]] },
-  cylinder: { label: "Cylinder", fields: [["center", "Centre", 3], ["radius", "Radius", 1], ["height", "Height", 1]] },
-  ellipsoid: { label: "Ellipsoid", fields: [["center", "Centre", 3], ["semi_axes", "Semi-axes", 3]] },
+  box: { label: "Box", fields: [["center", "Centre x y z", 3], ["size", "Size x y z", 3]] },
+  sphere: { label: "Sphere", fields: [["center", "Centre x y z", 3], ["radius", "Radius", 1]] },
+  cylinder: { label: "Cylinder", fields: [["center", "Centre x y z", 3], ["radius", "Radius", 1], ["height", "Height", 1]] },
+  ellipsoid: { label: "Ellipsoid", fields: [["center", "Centre x y z", 3], ["semi_axes", "Semi-axes x y z", 3]] },
   polygon: { label: "Polygon prism", fields: [["z", "z from / to", 2]] },
 };
 const AXES = ["x", "y", "z"];
@@ -37,13 +37,14 @@ function uniqueName(existing, base) {
 }
 
 function scaleFor(doc) {
-  // A typical length for new objects: 10 % of the current extent, else 100 (in file units).
+  // A typical length for new objects: a quarter of the largest current dimension, else 100 nm.
   let extent = 0;
   for (const o of doc.objects) {
     for (const key of ["size", "semi_axes"]) if (o[key]) extent = Math.max(extent, ...o[key].map(Math.abs));
     for (const key of ["radius", "height"]) if (o[key]) extent = Math.max(extent, o[key]);
   }
-  return extent ? Number((extent / 4).toPrecision(2)) : 100;
+  // Empty document: 100 nm, written in the document's unit.
+  return extent ? Number((extent / 4).toPrecision(2)) : (doc.units === "um" ? 0.1 : 100);
 }
 
 export function newObject(doc, shape, material) {
@@ -133,7 +134,7 @@ export function createEditor(container, { onChange, onSelect }) {
       }, o.name + " step " + AXES[axis])));
     }
     rows.push(element("div", { className: "editor-field" }, [
-      element("span", { textContent: o.repeat ? "Copies, step" : "Copies" }), ...repeatInputs]));
+      element("span", { textContent: o.repeat ? "Copies (incl. this one), step x y z" : "Copies (incl. this one)" }), ...repeatInputs]));
     return rows;
   }
 
@@ -174,7 +175,19 @@ export function createEditor(container, { onChange, onSelect }) {
   function render() {
     const units = element("select", { id: "structure-units" });
     for (const unit of ["nm", "um"]) units.append(new Option(unit === "um" ? "µm" : "nm", unit, false, doc.units === unit));
-    units.addEventListener("change", () => { doc.units = units.value; changed(); });
+    units.addEventListener("change", () => {
+      // Keep the physical size: convert every length to the new unit.
+      const f = doc.units === "nm" && units.value === "um" ? 1e-3 : doc.units === "um" && units.value === "nm" ? 1e3 : 1;
+      const scale = (v) => Number((v * f).toPrecision(12));
+      for (const o of doc.objects) {
+        for (const key of ["center", "size", "semi_axes", "z"]) if (Array.isArray(o[key])) o[key] = o[key].map(scale);
+        for (const key of ["radius", "height"]) if (typeof o[key] === "number") o[key] = scale(o[key]);
+        if (Array.isArray(o.vertices)) o.vertices = o.vertices.map((v) => v.map(scale));
+        if (o.repeat) o.repeat.step = o.repeat.step.map(scale);
+      }
+      doc.units = units.value;
+      changed();
+    });
 
     const newMaterial = element("input", { type: "text", placeholder: "new material name", id: "new-material" });
     const addMaterial = element("button", { type: "button", textContent: "Add material" });

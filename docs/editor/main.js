@@ -37,7 +37,21 @@ function structureText(doc) {
 function fdtdSettings() {
   const value = (id) => Number($(id).value);
   return { scene: $("scene").value, wavelength_min_nm: value("lmin"), wavelength_max_nm: value("lmax"),
-    n_freq: Math.round(value("nfreq")), cell_nm: value("cell") || 0 };
+    n_freq: value("nfreq"), cell_nm: value("cell") };
+}
+
+/** Problems with the run settings (the wrapper's limits: n_freq a whole number >= 2, band positive). */
+function settingProblems(s) {
+  const out = [];
+  if (!(s.wavelength_min_nm > 0 && s.wavelength_max_nm > s.wavelength_min_nm)) out.push("λ min and λ max must be positive, with λ max > λ min");
+  if (!(Number.isInteger(s.n_freq) && s.n_freq >= 2)) out.push("Frequencies must be a whole number, at least 2");
+  if (!(Number.isFinite(s.cell_nm) && s.cell_nm >= 0)) out.push("Cell must be 0 (automatic) or a positive size in nm");
+  return out;
+}
+
+function materialFiles(doc) {
+  const used = new Set(doc.objects.map((o) => o.material));
+  return [...used].filter((name) => doc.materials[name] && "file" in doc.materials[name]);
 }
 
 function materialNotes(doc, scene) {
@@ -50,10 +64,7 @@ function materialNotes(doc, scene) {
   for (const name of used) {
     const m = doc.materials[name] || {};
     if ("eps" in m) constant.add(m.eps);
-    else if ("file" in m) {
-      dispersive += 1;
-      notes.push(`${name}: material file "${m.file}" is read relative to structure.json; keep it at that path`);
-    }
+    else if ("file" in m) dispersive += 1;
     else notes.push(`${name}: inline Drude materials are refused by the run wrapper; use a material file with valid_nm`);
   }
   const limit = scene === "openspace" ? 3 : 2;
@@ -62,7 +73,8 @@ function materialNotes(doc, scene) {
   return notes;
 }
 
-let current = null;
+let current = null;      // usable structure: {doc, bounds}
+let runReady = false;    // run input can be written as well
 
 function refresh(doc) {
   localStorage.setItem(DRAFT, JSON.stringify(doc));
@@ -72,6 +84,7 @@ function refresh(doc) {
   list.replaceChildren();
   const item = (text, kind) => list.append(Object.assign(document.createElement("li"), { textContent: text, className: kind }));
   current = null;
+  runReady = false;
   if (doc.objects.length) {
     try {
       const shells = preview(doc);
@@ -82,25 +95,44 @@ function refresh(doc) {
       problems.push(error.message);
     }
   } else {
+    viewport.setModel({ bounds: [[-1, -1, -1], [1, 1, 1]], objects: [] });
     $("empty").hidden = false;
   }
   for (const p of problems) item(p, "bad");
   if (current) {
-    try {
-      const { notes } = fdtdSim(doc, current.bounds, fdtdSettings());
-      for (const n of [...materialNotes(doc, $("scene").value)]) item(n, "warn");
-      for (const n of notes) item(n, n.startsWith("WARNING") ? "warn" : "");
-    } catch (error) {
-      item(error.message, "bad");
-      current = null;
+    const settings = fdtdSettings();
+    const files = materialFiles(doc);
+    const blocked = settingProblems(settings);
+    for (const p of blocked) item(p, "bad");
+    if (files.length) {
+      item(`Uses material file(s) ${files.map((n) => `${n} → ${doc.materials[n].file}`).join(", ")}. The web editor cannot ` +
+        "read or package material files, so it does not write a run input for this structure. Download structure.json and " +
+        "place each material file (with its valid_nm fit band) at the path given, relative to structure.json.", "bad");
+    }
+    if (!blocked.length && !files.length) {
+      try {
+        const { notes, dx } = fdtdSim(doc, current.bounds, settings);
+        for (const n of materialNotes(doc, settings.scene)) item(n, "warn");
+        for (const n of notes) item(n, n.startsWith("WARNING") ? "warn" : "");
+        const toNm = doc.units === "um" ? 1000 : 1;
+        const smallest = Math.min(...current.bounds[1].map((hi, a) => (hi - current.bounds[0][a]) * toNm));
+        if (smallest < 4 * dx) item(`The structure is only ${(smallest / dx).toFixed(1)} cells across in its thinnest direction; ` +
+          "small features (and gaps between objects) may need a smaller cell. Check convergence.", "warn");
+        if (settings.scene === "openspace") item("Open space: λ min / λ max choose the monitor wavelengths; the solver's incident pulse " +
+          "covers a fixed nominal 300–900 nm.", "");
+        runReady = true;
+      } catch (error) {
+        item(error.message, "bad");
+      }
     }
     const groups = touchingGroups(doc);
     if (groups.length > 1) {
-      item(`${groups.length} groups of objects do not touch each other (by bounding box): ${groups.map((g) => g.join(", ")).join(" | ")}. ` +
-        "FDTD is fine with this; a FEM model would need every part supported.", "warn");
+      item(`The bounding boxes form ${groups.length} separate groups: ${groups.map((g) => g.join(", ")).join(" | ")}. ` +
+        "FDTD does not need connected objects. A static mechanical (FEM) model with separate parts needs constraints on each part.", "warn");
     }
   }
-  for (const id of ["get-structure", "get-sim", "get-zip"]) $(id).disabled = !current;
+  $("get-structure").disabled = !current;
+  for (const id of ["get-sim", "get-zip"]) $(id).disabled = !runReady;
 }
 
 $("new-nm").addEventListener("click", () => { editor.setDocument(blankStructure("nm")); refresh(editor.document()); });

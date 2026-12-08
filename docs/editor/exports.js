@@ -12,7 +12,9 @@ function nice(value) {                       // round down to 1, 2 or 5 times a 
 }
 
 function maxIndex(doc) {
-  const eps = Object.values(doc.materials).flatMap((m) => ("eps" in m ? [m.eps] : m.drude ? [m.drude.eps_inf] : []));
+  const used = new Set(doc.objects.map((o) => o.material));
+  const eps = Object.entries(doc.materials).filter(([name]) => used.has(name))
+    .flatMap(([, m]) => ("eps" in m ? [m.eps] : m.drude ? [m.drude.eps_inf] : []));
   return eps.length ? Math.sqrt(Math.max(...eps)) : 1;
 }
 
@@ -65,7 +67,7 @@ export function fdtdSim(doc, bounds, settings) {
     outputs,
     execution: { precision: "fp32", gpus: 1, stop: { auto_shutoff: s.auto_shutoff }, max_steps: s.max_steps, outdir: "sim_out" },
   };
-  return { sim, notes };
+  return { sim, notes, dx };
 }
 
 // ---- zip (stored, no compression) ----
