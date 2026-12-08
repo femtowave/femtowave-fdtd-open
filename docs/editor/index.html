@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structure editor | femtowave</title>
+<meta name="description" content="Draw a femtowave structure in the browser and download the structure file and an FDTD run input.">
+<link rel="icon" href="../assets/femtowave_logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../landing.css">
+<link rel="stylesheet" href="editor.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three-0.187.0/three.module.js" } }</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="../">femtowave</a>
+    <nav aria-label="Sections">
+      <a href="../#features">Features</a>
+      <a href="../#examples">Examples</a>
+      <a href="./" aria-current="page">Structure editor</a>
+      <a href="../#docs">Docs</a>
+    </nav>
+  </div>
+</header>
+<main class="studio">
+  <aside class="panel" aria-label="Structure">
+    <div class="toolbar">
+      <button type="button" id="new-nm">New (nm)</button>
+      <button type="button" id="new-um">New (µm)</button>
+      <button type="button" id="example">Example</button>
+      <label class="file-button">Open file…<input type="file" id="open" accept=".json,application/json"></label>
+      <button type="button" id="undo" title="Undo">Undo</button>
+    </div>
+    <div id="editor"></div>
+  </aside>
+  <section class="view" aria-label="3D preview">
+    <div id="viewport"></div>
+    <p id="empty" class="empty" hidden>Add a material, then an object.</p>
+    <div class="view-bar">
+      <button type="button" id="view-iso">3D</button>
+      <button type="button" id="view-top">Top</button>
+      <button type="button" id="view-front">Front</button>
+      <button type="button" id="view-side">Side</button>
+      <label><input type="checkbox" id="translucent" checked> Translucent</label>
+    </div>
+  </section>
+  <aside class="panel" aria-label="Downloads">
+    <h3>FDTD run input</h3>
+    <div class="form">
+      <label>Scene <select id="scene"><option value="openspace">Open space (scatterer)</option><option value="pbc">Periodic, normal incidence</option></select></label>
+      <label>λ min (nm) <input type="number" id="lmin" value="400" min="1" step="any"></label>
+      <label>λ max (nm) <input type="number" id="lmax" value="900" min="1" step="any"></label>
+      <label>Frequencies <input type="number" id="nfreq" value="201" min="2" step="1"></label>
+      <label>Cell (nm, 0 = auto) <input type="number" id="cell" value="0" min="0" step="any"></label>
+    </div>
+    <ul id="checks" class="checks" aria-live="polite"></ul>
+    <h3>Download</h3>
+    <div class="downloads">
+      <button type="button" class="button primary" id="get-zip">Structure + FDTD input (.zip)</button>
+      <button type="button" class="button" id="get-structure">structure.json</button>
+      <button type="button" class="button" id="get-sim">sim.json</button>
+    </div>
+    <p class="quiet">Files are made in your browser; nothing is uploaded. Check a run input with
+      <code>python -m femtowave.run sim.json validate</code> before running it.</p>
+    <h3>Members</h3>
+    <div class="downloads locked">
+      <button type="button" class="button" data-members>FEM mesh script and case <span class="badge">Members</span></button>
+      <button type="button" class="button" data-members>Package templates <span class="badge">Members</span></button>
+    </div>
+    <p id="members-note" class="quiet" hidden>Member features are coming soon.</p>
+  </aside>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
