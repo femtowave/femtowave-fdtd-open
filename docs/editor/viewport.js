@@ -15,6 +15,7 @@ const assigned = new Map();
 
 export function styleFor(name) {
   if (materials[name]) return materials[name];
+  if (name === "vacuum") return { label: "vacuum (hole)", color: "#2b3440", opacity: .25 };
   if (!assigned.has(name)) {
     assigned.set(name, { label: name, color: palette[assigned.size % palette.length], opacity: .6 });
   }
@@ -92,10 +93,12 @@ export function createViewport(container, onSelect) {
     const planes = clipping ? [clip] : [];
     for (const item of model.children) {
       const material = item.material;
-      material.transparent = translucent;
-      material.opacity = translucent ? item.userData.opacity : 1;
+      // A hole (vacuum) stays see-through so the material it removes from shows around it.
+      const see = translucent || item.userData.material === "vacuum";
+      material.transparent = see;
+      material.opacity = see ? item.userData.opacity : 1;
       material.depthTest = !translucent;
-      material.depthWrite = !translucent;
+      material.depthWrite = !see;
       material.clippingPlanes = planes;
       material.side = clipping ? THREE.DoubleSide : THREE.FrontSide;
       material.emissive.setHex(item.userData.name === selected ? 0x05796b : 0);

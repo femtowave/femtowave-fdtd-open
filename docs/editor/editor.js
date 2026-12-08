@@ -217,7 +217,7 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
       const path = "materials/" + name.replace(/[^A-Za-z0-9._-]/g, "_") + "_lossy.json";
       model.name = name + "_lossy";
       model.note = `Drude model made in the femtowave web editor so that eps = ${re}${im >= 0 ? "+" : ""}${im}j at ${p.lam0} nm ` +
-        `(exact there). valid_nm is where it stays within 5 % of that value: ${a}-${b} nm.`;
+        `(exact there). valid_nm is where Re and Im each stay within 5 % of that value: ${a}-${b} nm.`;
       storeFile(path, model);
       doc.materials[name] = { file: path };
       delete pending[name];
@@ -225,14 +225,17 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
     });
     const cancel = element("button", { type: "button", textContent: "Cancel" });
     cancel.addEventListener("click", () => { delete pending[name]; render(); });
+    const realOnly = element("button", { type: "button", textContent: `Use Re ε = ${Number(re.toPrecision(6))} only`, disabled: !(re >= 1) });
+    realOnly.addEventListener("click", () => { delete pending[name]; doc.materials[name] = { eps: Number(re.toPrecision(12)) }; changed(); });
     return element("div", { className: "lossy-panel" }, [
       element("p", { className: "editor-note" }, [`ε = ${re.toPrecision(4)} + ${im.toPrecision(4)}j has loss. The solver's constant ε is ` +
         "real, so the loss goes into a one-term Drude model that gives exactly this value at the wavelength below. " +
-        `It stays within 5 % of it from ${a} to ${b} nm; that interval becomes the model's fit interval (valid_nm), ` +
-        "and runs outside it are blocked."]),
+        `Re ε and Im ε each stay within 5 % of it from ${a} to ${b} nm; that interval becomes the model's fit interval ` +
+        "(valid_nm), and runs outside it are blocked. A run accepts one dispersive material: with gold, silver or another " +
+        "fitted model in use, keep only the real part instead."]),
       element("div", { className: "editor-field" }, [element("span", { textContent: "at λ (nm)" }), lam]),
       element("table", { className: "poles" }, [element("tr", {}, ["λ (nm)", "Re ε", "Im ε"].map((t) => element("th", { textContent: t }))), ...rows]),
-      element("div", { className: "material-line" }, [create, cancel]),
+      element("div", { className: "material-line" }, [create, realOnly, cancel]),
     ]);
   }
 
@@ -382,6 +385,8 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
   function objectRow(o, index) {
     const select = element("select");
     for (const name of Object.keys(doc.materials)) select.append(new Option(name, name, false, o.material === name));
+    // vacuum (ε = 1) is predefined by the format; it cuts holes without using a material slot of the run
+    select.append(new Option("vacuum (hole)", "vacuum", false, o.material === "vacuum"));
     select.addEventListener("change", () => { o.material = select.value; changed(); });
     const nameInput = element("input", { type: "text", value: o.name, className: "object-name" });
     nameInput.setAttribute("aria-label", "Object name");
@@ -471,7 +476,9 @@ export function createEditor(container, { onChange, onSelect, runSettings }) {
       element("p", { className: "editor-note" }, ["Type ε or n, with loss if needed (3+0.1j); a lossy value becomes a Drude model exact at the wavelength you give. ",
         "Or pick a fitted model from the list; “Edit poles…” opens it. Other materials or pole counts: fit one at ",
         element("a", { href: "https://fit.femtowave.org/", textContent: "fit.femtowave.org", target: "_blank", rel: "noopener" }),
-        ", download its material file and choose “Load material file…”."]),
+        ", download its material file and choose “Load material file…”. ",
+        "A run accepts one dispersive material (fitted or lossy) and two (periodic) or three (open space) constant ε values; ",
+        "holes: give a later object the material “vacuum (hole)”."]),
       ...Object.keys(doc.materials).map(materialRow),
       element("div", { className: "editor-add" }, [newMaterial, newModel, addMaterial]),
       element("h3", { textContent: "Objects (later wins overlaps)" }),

@@ -3,7 +3,7 @@
 
 import { blankStructure, createEditor } from "./editor.js";
 import { createViewport } from "./viewport.js";
-import { check, preview, touchingGroups } from "./shapes.js";
+import { check, preview } from "./shapes.js";
 import { fdtdSim, waveguideSim, zip } from "./exports.js";
 import { checkMaterial } from "./dispersion.js";
 
@@ -32,7 +32,11 @@ function download(name, blob) {
 }
 
 function structureText(doc) {
-  const { _files, ...structure } = doc;      // the editor's copy of the material files is not part of the format
+  // The editor's copy of the material files is not part of the format. Materials no object uses are left out:
+  // the wrapper opens every material file named in the structure, also unused ones.
+  const { _files, ...structure } = doc;
+  const used = new Set(doc.objects.map((o) => o.material));
+  structure.materials = Object.fromEntries(Object.entries(doc.materials).filter(([name]) => used.has(name)));
   return JSON.stringify(structure, null, 2) + "\n";
 }
 
@@ -43,10 +47,20 @@ function usedFiles(doc) {
     .map(([name, m]) => ({ name, path: m.file, model: doc._files?.[m.file] }));
 }
 
+/** Smallest dimension of one object (its thinnest direction), in the document's unit. */
+function featureSize(o) {
+  if (o.shape === "box") return Math.min(...o.size);
+  if (o.shape === "sphere") return 2 * o.radius;
+  if (o.shape === "cylinder") return Math.min(2 * o.radius, o.height);
+  if (o.shape === "ellipsoid") return 2 * Math.min(...o.semi_axes);
+  if (o.shape === "polygon" && Array.isArray(o.z)) return o.z[1] - o.z[0];
+  return Infinity;
+}
+
 function fdtdSettings() {
   const value = (id) => Number($(id).value);
   return { scene: $("scene").value, wavelength_min_nm: value("lmin"), wavelength_max_nm: value("lmax"),
-    n_freq: value("nfreq"), cell_nm: value("cell"), pml_nm: value("pml"), precision: $("precision").value,
+    n_freq: value("nfreq"), cell_nm: value("cell"), pml_nm: value("pml"), period_nm: [value("px"), value("py")], precision: $("precision").value,
     gpus: value("gpus"), max_steps: value("steps"), auto_shutoff: value("shutoff") };
 }
 
@@ -65,6 +79,7 @@ function updateRunControls() {
   const scene = $("scene").value, wave = scene === "waveguide";
   for (const el of document.querySelectorAll(".pw-only")) el.hidden = wave;
   for (const el of document.querySelectorAll(".wg-only")) el.hidden = !wave;
+  for (const el of document.querySelectorAll(".pbc-only")) el.hidden = scene !== "pbc";
   const gpus = $("gpus"), keep = gpus.value;
   const counts = wave || $("precision").value === "fp64" ? [1] : GPU_COUNTS[scene];
   gpus.replaceChildren(...counts.map((n) => new Option(String(n), String(n), false, String(n) === keep)));
@@ -146,28 +161,26 @@ function refresh(doc) {
     for (const p of blocked) item(p, "bad");
     if (!blocked.length) {
       try {
-        const result = fdtdSim(doc, current.bounds, { ...settings, n_dispersive: nDispersive });
+        const result = fdtdSim(doc, current.bounds, { ...settings, n_dispersive: nDispersive, dispersive: files.length > 0 });
         const { notes, dx } = result;
         layout = result.layout;
         if (layout.clearanceCells !== undefined) item(`Flux box clearance: ${layout.clearanceCells.toFixed(1)} cells between the ` +
           "structure's enclosing sphere and the flux/NTFF box (the wrapper needs at least 2).", layout.clearanceCells < 8 ? "warn" : "");
         for (const n of notes) item(n, n.startsWith("WARNING") ? "warn" : "");
         const toNm = doc.units === "um" ? 1000 : 1;
-        const smallest = Math.min(...current.bounds[1].map((hi, a) => (hi - current.bounds[0][a]) * toNm));
-        if (smallest < 4 * dx) item(`The structure is only ${(smallest / dx).toFixed(1)} cells across in its thinnest direction; ` +
-          "small features (and gaps between objects) may need a smaller cell. Check convergence.", "warn");
-        if (settings.scene === "openspace") item("Open space: λ min / λ max choose the monitor wavelengths; the solver's incident pulse " +
-          "covers a fixed nominal 300–900 nm.", "");
-        nDispersiveUsed = nDispersive;
+        const thin = doc.objects.map((o) => [o.name, featureSize(o) * toNm]).filter(([, f]) => f < 4 * dx);
+        if (thin.length) item(`Thinner than 4 cells (${dx} nm): ${thin.map(([n, f]) => `${n} ${Number(f.toPrecision(3))} nm`).join(", ")}. ` +
+          "Set a smaller cell and check convergence.", "warn");
+        if (settings.scene === "openspace") {
+          const outside = settings.wavelength_min_nm < 300 || settings.wavelength_max_nm > 900;
+          item("Open space: λ min / λ max choose the monitor wavelengths; the solver's incident pulse covers a fixed nominal " +
+            "300–900 nm" + (outside ? ", so monitor wavelengths outside it see little incident power." : "."), outside ? "warn" : "");
+        }
+        nDispersiveUsed = nDispersive; dispersiveUsed = files.length > 0;
         runReady = true;
       } catch (error) {
         item(error.message, "bad");
       }
-    }
-    const groups = touchingGroups(doc);
-    if (groups.length > 1) {
-      item(`The bounding boxes form ${groups.length} separate groups: ${groups.map((g) => g.join(", ")).join(" | ")}. ` +
-        "FDTD does not need connected objects. A static mechanical (FEM) model with separate parts needs constraints on each part.", "warn");
     }
   }
   viewport.setSetup($("show-setup").checked ? layout : null);
@@ -220,7 +233,7 @@ $("open").addEventListener("change", async (event) => {
     $("checks").replaceChildren(Object.assign(document.createElement("li"), { textContent: `${file.name}: ${error.message}`, className: "bad" }));
   }
 });
-for (const id of ["scene", "lmin", "lmax", "nfreq", "cell", "pml", "precision", "gpus", "steps", "shutoff", "show-setup",
+for (const id of ["scene", "lmin", "lmax", "nfreq", "cell", "pml", "px", "py", "precision", "gpus", "steps", "shutoff", "show-setup",
   "wg-width", "wg-height", "wg-ncore", "wg-nclad", "wg-lambda", "wg-bw", "wg-lx", "wg-ly", "wg-lz", "wg-dx", "wg-pml",
   "wg-src", "wg-mon", "wg-steps"]) {
   $(id).addEventListener("change", () => { updateRunControls(); refresh(editor.document()); });
@@ -232,9 +245,9 @@ $("translucent").addEventListener("change", (e) => viewport.setTranslucent(e.tar
 $("get-structure").addEventListener("click", () => {
   download("structure.json", new Blob([structureText(current.doc)], { type: "application/json" }));
 });
-let nDispersiveUsed = 1;
+let nDispersiveUsed = 1, dispersiveUsed = false;
 function runSim() {
-  return fdtdSim(current.doc, current.bounds, { ...fdtdSettings(), n_dispersive: nDispersiveUsed });
+  return fdtdSim(current.doc, current.bounds, { ...fdtdSettings(), n_dispersive: nDispersiveUsed, dispersive: dispersiveUsed });
 }
 $("get-sim").addEventListener("click", () => {
   const { sim } = waveguide || runSim();

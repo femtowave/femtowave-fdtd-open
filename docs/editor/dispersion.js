@@ -110,7 +110,8 @@ export function parseComplex(text) {
  * A Drude material file that equals eps0 = [re, im] (im > 0) exactly at lam0Nm, for a lossy value typed by the user.
  * eps(w) = eps_inf - wp^2 / (w^2 + i g w) with eps_inf = max(1, re + 1), so eps_inf - re > 0 and both wp and g are
  * real and positive: wp^2 = w0^2 |e|^2 / er and g = w0 im / er, with e = eps_inf - eps0 and er = eps_inf - re.
- * valid_nm is the interval around lam0 where |eps - eps0| <= tol |eps0| (0.1-20 um scan), rounded inwards.
+ * valid_nm is the interval around lam0 where Re and Im each stay within tol of the typed value (0.1-20 um scan),
+ * rounded inwards.
  */
 export function drudeFor([re, im], lam0Nm, tol = 0.05) {
   if (!(im > 0)) throw new Error("the imaginary part must be positive (loss)");
@@ -118,8 +119,9 @@ export function drudeFor([re, im], lam0Nm, tol = 0.05) {
   const epsInf = Math.max(1, re + 1), er = epsInf - re;
   const model = { name: "", model: "drude", convention: "project", eps_inf: epsInf,
     omega_p_rad_s: Math.sqrt(w0 * w0 * (er * er + im * im) / er), gamma_rad_s: w0 * im / er };
-  const target = Math.hypot(re, im);
-  const off = (l) => { const e = eps(model, l); return Math.hypot(e[0] - re, e[1] - im) / target; };
+  // Re and Im each within tol: |Re - re| <= tol |re| (|eps0| when re = 0) and |Im - im| <= tol im.
+  const reScale = Math.abs(re) || Math.hypot(re, im);
+  const off = (l) => { const e = eps(model, l); return Math.max(Math.abs(e[0] - re) / reScale, Math.abs(e[1] - im) / im); };
   let lo = lam0Nm, hi = lam0Nm;
   while (lo > 100 && off(lo / 1.001) <= tol) lo /= 1.001;
   while (hi < 20000 && off(hi * 1.001) <= tol) hi *= 1.001;

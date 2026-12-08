@@ -33,7 +33,8 @@ export function fdtdSim(doc, bounds, settings) {
   if (!dx) {
     dx = nice(Math.min(lmin / (15 * n), Math.min(...extent.filter((e) => e > 0)) / 8));
     notes.push(`cell ${dx} nm: min(λmin/(15 n_max), smallest extent/8), n_max ${n.toPrecision(3)}` +
-      (s.n_dispersive > 1 ? " (includes the largest Re n of the dispersive material in the band)" : ""));
+      (s.n_dispersive > 1 ? " (includes the largest Re n of the dispersive material in the band)" : "") +
+      (s.dispersive ? "; the rule uses Re n only, so a metal's skin depth is not checked" : ""));
   }
   const pml = s.pml_nm || dx * Math.max(8, Math.ceil(lmax / 2 / dx));
   if (!s.pml_nm) notes.push(`PML ${pml} nm: λmax/2, at least 8 cells`);
@@ -47,14 +48,22 @@ export function fdtdSim(doc, bounds, settings) {
     boundary = { x: "open", y: "open", z: "open" };
     outputs = { cross_sections: true };
   } else {
-    const cellsXY = [extent[0], extent[1]].map((p) => Math.max(1, Math.round(p / dx)));
-    if (cellsXY.some((c, a) => Math.abs(c * dx - extent[a]) > 1e-9 * extent[a])) notes.push("period rounded to whole cells");
+    const given = (s.period_nm || [0, 0]).map((p) => (p > 0 ? p : 0));
+    const period = [0, 1].map((a) => given[a] || extent[a]);
+    const cellsXY = period.map((p) => Math.max(1, Math.round(p / dx)));
+    if (cellsXY.some((c, a) => Math.abs(c * dx - period[a]) > 1e-9 * period[a])) notes.push("period rounded to whole cells");
+    [0, 1].forEach((a) => {
+      if (extent[a] > cellsXY[a] * dx * (1 + 1e-9)) {
+        notes.push(`WARNING: the structure is ${extent[a].toPrecision(4)} nm wide in ${"xy"[a]}, wider than the ` +
+          `${cellsXY[a] * dx} nm period; objects overlap their periodic copies`);
+      }
+    });
     const height = Math.max(1, Math.ceil(2 * reachNm / dx));
     const nz = 2 * pmlCells + 4 + 6 + 8 + 8 + height + 2 * Math.ceil(lmax / 4 / dx);
     domain = [cellsXY[0] * dx, cellsXY[1] * dx, nz * dx];
     boundary = { x: "periodic", y: "periodic", z: "open" };
     outputs = { rta: true };
-    notes.push(`period ${domain[0]} × ${domain[1]} nm from the structure's x-y extent`);
+    notes.push(`period ${domain[0]} × ${domain[1]} nm ` + (given[0] || given[1] ? "(entered; 0 = from the structure's extent)" : "from the structure's x-y extent"));
   }
   const counts = domain.map((l) => Math.round(l / dx));
   const total = counts.reduce((a, b) => a * b, 1);
