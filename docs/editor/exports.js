@@ -11,14 +11,15 @@ function nice(value) {                       // round down to 1, 2 or 5 times a 
   return 10 ** e;
 }
 
-function maxIndex(doc) {
+function maxIndex(doc, nDispersive = 1) {
   const used = new Set(doc.objects.map((o) => o.material));
   const eps = Object.entries(doc.materials).filter(([name]) => used.has(name))
     .flatMap(([, m]) => ("eps" in m ? [m.eps] : m.drude ? [m.drude.eps_inf] : []));
-  return eps.length ? Math.sqrt(Math.max(...eps)) : 1;
+  return Math.max(eps.length ? Math.sqrt(Math.max(...eps)) : 1, nDispersive);
 }
 
-/** FDTD run input. settings: scene, wavelength_min_nm, wavelength_max_nm, n_freq, cell_nm (0 = auto). */
+/** FDTD run input. settings: scene, wavelength_min_nm, wavelength_max_nm, n_freq, cell_nm (0 = auto), and
+ * n_dispersive, the largest Re(n) of the dispersive materials in use over the band (from dispersion.js). */
 export function fdtdSim(doc, bounds, settings) {
   const s = { scene: "openspace", wavelength_min_nm: 400, wavelength_max_nm: 900, n_freq: 201, cell_nm: 0,
     pml_nm: 0, max_steps: 100000, auto_shutoff: 1e-3, ...settings };
@@ -27,11 +28,12 @@ export function fdtdSim(doc, bounds, settings) {
   if (!(lmin > 0 && lmax > lmin)) throw new Error("the wavelength range must be positive and increasing");
   const toNm = UNIT_NM[doc.units];
   const extent = bounds[1].map((hi, a) => (hi - bounds[0][a]) * toNm);
-  const n = maxIndex(doc);
+  const n = maxIndex(doc, s.n_dispersive || 1);
   let dx = s.cell_nm;
   if (!dx) {
     dx = nice(Math.min(lmin / (15 * n), Math.min(...extent.filter((e) => e > 0)) / 8));
-    notes.push(`cell ${dx} nm: min(λmin/(15 n_max), smallest extent/8), n_max ${n.toPrecision(3)}`);
+    notes.push(`cell ${dx} nm: min(λmin/(15 n_max), smallest extent/8), n_max ${n.toPrecision(3)}` +
+      (s.n_dispersive > 1 ? " (includes the largest Re n of the dispersive material in the band)" : ""));
   }
   const pml = s.pml_nm || dx * Math.max(8, Math.ceil(lmax / 2 / dx));
   if (!s.pml_nm) notes.push(`PML ${pml} nm: λmax/2, at least 8 cells`);

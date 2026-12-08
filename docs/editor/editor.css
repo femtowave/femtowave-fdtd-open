@@ -43,6 +43,23 @@ label.inline { display: inline-flex; gap: .3rem; align-items: center; }
 .locked .button:disabled { color: var(--muted); background: var(--soft); opacity: .7; }
 .badge { margin-left: .4rem; padding: .05rem .5rem; border-radius: 9999px; background: var(--rule); font-size: 11px; font-weight: 800; }
 .panel code { font-size: 12px; }
+.panel select.material-model { width: 12.5rem; }
+.panel select#new-material-model { width: 11rem; }
+.panel input#new-material { width: 5rem; }
+.material-line.sub { margin-left: 5.35rem; }
+.material-line.sub .editor-note { margin: 0; }
+.editor-note.bad { color: #a12622; background: #fdecec; padding: .35rem .5rem; border-radius: 8px; }
+.material-row button, .pole-dialog button { font: 600 13px/1 var(--sans); padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 9999px; background: #fff; color: var(--ink); cursor: pointer; }
+.pole-dialog { max-width: min(50rem, 95vw); max-height: 90vh; overflow-y: auto; border: 1px solid var(--rule); border-radius: 14px; padding: 1rem 1.2rem; font-size: 14px; }
+.pole-dialog::backdrop { background: rgba(15, 20, 30, .35); }
+.pole-dialog h3 { margin: 0 0 .4rem; font-size: 16px; }
+.pole-dialog input[type=number] { font: 13px var(--sans); padding: .25rem .35rem; border: 1px solid var(--line); border-radius: 6px; width: 9.6rem; }
+.pole-dialog .editor-field > span:first-child { min-width: 8rem; color: var(--muted); }
+table.poles { border-collapse: collapse; margin: .5rem 0; font-size: 13px; }
+table.poles th, table.poles td { padding: .2rem .35rem; text-align: right; }
+table.poles th { color: var(--muted); font-weight: 600; }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .6rem; }
+.pole-dialog .button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
 @media (max-width: 60rem) {
   .studio { grid-template-columns: 1fr; height: auto; }
   .view { height: 60vh; }

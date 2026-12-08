@@ -1,6 +1,11 @@
 // Structure editor: materials and objects of a femtowave structure document (the format the FDTD solver reads).
 // Shared with the femtowave package workspace; the FEM property fields of that version are not part of this page.
 // Later objects win where they overlap, so the list order is the precedence order.
+// Material files chosen or loaded here are kept in doc._files (path -> file object); that key is not written to
+// structure.json, and the files go into the zip next to it.
+
+import { LIBRARY } from "./library.js";
+import { checkMaterial, eps, formatProblems, index, parseComplex } from "./dispersion.js";
 
 const SHAPES = {
   box: { label: "Box", fields: [["center", "Centre x y z", 3], ["size", "Size x y z", 3]] },
@@ -58,7 +63,7 @@ export function newObject(doc, shape, material) {
   return { ...base, vertices: [[-s, -s], [s, -s], [0, s]], z: [0, s] };
 }
 
-export function createEditor(container, { onChange, onSelect }) {
+export function createEditor(container, { onChange, onSelect, runSettings }) {
   let doc = blankStructure();
   let open = null;
   const history = [];
@@ -73,22 +78,205 @@ export function createEditor(container, { onChange, onSelect }) {
     onChange(doc);
   }
 
+  const notices = {};          // material name -> message shown under its row until the next edit of that row
+  let materialSelect = "eps";  // model chosen for the next new material
+
+  function storeFile(path, model) {
+    doc._files ??= {};
+    doc._files[path] = model;
+  }
+
+  function loadFile(onModel) {
+    const input = element("input", { type: "file", accept: ".json,application/json" });
+    input.addEventListener("change", async () => {
+      const file = input.files[0];
+      if (!file) return;
+      let model;
+      try { model = JSON.parse(await file.text()); } catch (error) { onModel(null, `${file.name}: ${error.message}`); return; }
+      // A missing fit interval is accepted here: it is entered in "Edit poles…" and the run check asks for it.
+      const problems = formatProblems(model).filter((t) => !t.startsWith("valid_nm"));
+      onModel(problems.length ? null : model, problems.length ? `${file.name}: ${problems.join("; ")}` : "", file.name);
+    });
+    input.click();
+  }
+
+  function modelOptions(select, current) {
+    select.append(new Option("Constant ε", "eps", false, current === "eps"));
+    for (const item of LIBRARY) {
+      select.append(new Option(`${item.label} · ${item.poles} poles · ${item.model.valid_nm.join("–")} nm`, "lib:" + item.id,
+        false, current === "lib:" + item.id));
+    }
+    select.append(new Option("Load material file…", "load"));
+  }
+
+  function setModel(name, value, select) {
+    delete notices[name];
+    if (value === "eps") { doc.materials[name] = { eps: 1 }; changed(); return; }
+    if (value.startsWith("lib:")) {
+      const item = LIBRARY.find((x) => "lib:" + x.id === value);
+      storeFile(item.file, structuredClone(item.model));
+      doc.materials[name] = { file: item.file };
+      changed();
+      return;
+    }
+    loadFile((model, error, fileName) => {
+      if (!model) { notices[name] = error; render(); return; }
+      // Keep the structure's own path when it stays inside the folder; otherwise (e.g. "../materials/x.json") the
+      // file goes to materials/ next to structure.json, so the zip never writes outside its folder.
+      const own = doc.materials[name]?.file;
+      const safe = typeof own === "string" && !own.startsWith("/") && !own.split(/[\\/]/).includes("..") && !/^[A-Za-z]:/.test(own);
+      let path = safe ? own : "materials/" + fileName.replace(/[^A-Za-z0-9._-]/g, "_");
+      if (LIBRARY.some((x) => x.file === path)) path = path.replace("materials/", "materials/loaded_");
+      storeFile(path, model);
+      doc.materials[name] = { file: path };
+      changed();
+    });
+    render();                                  // until a file is read, the row shows its current model
+  }
+
   function materialRow(name) {
     const spec = doc.materials[name];
     const used = doc.objects.some((o) => o.material === name);
     const kind = "eps" in spec ? "eps" : "file" in spec ? "file" : "drude";
-    const optical = kind === "eps"
-      ? numberInput(spec.eps, (v) => { doc.materials[name] = { eps: Math.max(1, v) }; changed(); }, name + " permittivity")
-      : element("span", { className: "editor-note", textContent: kind === "file" ? "file: " + spec.file : "Drude" });
+    const libItem = kind === "file" && LIBRARY.find((x) => x.file === spec.file);
+    const select = element("select", { className: "material-model" });
+    select.setAttribute("aria-label", name + " model");
+    if (kind === "file" && !libItem) select.append(new Option("File: " + spec.file, "file", false, true));
+    if (kind === "drude") select.append(new Option("Inline Drude (edit in the file)", "drude", false, true));
+    modelOptions(select, kind === "eps" ? "eps" : libItem ? "lib:" + libItem.id : "");
+    select.addEventListener("change", () => setModel(name, select.value, select));
     const remove = element("button", { type: "button", textContent: "✕", title: used ? "Used by an object" : "Remove material",
       disabled: used });
     remove.addEventListener("click", () => { delete doc.materials[name]; changed(); });
-    const labelled = (text, input) => element("label", { className: "inline" }, [text, input]);
-    return element("div", { className: "material-row" }, [
-      element("div", { className: "material-line" }, [
-        element("span", { className: "material-name", textContent: name, title: name }),
-        labelled("ε ", optical), remove]),
-    ]);
+    const lines = [element("div", { className: "material-line" }, [
+      element("span", { className: "material-name", textContent: name, title: name }), select, remove])];
+    if (kind === "eps") {
+      const input = element("input", { type: "text", value: String(spec.eps), inputMode: "decimal" });
+      input.setAttribute("aria-label", name + " permittivity");
+      input.addEventListener("change", () => {
+        const z = parseComplex(input.value);
+        delete notices[name];
+        if (!z) notices[name] = `"${input.value}" is not a number; write ε as, for example, 2.25.`;
+        else if (z[1] !== 0) {
+          notices[name] = `ε = ${input.value} has loss. The solver takes a constant ε only as a real number ≥ 1. ` +
+            "For an absorbing material choose a dispersive model in the list (gold, silver, silicon, SiO2 film) " +
+            "or load a material file fitted at fit.femtowave.org.";
+        } else if (z[0] < 1) {
+          notices[name] = "A constant ε below 1 is not accepted; a metal or plasma needs a dispersive model from the list.";
+        } else { doc.materials[name] = { eps: z[0] }; changed(); return; }
+        render();
+      });
+      lines.push(element("div", { className: "material-line sub" }, [element("label", { className: "inline" }, ["ε ", input])]));
+    } else if (kind === "file") {
+      const model = doc._files?.[spec.file];
+      if (model) {
+        const poles = model.model === "drude" ? "Drude" : `${model.poles.length} poles`;
+        const band = Array.isArray(model.valid_nm) ? `fit ${model.valid_nm.join("–")} nm` : "no fit interval";
+        const edit = element("button", { type: "button", textContent: "Edit poles…" });
+        edit.addEventListener("click", () => editPoles(name));
+        lines.push(element("div", { className: "material-line sub" }, [
+          element("span", { className: "editor-note", textContent: `${model.name || spec.file} · ${poles} · ${band}`,
+            title: libItem ? libItem.source : spec.file }), edit]));
+      } else {
+        const load = element("button", { type: "button", textContent: "Load file…" });
+        load.addEventListener("click", () => setModel(name, "load", select));
+        lines.push(element("div", { className: "material-line sub" }, [
+          element("span", { className: "editor-note", textContent: `${spec.file} is not loaded in this page` }), load]));
+      }
+    }
+    if (notices[name]) lines.push(element("p", { className: "editor-note bad", textContent: notices[name] }));
+    return element("div", { className: "material-row" }, lines);
+  }
+
+  function editPoles(name) {
+    const path = doc.materials[name].file;
+    const original = doc._files[path];
+    const work = structuredClone(original);
+    if (!Array.isArray(work.valid_nm)) work.valid_nm = [0, 0];
+    const dialog = element("dialog", { className: "pole-dialog" });
+    const body = element("div");
+    const close = () => { dialog.close(); dialog.remove(); };
+    function num(value, set, label) {
+      // Shown to 10 significant digits; the stored value changes only when this field is edited.
+      const shown = Math.abs(value) >= 1e6 ? value.toExponential(9) : String(value);
+      const input = element("input", { type: "number", step: "any", value: shown });
+      input.setAttribute("aria-label", label);
+      input.addEventListener("change", () => { if (Number.isFinite(input.valueAsNumber)) { set(input.valueAsNumber); draw(); } });
+      return input;
+    }
+    function draw() {
+      const rows = [];
+      if (work.model === "pole_residue") {
+        work.poles.forEach((p, i) => {
+          const del = element("button", { type: "button", textContent: "✕", title: "Remove pole", disabled: work.poles.length === 1 });
+          del.addEventListener("click", () => { work.poles.splice(i, 1); draw(); });
+          rows.push(element("tr", {}, [element("td", { textContent: String(i + 1) }),
+            ...[["a", 0], ["a", 1], ["c", 0], ["c", 1]].map(([k, j]) => element("td", {}, [
+              num(p[k][j], (v) => { p[k][j] = v; }, `pole ${i + 1} ${j ? "Im" : "Re"} ${k}`)])),
+            element("td", {}, [del])]));
+        });
+      }
+      const addPole = element("button", { type: "button", textContent: "Add pole", disabled: work.model !== "pole_residue" || work.poles.length >= 8 });
+      addPole.addEventListener("click", () => { work.poles.push({ a: [-1e14, 1e15], c: [0, 0] }); draw(); });
+      const settings = runSettings();
+      const result = checkMaterial(work, [settings.wavelength_min_nm, settings.wavelength_max_nm], settings.scene);
+      const [v0, v1] = work.valid_nm;
+      const samples = v1 > v0 && v0 > 0 ? [0, 0.25, 0.5, 0.75, 1].map((t) => v0 + t * (v1 - v0)) : [];
+      const table = samples.map((l) => {
+        const e = eps(work, l), [n, k] = index(e);
+        return element("tr", {}, [l.toFixed(0), e[0].toFixed(3), e[1].toFixed(3), n.toFixed(3), k.toFixed(3)]
+          .map((t) => element("td", { textContent: t })));
+      });
+      const checks = element("ul", { className: "checks" }, [
+        ...result.bad.map((t) => element("li", { className: "bad", textContent: t })),
+        ...result.warn.map((t) => element("li", { className: "warn", textContent: t })),
+        ...(result.bad.length || result.warn.length ? [] : [element("li", { textContent: "Checks pass for the current run settings." })]),
+      ]);
+      ok.disabled = formatProblems(work).length > 0;
+      body.replaceChildren(
+        element("h3", { textContent: `${name}: ${work.name || path}` }),
+        element("p", { className: "editor-note", textContent: (work.note || "") +
+          " Poles a and residues c in rad/s, [real, imaginary], convention " + (work.convention || "—") +
+          ". Re(a) must be ≤ 0. ε(ω) = ε∞ + Σ [c/(iω − a) + c*/(iω − a*)], shown with Im ε > 0 for loss." }),
+        element("div", { className: "editor-field" }, [element("span", { textContent: "ε∞" }),
+          num(work.eps_inf, (v) => { work.eps_inf = v; }, "eps_inf")]),
+        element("div", { className: "editor-field" }, [element("span", { textContent: "Fit interval (nm)" }),
+          num(v0, (v) => { work.valid_nm[0] = v; }, "fit interval min"), num(v1, (v) => { work.valid_nm[1] = v; }, "fit interval max")]),
+        work.model === "pole_residue"
+          ? element("table", { className: "poles" }, [element("tr", {}, ["#", "Re a", "Im a", "Re c", "Im c", ""]
+            .map((t) => element("th", { textContent: t }))), ...rows])
+          : element("p", { className: "editor-note", textContent: "Drude model: edit it in the file." }),
+        addPole,
+        checks,
+        element("table", { className: "poles" }, [element("tr", {}, ["λ (nm)", "Re ε", "Im ε", "n", "k"]
+          .map((t) => element("th", { textContent: t }))), ...table]),
+      );
+    }
+    const cancel = element("button", { type: "button", textContent: "Cancel" });
+    cancel.addEventListener("click", close);
+    const ok = element("button", { type: "button", className: "button primary", textContent: "OK" });
+    ok.addEventListener("click", () => {
+      if (JSON.stringify(work) !== JSON.stringify(original)) {
+        let target = path;
+        if (LIBRARY.some((x) => x.file === path)) {
+          const base = (original.name || "material") + "_edited";
+          target = `materials/${base}.json`;
+          work.name = base;
+          work.note = `Edited in the femtowave web editor from ${original.name}. ` + (original.note || "");
+        }
+        storeFile(target, work);
+        doc.materials[name] = { file: target };
+        changed();
+      }
+      close();
+    });
+    dialog.addEventListener("cancel", () => dialog.remove());
+    // The buttons stay outside the redrawn part: removing a focused input fires its change event, which redraws
+    // again while the outer redraw is still building, and nodes moved by that inner redraw would be lost.
+    dialog.append(body, element("div", { className: "dialog-buttons" }, [cancel, ok]));
+    document.body.append(dialog);
+    draw();
+    dialog.showModal();
   }
 
   function objectFields(o, index) {
@@ -189,11 +377,24 @@ export function createEditor(container, { onChange, onSelect }) {
       changed();
     });
 
-    const newMaterial = element("input", { type: "text", placeholder: "new material name", id: "new-material" });
+    const newMaterial = element("input", { type: "text", placeholder: "name", id: "new-material" });
+    const newModel = element("select", { id: "new-material-model" });
+    newModel.setAttribute("aria-label", "Model of the new material");
+    modelOptions(newModel, materialSelect);
+    newModel.lastChild.remove();               // "Load material file…" is offered on the row once it exists
+    newModel.addEventListener("change", () => {
+      materialSelect = newModel.value;
+      const item = LIBRARY.find((x) => "lib:" + x.id === newModel.value);
+      if (item && !newMaterial.value.trim()) newMaterial.value = item.id.split("_")[0];
+    });
     const addMaterial = element("button", { type: "button", textContent: "Add material" });
     addMaterial.addEventListener("click", () => {
-      const name = newMaterial.value.trim();
-      if (name && !(name in doc.materials)) { doc.materials[name] = { eps: 1 }; changed(); }
+      const item = LIBRARY.find((x) => "lib:" + x.id === newModel.value);
+      const name = newMaterial.value.trim() || (item ? item.id.split("_")[0] : "");
+      if (!name || name in doc.materials || name === "vacuum") return;
+      if (item) { storeFile(item.file, structuredClone(item.model)); doc.materials[name] = { file: item.file }; }
+      else doc.materials[name] = { eps: 1 };
+      changed();
     });
 
     const add = element("select", { id: "add-object" });
@@ -214,9 +415,12 @@ export function createEditor(container, { onChange, onSelect }) {
         element("div", { className: "editor-field" }, [element("span", { textContent: "Length unit" }), units]),
       ]),
       element("h3", { textContent: "Materials" }),
-      element("p", { className: "editor-note", textContent: "Relative permittivity ε of each material (constant, ≥ 1)." }),
+      element("p", { className: "editor-note" }, ["A constant ε (real, ≥ 1) or a dispersive model from the list; ",
+        "“Edit poles…” opens a fitted model. Other materials or pole counts: fit one at ",
+        element("a", { href: "https://fit.femtowave.org/", textContent: "fit.femtowave.org", target: "_blank", rel: "noopener" }),
+        ", download its material file and choose “Load material file…”."]),
       ...Object.keys(doc.materials).map(materialRow),
-      element("div", { className: "editor-add" }, [newMaterial, addMaterial]),
+      element("div", { className: "editor-add" }, [newMaterial, newModel, addMaterial]),
       element("h3", { textContent: "Objects (later wins overlaps)" }),
       ...doc.objects.map(objectRow),
       element("div", { className: "editor-add" }, [add]),

@@ -5,6 +5,7 @@ import { blankStructure, createEditor } from "./editor.js";
 import { createViewport } from "./viewport.js";
 import { check, preview, touchingGroups } from "./shapes.js";
 import { fdtdSim, zip } from "./exports.js";
+import { checkMaterial } from "./dispersion.js";
 
 const $ = (id) => document.getElementById(id);
 const DRAFT = "femtowave-editor-draft-v1";
@@ -21,7 +22,7 @@ function example() {
 }
 
 const viewport = createViewport($("viewport"), (_group, name) => { if (name) editor.select(name); });
-const editor = createEditor($("editor"), { onChange: refresh, onSelect: () => {} });
+const editor = createEditor($("editor"), { onChange: refresh, onSelect: () => {}, runSettings: () => fdtdSettings() });
 
 function download(name, blob) {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
@@ -31,7 +32,15 @@ function download(name, blob) {
 }
 
 function structureText(doc) {
-  return JSON.stringify(doc, null, 2) + "\n";
+  const { _files, ...structure } = doc;      // the editor's copy of the material files is not part of the format
+  return JSON.stringify(structure, null, 2) + "\n";
+}
+
+/** Material files used by objects: [{ name, path, model }] (model undefined when the file is not loaded). */
+function usedFiles(doc) {
+  const used = new Set(doc.objects.map((o) => o.material));
+  return Object.entries(doc.materials).filter(([name, m]) => used.has(name) && "file" in m)
+    .map(([name, m]) => ({ name, path: m.file, model: doc._files?.[m.file] }));
 }
 
 function fdtdSettings() {
@@ -47,11 +56,6 @@ function settingProblems(s) {
   if (!(Number.isInteger(s.n_freq) && s.n_freq >= 2)) out.push("Frequencies must be a whole number, at least 2");
   if (!(Number.isFinite(s.cell_nm) && s.cell_nm >= 0)) out.push("Cell must be 0 (automatic) or a positive size in nm");
   return out;
-}
-
-function materialFiles(doc) {
-  const used = new Set(doc.objects.map((o) => o.material));
-  return [...used].filter((name) => doc.materials[name] && "file" in doc.materials[name]);
 }
 
 function materialNotes(doc, scene) {
@@ -101,18 +105,22 @@ function refresh(doc) {
   for (const p of problems) item(p, "bad");
   if (current) {
     const settings = fdtdSettings();
-    const files = materialFiles(doc);
+    const files = usedFiles(doc);
     const blocked = settingProblems(settings);
-    for (const p of blocked) item(p, "bad");
-    if (files.length) {
-      item(`Uses material file(s) ${files.map((n) => `${n} → ${doc.materials[n].file}`).join(", ")}. The web editor cannot ` +
-        "read or package material files, so it does not write a run input for this structure. Download structure.json and " +
-        "place each material file (with its valid_nm fit band) at the path given, relative to structure.json.", "bad");
+    let nDispersive = 1;
+    for (const f of files) {
+      if (!f.model) { blocked.push(`${f.name}: ${f.path} is not loaded; choose “Load file…” on the material`); continue; }
+      if (blocked.length) continue;
+      const r = checkMaterial(f.model, [settings.wavelength_min_nm, settings.wavelength_max_nm], settings.scene);
+      blocked.push(...r.bad.map((t) => `${f.name}: ${t}`));
+      for (const t of r.warn) item(`${f.name}: ${t}`, "warn");
+      nDispersive = Math.max(nDispersive, r.nMax);
     }
-    if (!blocked.length && !files.length) {
+    blocked.push(...materialNotes(doc, settings.scene));   // the wrapper refuses these combinations
+    for (const p of blocked) item(p, "bad");
+    if (!blocked.length) {
       try {
-        const { notes, dx } = fdtdSim(doc, current.bounds, settings);
-        for (const n of materialNotes(doc, settings.scene)) item(n, "warn");
+        const { notes, dx } = fdtdSim(doc, current.bounds, { ...settings, n_dispersive: nDispersive });
         for (const n of notes) item(n, n.startsWith("WARNING") ? "warn" : "");
         const toNm = doc.units === "um" ? 1000 : 1;
         const smallest = Math.min(...current.bounds[1].map((hi, a) => (hi - current.bounds[0][a]) * toNm));
@@ -120,6 +128,7 @@ function refresh(doc) {
           "small features (and gaps between objects) may need a smaller cell. Check convergence.", "warn");
         if (settings.scene === "openspace") item("Open space: λ min / λ max choose the monitor wavelengths; the solver's incident pulse " +
           "covers a fixed nominal 300–900 nm.", "");
+        nDispersiveUsed = nDispersive;
         runReady = true;
       } catch (error) {
         item(error.message, "bad");
@@ -159,17 +168,23 @@ $("translucent").addEventListener("change", (e) => viewport.setTranslucent(e.tar
 $("get-structure").addEventListener("click", () => {
   download("structure.json", new Blob([structureText(current.doc)], { type: "application/json" }));
 });
+let nDispersiveUsed = 1;
+function runSim() {
+  return fdtdSim(current.doc, current.bounds, { ...fdtdSettings(), n_dispersive: nDispersiveUsed });
+}
 $("get-sim").addEventListener("click", () => {
-  const { sim } = fdtdSim(current.doc, current.bounds, fdtdSettings());
+  const { sim } = runSim();
   download("sim.json", new Blob([JSON.stringify(sim, null, 2) + "\n"], { type: "application/json" }));
 });
 $("get-zip").addEventListener("click", () => {
-  const { sim, notes } = fdtdSim(current.doc, current.bounds, fdtdSettings());
+  const { sim, notes } = runSim();
+  const files = usedFiles(current.doc);
   const readme = [
     "femtowave structure and FDTD input, written by the web structure editor (femtowave.org/editor).",
     "",
     "structure.json  the structure (materials and objects; later objects win where they overlap)",
     "sim.json        FDTD run input, schema 1; it reads structure.json from this folder",
+    ...files.map((f) => `${f.path.padEnd(15)} material "${f.name}" (dispersive; valid_nm is its fit interval)`),
     "",
     "Check and run with the femtowave Python wrapper (python/ folder of the femtowave repository):",
     "  python -m femtowave.run sim.json validate",
@@ -182,6 +197,7 @@ $("get-zip").addEventListener("click", () => {
   download("femtowave-input.zip", zip([
     ["structure.json", structureText(current.doc)],
     ["sim.json", JSON.stringify(sim, null, 2) + "\n"],
+    ...files.map((f) => [f.path, JSON.stringify(f.model, null, 1) + "\n"]),
     ["README.txt", readme],
   ]));
 });

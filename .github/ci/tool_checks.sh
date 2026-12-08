@@ -43,6 +43,7 @@ python3 tests/host/test_o4gate_azimuth.py
 echo "== fixed-angle oblique sweeps: TMM accuracy, refinement, and wrong-angle reverse"
 python3 tests/host/test_bragg_spectrum.py
 echo "== material files"; python3 tools/check_material_json.py --selftest materials/
+echo "== web editor material library matches materials/"; python3 tools/editor_materials.py --check
 python3 tests/host/test_material_cli.py
 echo "== check_material_json.eps_of vs tools/mie.py on every material file; the pre-#84 sign must fail (issue #84)"
 python3 tests/host/test_material_sign.py
