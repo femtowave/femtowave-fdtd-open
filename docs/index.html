@@ -14,6 +14,7 @@
     <a class="brand" href="./">femtowave</a>
     <nav aria-label="Sections">
       <a href="#features">Features</a>
+      <a href="#speed">Performance</a>
       <a href="#roadmap">Roadmap</a>
       <a href="#workflow">Workflow</a>
       <a href="#examples">Examples</a>
@@ -83,6 +84,22 @@
     </table></div>
     <p class="quiet legend"><span class="mark m-y">✓</span> supported <span class="mark m-p"></span> partly supported <span class="mark m-n">—</span> not in this scene · <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/capabilities.md">Full details per scene</a></p>
     <p class="request">Have a request? <a href="mailto:femtowave250@gmail.com?subject=Feature%20request">Email us</a>.</p>
+  </div>
+</section>
+
+<section id="speed" aria-labelledby="speed-title">
+  <div class="wrap">
+    <h2 id="speed-title">Performance</h2>
+    <p class="quiet">Whole-loop throughput, fp32, in million cell updates per second (MCUPS). Both bars come from the same job: v0 is the step-by-step update in the open release; v1 is the temporal-blocking update (preview, not in the open release).</p>
+    <div class="bars">
+      <div class="bar-group"><div class="bar-label">Periodic Drude cylinder, 40.7 M cells <span>· 1 × GeForce RTX 3060</span></div>
+        <div class="bar-row"><span class="bar v0" style="width:33.6%"></span><span class="bar-val">v0 4,029.0</span></div>
+        <div class="bar-row"><span class="bar v1" style="width:57.1%"></span><span class="bar-val">v1 6,848.7 <em>×1.70</em></span></div></div>
+      <div class="bar-group"><div class="bar-label">Periodic Drude cylinder, 40.7 M cells <span>· 1 × Tesla V100</span></div>
+        <div class="bar-row"><span class="bar v0" style="width:72.9%"></span><span class="bar-val">v0 8,751.7</span></div>
+        <div class="bar-row"><span class="bar v1" style="width:99.8%"></span><span class="bar-val">v1 11,970.5 <em>×1.37</em></span></div></div>
+    </div>
+    <p class="quiet legend">All rows, including multi-GPU runs, with grids, settings and logs: <a href="https://github.com/femtowave/femtowave-fdtd-open/blob/main/docs/performance_record.md">performance record</a>.</p>
   </div>
 </section>
 

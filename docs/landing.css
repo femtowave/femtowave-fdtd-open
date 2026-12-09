@@ -75,6 +75,16 @@ figcaption { margin-top: .7rem; }
 .legend .mark.m-p { display: inline-block; width: .75rem; }
 .legend .m-y { color: var(--blue); } .legend .m-n { color: #aab8c2; }
 .legend { margin-top: .8rem; }
+.bars { display: grid; gap: 1.1rem; max-width: 46rem; }
+.bar-label { font-weight: 700; margin-bottom: .35rem; }
+.bar-label span { color: var(--muted); font-weight: 400; }
+.bar-row { display: flex; align-items: center; gap: .6rem; margin: .25rem 0; }
+.bar { display: block; height: .9rem; border-radius: 9999px; min-width: .5rem; }
+.bar.v0 { background: #8ecdf7; }
+.bar.v1 { background: var(--blue); }
+.bar-val { font-size: 14px; white-space: nowrap; }
+.bar-val em { color: var(--blue-d); font-style: normal; font-weight: 700; }
+
 .swipe { display: none; }
 .request { margin: 1rem 0 0; padding: .8rem 1.1rem; background: var(--soft); border-radius: 16px; font-weight: 600; }
 .examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
