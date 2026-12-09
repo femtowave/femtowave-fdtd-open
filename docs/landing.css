@@ -78,8 +78,9 @@ figcaption { margin-top: .7rem; }
 .bars { display: grid; gap: 1.1rem; max-width: 46rem; }
 .bar-label { font-weight: 700; margin-bottom: .35rem; }
 .bar-label span { color: var(--muted); font-weight: 400; }
-.bar-row { display: flex; align-items: center; gap: .6rem; margin: .25rem 0; }
-.bar { display: block; height: .9rem; border-radius: 9999px; min-width: .5rem; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem; align-items: center; gap: .6rem; margin: .25rem 0; }
+.bar { display: block; justify-self: start; height: .9rem; border-radius: 9999px; min-width: .5rem; }
+.bar-val { white-space: nowrap; }
 .bar.v0 { background: #8ecdf7; }
 .bar.v1 { background: var(--blue); }
 .bar-val { font-size: 14px; white-space: nowrap; }
