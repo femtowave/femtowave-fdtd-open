@@ -11,7 +11,7 @@ export const LIBRARY = [
    "name": "Au_JC1972_4P",
    "model": "pole_residue",
    "convention": "tidy3d",
-   "note": "Johnson & Christy 1972 fit, 4 poles, 200-2000 nm. Passive from 0.1 to 20 um; eps_inf >= 0.98 (stable to S = 0.57 in 3-D). Supplied by the project owner.",
+   "note": "Johnson & Christy 1972 fit, 4 poles, 200-2000 nm. Passive from 0.1 to 20 um. Supplied by the project owner.",
    "eps_inf": 0.9801980100000003,
    "poles": [
     {
@@ -71,7 +71,7 @@ export const LIBRARY = [
    "name": "Ag_JC1972_4P",
    "model": "pole_residue",
    "convention": "tidy3d",
-   "note": "Johnson & Christy 1972 fit, 4 poles, 200-2000 nm. Passive from 0.1 to 20 um; eps_inf >= 0.98 (stable to S = 0.57 in 3-D). Supplied by the project owner.",
+   "note": "Johnson & Christy 1972 fit, 4 poles, 200-2000 nm. Passive from 0.1 to 20 um. Supplied by the project owner.",
    "eps_inf": 0.980198010000003,
    "poles": [
     {
@@ -131,7 +131,7 @@ export const LIBRARY = [
    "name": "Si_Green2008_3P",
    "model": "pole_residue",
    "convention": "tidy3d",
-   "note": "Green 2008 intrinsic crystalline silicon (300 K) fit, 3 poles, 300-1100 nm. Passive from 0.1 to 20 um; eps_inf >= 0.98 (stable to S = 0.57 in 3-D). Supplied by the project owner.",
+   "note": "Green 2008 intrinsic crystalline silicon (300 K) fit, 3 poles, 300-1100 nm. Passive from 0.1 to 20 um. Supplied by the project owner.",
    "eps_inf": 1.7421523887690074,
    "poles": [
     {
@@ -181,7 +181,7 @@ export const LIBRARY = [
    "name": "SiO2_Franta_2P",
    "model": "pole_residue",
    "convention": "tidy3d",
-   "note": "SiO2 film fit (Franta et al. 2016, e-beam-evaporated film deposited at 25 C; not fused silica), 2 poles, 300-1100 nm. Passive from 0.1 to 20 um; eps_inf >= 0.98 (stable to S = 0.57 in 3-D). Supplied by the project owner.",
+   "note": "SiO2 film fit (Franta et al. 2016, e-beam-evaporated film deposited at 25 C; not fused silica), 2 poles, 300-1100 nm. Passive from 0.1 to 20 um. Supplied by the project owner.",
    "eps_inf": 1.2748515905359523,
    "poles": [
     {
