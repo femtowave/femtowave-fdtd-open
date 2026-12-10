@@ -304,9 +304,10 @@ export function createViewport(container, onSelect) {
       tag.position.set(plane.kind === "source" ? lo[0] - w : hi[0] + w, hi[1], plane.z);
       g.add(tag);
     }
-    // source: red arrow for k (+z), shorter dark-red double arrow for E (x)
+    // source: red arrow for k (+z), shorter dark-red double arrow for E (x); both start on the plane where the solver
+    // injects the wave (open space: the low-z face of the TF/SF box; periodic: the TF/SF plane)
     const len = Math.min((hi[2] - lo[2]) * .28, Math.max(hi[0] - lo[0], hi[1] - lo[1]) * .8);
-    const start = new THREE.Vector3(0, 0, layout.source.z - len * .15);
+    const start = new THREE.Vector3(0, 0, layout.source.z);
     g.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), start, len, 0xd0342c, len * .18, len * .09));
     const eLen = Math.min(len * .5, (hi[0] - lo[0]) * .3);
     for (const sign of [1, -1]) {
@@ -315,7 +316,7 @@ export function createViewport(container, onSelect) {
     const k = label("k (+z)", "#d0342c", text);
     k.position.set(k.scale.x / 2 + pad, 0, start.z + len);
     const e = label("E (x)", "#8b1a14", text);
-    e.position.set(eLen * 1.25, 0, start.z);
+    e.position.set(-eLen * 1.25 - e.scale.x / 2, 0, start.z);   // left of the arrow: the flux/NTFF label sits on the right
     g.add(k, e);
     // axes at the lower corner
     const axisLen = size * .14;
