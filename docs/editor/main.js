@@ -212,9 +212,9 @@ function refreshWaveguide(item) {
   const L = w.domain_nm[2] > 0 ? w.domain_nm[2] : 1;
   const strip = { femtowave_structure: 1, units: "nm", materials: { core: { eps: Math.max(1, w.n_core) ** 2 } },
     objects: [{ name: "strip", shape: "box", material: "core", center: [0, 0, L / 2],
-      size: [Math.max(w.width_nm, 1e-3), Math.max(w.height_nm, 1e-3), L] }] };
+      size: [w.width_nm, w.height_nm, L] }] };
   let shells = { bounds: [[-1, -1, 0], [1, 1, L]], objects: [] };
-  try { shells = preview(strip); } catch { /* invalid sizes are reported above */ }
+  if ([w.width_nm, w.height_nm, L].every((v) => Number.isFinite(v) && v > 0)) shells = preview(strip);
   viewport.setSetup($("show-setup").checked && !r.problems.length ? r.layout : null);
   viewport.setModel(shells);
   $("get-structure").disabled = true;

@@ -1,9 +1,29 @@
 // Files written by the web structure editor: the structure, an FDTD run input (sim.json, schema 1) and a zip of
 // both. Nothing is computed or uploaded: every file is made in the browser.
 
-import { reach } from "./shapes.js";
+import { copies, copyBox, reach } from "./shapes.js";
 
 const UNIT_NM = { nm: 1, um: 1000 };
+const MAX_CELLS = 2147483647;
+
+// Match numerical_grid in the Python run wrapper, including its bounds on the unrounded ratios.
+function gridLengthProblem(value, name) {
+  if (!(value >= 1e-9 && value <= 1e15)) return `${name} must be in [1e-9, 1e15] nm`;
+  return null;
+}
+
+function pmlCellProblem(depth, dx) {
+  return depth / dx > MAX_CELLS ? `PML depth must span at most ${MAX_CELLS} cells` : null;
+}
+
+function domainCellProblem(length, dx, axis) {
+  const ratio = length / dx;
+  if (ratio > MAX_CELLS) return `domain ${axis} must span at most ${MAX_CELLS} cells`;
+  if (!(ratio >= 1 && Math.abs(ratio - Math.round(ratio)) <= 1e-8)) {
+    return `domain ${axis} must be a positive whole number of ${dx} nm cells`;
+  }
+  return null;
+}
 
 function nice(value) {                       // round down to 1, 2 or 5 times a power of ten
   const e = Math.floor(Math.log10(value));
@@ -36,7 +56,11 @@ export function fdtdSim(doc, bounds, settings) {
       (s.n_dispersive > 1 ? " (includes the largest Re n of the dispersive material in the band)" : "") +
       (s.dispersive ? "; the rule uses Re n only, so a metal's skin depth is not checked" : ""));
   }
+  const spacingProblem = gridLengthProblem(dx, "cell spacing");
+  if (spacingProblem) throw new Error(spacingProblem);
   const pml = s.pml_nm || dx * Math.max(8, Math.ceil(lmax / 2 / dx));
+  const depthProblem = gridLengthProblem(pml, "PML depth") || pmlCellProblem(pml, dx);
+  if (depthProblem) throw new Error(depthProblem);
   if (!s.pml_nm) notes.push(`PML ${pml} nm: λmax/2, at least 8 cells`);
   const pmlCells = Math.max(4, Math.ceil(pml / dx - 1e-9));
   const reachNm = reach(doc) * toNm;
@@ -59,13 +83,18 @@ export function fdtdSim(doc, bounds, settings) {
       }
     });
     const height = Math.max(1, Math.ceil(2 * reachNm / dx));
+    notes.push(...periodicFoldNotes(doc, cellsXY.map((c) => c * dx / toNm), height * dx / toNm));
     const nz = 2 * pmlCells + 4 + 6 + 8 + 8 + height + 2 * Math.ceil(lmax / 4 / dx);
     domain = [cellsXY[0] * dx, cellsXY[1] * dx, nz * dx];
     boundary = { x: "periodic", y: "periodic", z: "open" };
     outputs = { rta: true };
     notes.push(`period ${domain[0]} × ${domain[1]} nm ` + (given[0] || given[1] ? "(entered; 0 = from the structure's extent)" : "from the structure's x-y extent"));
   }
-  const counts = domain.map((l) => Math.round(l / dx));
+  const counts = domain.map((l, a) => {
+    const problem = domainCellProblem(l, dx, "xyz"[a]);
+    if (problem) throw new Error(problem);
+    return Math.round(l / dx);
+  });
   const total = counts.reduce((a, b) => a * b, 1);
   notes.push(`grid ${counts.join(" × ")} = ${total.toPrecision(3)} cells`);
   if (total > 2e9) notes.push("WARNING: more than 2e9 cells, too large for one GPU");
@@ -81,11 +110,44 @@ export function fdtdSim(doc, bounds, settings) {
   return { sim, notes, dx, layout: planeWaveLayout(s.scene, counts, dx, pmlCells, reachNm, toNm) };
 }
 
+// The native sampler tests the original and its immediate x/y neighbours. Report translated bounds
+// that intersect the cell; the shape and staggered sample positions determine actual membership.
+function periodicFoldNotes(doc, periods, objectHeight) {
+  const notes = [];
+  const half = periods.map((p) => p / 2);
+  // Match the fold eligibility tolerance in pbc_structure_check, in the structure's units.
+  const tol = 1e-12 * Math.max(...periods, objectHeight);
+  const format = (v) => Number(v.toPrecision(6));
+  for (const o of doc.objects) {
+    const offsets = copies(o);
+    offsets.forEach((offset, i) => {
+      const [lo, hi] = copyBox(o, offset);
+      if (half.every((h, a) => lo[a] >= -h + tol && hi[a] <= h - tol)) return;
+      const images = [];
+      for (const x of [-periods[0], 0, periods[0]]) {
+        for (const y of [-periods[1], 0, periods[1]]) {
+          if (!x && !y) continue;
+          const shift = [x, y];
+          if (half.every((h, a) => lo[a] + shift[a] <= h && hi[a] + shift[a] >= -h)) {
+            images.push(shift.map((d, a) => `${"xy"[a]} [${format(lo[a] + d)}, ${format(hi[a] + d)}]`).join(", "));
+          }
+        }
+      }
+      const name = offsets.length > 1 ? `${o.name} (copy ${i + 1})` : o.name;
+      const folded = images.length
+        ? `candidate folded image bounds in ${doc.units}: ${images.join(" / ")}`
+        : "no immediate-neighbour image reaches the cell";
+      notes.push(`WARNING: ${name} touches or extends beyond a periodic face (${folded})`);
+    });
+  }
+  return notes;
+}
+
 /**
  * Where the solver puts its boundary layers, source and monitors, in the structure's units, from the same cell counts
  * as the run input. Indices follow src/scene_openspace.cu (TF/SF box at PML+3 cells, NTFF/flux box at PML+6, centre
  * (N+2)/2) and src/scene_pbc.cu with the wrapper's gaps 4/3/4 (source P+4, reflection P+7, object region P+12 ...
- * P+11+h, transmission P+15+h, structure z = 0 at the object-region centre). Positions hold to within one cell.
+ * P+11+h, transmission P+15+h, structure z = 0 at the object-region centre). Open-space PML shading uses the nominal depth.
  */
 function planeWaveLayout(scene, [nx, ny, nz], dx, P, reachNm, toNm) {
   const u = (nm) => nm / toNm;
@@ -103,30 +165,41 @@ function planeWaveLayout(scene, [nx, ny, nz], dx, P, reachNm, toNm) {
       source: { z: -half(c - (P + 3)) },
     };
   }
-  const h = Math.max(1, Math.ceil(2 * reachNm / dx));
+  // The wrapper passes a whole-cell height in um; native derive_geometry converts to metres and rounds up again.
+  const heightUm = Math.max(1, Math.ceil(2 * reachNm / dx)) * (dx * 1e-3);
+  const h = Math.max(1, Math.ceil(heightUm * 1e-6 / (dx * 1e-9)));
   const z0 = 0.5 * ((P + 12) + (P + 11 + h) - 1);
-  const z = (k) => u((k - z0) * dx);
+  const zE = (k) => u((k - 0.5 - z0) * dx);
   const px = u(nx * dx) / 2, py = u(ny * dx) / 2;
   return {
-    scene, domain: [[-px, -py, z(0)], [px, py, z(nz)]],
-    pml: { faces: ["z"], inner: [[-px, -py, z(P)], [px, py, z(nz - P)]] },
+    scene, domain: [[-px, -py, zE(1)], [px, py, zE(nz + 1)]],
+    pml: { faces: ["z"], inner: [[-px, -py, zE(P)], [px, py, zE(nz - P + 2)]] },
     periodic: ["x", "y"],
-    objectRegion: [z(P + 12) - u(dx) / 2, z(P + 11 + h) + u(dx) / 2],
-    planes: [{ z: z(P + 4), kind: "source", label: "TF/SF plane" }, { z: z(P + 7), kind: "monitor", label: "R" },
-      { z: z(P + 15 + h), kind: "monitor", label: "T" }],
-    source: { z: z(P + 4) },
+    objectRegion: [zE(P + 12) - u(dx) / 2, zE(P + 11 + h) + u(dx) / 2],
+    planes: [{ z: zE(P + 4), kind: "source", label: "TF/SF plane" }, { z: zE(P + 7), kind: "monitor", label: "R" },
+      { z: zE(P + 15 + h), kind: "monitor", label: "T" }],
+    source: { z: zE(P + 4) },
   };
 }
 
-/** Waveguide run input (strip in cladding, +z mode source): settings in nm; returns { sim, geometry, layout, problems }. */
+/** Waveguide run input (strip in cladding, +z mode source), with settings in nm and problems for invalid input. */
 export function waveguideSim(w) {
   const problems = [];
   const dx = w.cell_nm;
+  const spacingProblem = gridLengthProblem(dx, "cell spacing");
+  const depthProblem = w.pml_nm <= 0 ? "PML depth must be positive" : gridLengthProblem(w.pml_nm, "PML depth");
+  if (spacingProblem) problems.push(spacingProblem);
+  if (depthProblem) problems.push(depthProblem);
+  if (problems.length) return { problems };
+  const overflow = pmlCellProblem(w.pml_nm, dx);
+  if (overflow) return { problems: [overflow] };
   const pml = Math.max(4, Math.ceil(w.pml_nm / dx - 1e-9));
   const counts = w.domain_nm.map((l) => Math.round(l / dx));
   w.domain_nm.forEach((l, a) => {
-    if (!(l > 0 && Math.abs(l / dx - Math.round(l / dx)) < 1e-8)) problems.push(`domain ${"xyz"[a]} must be a whole number of ${dx} nm cells`);
-    else if (counts[a] <= 2 * pml + 4) problems.push(`domain ${"xyz"[a]}: more than ${2 * pml + 4} cells needed inside the PML`);
+    const axis = "xyz"[a];
+    const problem = domainCellProblem(l, dx, axis);
+    if (problem) problems.push(problem);
+    else if (counts[a] <= 2 * pml + 4) problems.push(`domain ${axis}: more than ${2 * pml + 4} cells needed inside the PML`);
   });
   const [nx, ny, nz] = counts, ks = w.source_index, mons = w.monitor_indices;
   if (!(Number.isInteger(ks) && pml + 2 < ks && ks < nz - pml - 2)) problems.push(`source plane must be between ${pml + 3} and ${nz - pml - 3}`);
@@ -138,6 +211,16 @@ export function waveguideSim(w) {
   if (!(w.width_nm > 0 && w.width_nm < (nx - 2 * pml) * dx)) problems.push("strip width must fit inside the x PML");
   if (!(w.height_nm > 0 && w.height_nm < (ny - 2 * pml) * dx)) problems.push("strip height must fit inside the y PML");
   if (!(w.wavelength_nm > 0)) problems.push("wavelength must be positive");
+  else if (w.n_clad >= 1) {
+    // In cells, a guided candidate needs K^2 > (2 n_clad sin(pi S / (wavelength/dx)) / S)^2.
+    // Native longitudinal propagation requires K^2 < 4. The wrapper uses Courant number S = 0.5.
+    const S = 0.5;
+    const wavelengthCells = w.wavelength_nm / dx;
+    if (w.n_clad * Math.abs(Math.sin(Math.PI * S / wavelengthCells)) >= S) {
+      problems.push(`the centre wavelength spans ${wavelengthCells.toPrecision(4)} cells; the mode may be refused ` +
+        "because the cell is too large for longitudinal propagation. Use a smaller cell.");
+    }
+  }
   if (!(w.bandwidth_fraction > 0 && w.bandwidth_fraction < 1)) problems.push("bandwidth fraction must be between 0 and 1");
   if (!(Number.isInteger(w.max_steps) && w.max_steps > 0)) problems.push("steps must be a positive whole number");
   const geometry = { width_nm: w.width_nm, height_nm: w.height_nm, n_core: w.n_core, n_clad: w.n_clad };

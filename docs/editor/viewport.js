@@ -315,7 +315,7 @@ export function createViewport(container, onSelect) {
     }
     const k = label("k (+z)", "#d0342c", text);
     k.position.set(k.scale.x / 2 + pad, 0, start.z + len);
-    const e = label("E (x)", "#8b1a14", text);
+    const e = label(layout.scene === "waveguide" ? "dominant E (x)" : "E (x)", "#8b1a14", text);
     e.position.set(-eLen * 1.25 - e.scale.x / 2, 0, start.z);   // left of the arrow: the flux/NTFF label sits on the right
     g.add(k, e);
     // axes at the lower corner
