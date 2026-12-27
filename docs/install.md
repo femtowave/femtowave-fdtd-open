@@ -313,7 +313,7 @@ packages on stderr and exits with status 2.
 | `plot failed` or `plot skipped` | read the plotter's diagnostic. Plotting is separate from the numerical verdict |
 | `Cannot write` with a NumPy and Matplotlib diagnostic from the waveguide plotter | Install NumPy and Matplotlib in the Python environment where you [plot the saved data](#5-plot-saved-data-on-a-separate-machine). |
 
-If none of this helps, write to femtowave250@gmail.com with the command you ran and the last lines it printed.
+If none of this helps, write to contact@femtowave.org with the command you ran and the last lines it printed.
 
 ## 7. Next
 
@@ -324,4 +324,4 @@ If none of this helps, write to femtowave250@gmail.com with the command you ran 
 
 ---
 
-femtowave is open source under the Apache-2.0 licence. Comments and questions are welcome at femtowave250@gmail.com.
+femtowave is open source under the Apache-2.0 licence. Comments and questions are welcome at contact@femtowave.org.

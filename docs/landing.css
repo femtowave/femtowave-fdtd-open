@@ -16,7 +16,7 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .wrap { width: min(70rem, calc(100% - 2.5rem)); margin-inline: auto; }
 header { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--rule); }
-header .wrap, footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; }
 header .wrap { padding-block: .8rem; }
 .brand { color: var(--ink); font: 800 21px/1 var(--sans); letter-spacing: -.02em; text-decoration: none; }
 .brand:hover { text-decoration: none; }
@@ -94,9 +94,20 @@ figcaption { margin-top: .7rem; }
 .plate { width: 100%; margin-bottom: .6rem; }
 .plate img { aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px; }
 .links a { font-weight: 600; }
-footer { padding-block: 1.6rem; color: var(--muted); font-size: 14px; }
+footer { padding-block: clamp(2rem, 4vw, 3rem) 1.5rem; color: var(--muted); font-size: 14px; }
+footer .wrap { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem 2rem; }
+.operator { text-wrap: balance; }
+.operator .brand { margin-bottom: .75rem; }
+.operator span { color: var(--ink); font-size: 13px; letter-spacing: .035em; }
+.contact { justify-self: end; padding-block: .6rem; color: #215e77; font-size: 16px; font-weight: 600; }
+footer .wrap::before { content: ""; grid-column: 1 / -1; grid-row: 2; margin-top: .5rem; border-top: 1px solid var(--rule); }
+footer nav { justify-self: end; }
+footer .quiet { grid-column: 1 / -1; font-size: 13px; }
 footer nav a { color: var(--muted); }
 @media (max-width: 55rem) {
+  footer .wrap { grid-template-columns: 1fr; gap: .5rem; }
+  .contact, footer nav { justify-self: start; }
+  footer .wrap::before { grid-row: 3; margin-block: .25rem .5rem; }
   .hero-grid { grid-template-columns: 1fr; }
   .timeline { grid-template-columns: 1fr; gap: 1.4rem; padding-left: 1.8rem; }
   .timeline::before { left: .5rem; right: auto; top: .3rem; bottom: .3rem; width: 2px; height: auto; }
